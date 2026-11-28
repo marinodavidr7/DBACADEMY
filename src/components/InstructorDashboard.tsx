@@ -188,6 +188,10 @@ const COURSE_EDITOR_LABELS = (t: (key: TranslationKeys) => string) => ({
 
 const STUDIO_COVER_PRESETS = [
   {
+    label: 'Agentes IA / Sin Código',
+    url: '/assets/images/cover_ai_agents_nocode_1795880879048.jpg',
+  },
+  {
     label: 'Excel / Productividad',
     url: '/assets/images/course_excel_basico_1795186770853.webp',
   },

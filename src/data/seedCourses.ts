@@ -1,5 +1,8 @@
 import type { Course } from '../types';
 import { EXCEL_MODULE_QUIZZES } from './excelModuleQuizzes';
+import { AI_AGENTS_COURSE } from './aiAgentsCourse';
+
+export { AI_AGENTS_COURSE };
 
 export const EXCEL_BASICO_COURSE: Course = {
   id: 'excel-basico-05',
@@ -2018,4 +2021,5 @@ export const REMOVED_SEED_COURSE_IDS: readonly string[] = [
 export const SEED_COURSES: Course[] = [
   EXCEL_BASICO_COURSE,
   EXCEL_INTERMEDIO_COURSE,
+  AI_AGENTS_COURSE,
 ];

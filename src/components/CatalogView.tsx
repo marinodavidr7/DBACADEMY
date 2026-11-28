@@ -11,6 +11,12 @@ import { CourseProgressBar } from './ui/CourseProgressBar';
 
 const KNOWN_TECHNOLOGIES: readonly string[] = [
   'Excel',
+  'Make',
+  'n8n',
+  'ChatGPT',
+  'Gemini',
+  'Agentes IA',
+  'Automatización',
   'Power Query',
   'DAX',
   'Power Pivot',

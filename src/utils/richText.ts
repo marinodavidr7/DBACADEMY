@@ -130,6 +130,8 @@ export function isHtmlContent(content: string): boolean {
 export const COMPARISON_SIM_TOKEN = '[[simulador:operadores-comparacion]]';
 export const SI_CHALLENGE_SIM_TOKEN = '[[simulador:desafio-si]]';
 export const EXCEL_CHALLENGE_SIM_TOKEN = '[[simulador:retos-si]]';
+export const AGENT_PROMPT_LAB_TOKEN = '[[simulador:agente-prompt-lab]]';
+export const NOCODE_WORKFLOW_TOKEN = '[[simulador:flujo-agentes-nocode]]';
 
 export function isComparisonSimulatorSource(value: string): boolean {
   const raw = value || '';
@@ -146,11 +148,23 @@ export function isExcelChallengeSimulatorSource(value: string): boolean {
   return /dba-sim-retos-si|\[\[?simulador:(?:retos-si|excel-challenge)\]\]?/i.test(raw);
 }
 
+export function isAgentPromptLabSource(value: string): boolean {
+  const raw = value || '';
+  return /dba-sim-agente-prompt-lab|\[\[?simulador:agente-prompt-lab\]\]?/i.test(raw);
+}
+
+export function isNoCodeWorkflowSource(value: string): boolean {
+  const raw = value || '';
+  return /dba-sim-flujo-agentes-nocode|\[\[?simulador:flujo-agentes-nocode\]\]?/i.test(raw);
+}
+
 export function replaceSimulatorEmbedsWithPortals(sanitizedHtml: string): string {
   if (!sanitizedHtml) return '';
   const portalMarkup = '<div class="dba-sim-portal dba-sim-operadores-comparacion"></div>';
   const siPortalMarkup = '<div class="dba-sim-portal dba-sim-desafio-si"></div>';
   const excelChallengePortalMarkup = '<div class="dba-sim-portal dba-sim-retos-si"></div>';
+  const agentLabPortalMarkup = '<div class="dba-sim-portal dba-sim-agente-prompt-lab"></div>';
+  const workflowPortalMarkup = '<div class="dba-sim-portal dba-sim-flujo-agentes-nocode"></div>';
   return sanitizedHtml
     // Wrapped iframe in embed block
     .replace(
@@ -177,7 +191,17 @@ export function replaceSimulatorEmbedsWithPortals(sanitizedHtml: string): string
       /<p\b[^>]*>\s*\[\[?simulador:(?:retos-si|excel-challenge)\]\]?\s*<\/p>/gi,
       excelChallengePortalMarkup
     )
-    .replace(/\[\[?simulador:(?:retos-si|excel-challenge)\]\]?/gi, excelChallengePortalMarkup);
+    .replace(/\[\[?simulador:(?:retos-si|excel-challenge)\]\]?/gi, excelChallengePortalMarkup)
+    .replace(
+      /<p\b[^>]*>\s*\[\[?simulador:agente-prompt-lab\]\]?\s*<\/p>/gi,
+      agentLabPortalMarkup
+    )
+    .replace(/\[\[?simulador:agente-prompt-lab\]\]?/gi, agentLabPortalMarkup)
+    .replace(
+      /<p\b[^>]*>\s*\[\[?simulador:flujo-agentes-nocode\]\]?\s*<\/p>/gi,
+      workflowPortalMarkup
+    )
+    .replace(/\[\[?simulador:flujo-agentes-nocode\]\]?/gi, workflowPortalMarkup);
 }
 
 /** Render lesson content: HTML is sanitized; legacy Markdown is converted then returned. */
@@ -203,7 +227,9 @@ export function hasMeaningfulContent(content: string): boolean {
   if (
     isComparisonSimulatorSource(raw) ||
     isSiChallengeSimulatorSource(raw) ||
-    isExcelChallengeSimulatorSource(raw)
+    isExcelChallengeSimulatorSource(raw) ||
+    isAgentPromptLabSource(raw) ||
+    isNoCodeWorkflowSource(raw)
   ) {
     return true;
   }

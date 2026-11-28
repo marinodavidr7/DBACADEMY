@@ -12,6 +12,14 @@ const ExcelChallengeSimulator = lazyWithRetry(() =>
   import('./ExcelChallengeSimulator').then((m) => ({ default: m.ExcelChallengeSimulator }))
 );
 
+const AgentPromptLabSimulator = lazyWithRetry(() =>
+  import('./AgentPromptLabSimulator').then((m) => ({ default: m.AgentPromptLabSimulator }))
+);
+
+const NoCodeWorkflowSimulator = lazyWithRetry(() =>
+  import('./NoCodeWorkflowSimulator').then((m) => ({ default: m.NoCodeWorkflowSimulator }))
+);
+
 interface RichLessonContentProps {
   content: string;
   className?: string;
@@ -31,6 +39,8 @@ export const RichLessonContent: React.FC<RichLessonContentProps> = ({
   const [portalTargets, setPortalTargets] = useState<HTMLElement[]>([]);
   const [siChallengeTargets, setSiChallengeTargets] = useState<HTMLElement[]>([]);
   const [excelChallengeTargets, setExcelChallengeTargets] = useState<HTMLElement[]>([]);
+  const [agentLabTargets, setAgentLabTargets] = useState<HTMLElement[]>([]);
+  const [workflowTargets, setWorkflowTargets] = useState<HTMLElement[]>([]);
 
   const processedHtml = useMemo(() => {
     const rendered = renderLessonContent(content);
@@ -43,6 +53,8 @@ export const RichLessonContent: React.FC<RichLessonContentProps> = ({
       setPortalTargets([]);
       setSiChallengeTargets([]);
       setExcelChallengeTargets([]);
+      setAgentLabTargets([]);
+      setWorkflowTargets([]);
       return;
     }
     host.innerHTML = processedHtml;
@@ -55,11 +67,19 @@ export const RichLessonContent: React.FC<RichLessonContentProps> = ({
     setExcelChallengeTargets(
       Array.from(host.querySelectorAll<HTMLElement>('.dba-sim-retos-si'))
     );
+    setAgentLabTargets(
+      Array.from(host.querySelectorAll<HTMLElement>('.dba-sim-agente-prompt-lab'))
+    );
+    setWorkflowTargets(
+      Array.from(host.querySelectorAll<HTMLElement>('.dba-sim-flujo-agentes-nocode'))
+    );
 
     return () => {
       setPortalTargets([]);
       setSiChallengeTargets([]);
       setExcelChallengeTargets([]);
+      setAgentLabTargets([]);
+      setWorkflowTargets([]);
       if (htmlHostRef.current) {
         htmlHostRef.current.innerHTML = '';
       }
@@ -100,6 +120,32 @@ export const RichLessonContent: React.FC<RichLessonContentProps> = ({
             }
           >
             <ExcelChallengeSimulator onInteract={onInteract} />
+          </React.Suspense>,
+          target
+        )
+      )}
+      {agentLabTargets.map((target, idx) =>
+        createPortal(
+          <React.Suspense
+            key={`agent-lab-portal-${idx}`}
+            fallback={
+              <div className="h-[420px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+            }
+          >
+            <AgentPromptLabSimulator onInteract={onInteract} />
+          </React.Suspense>,
+          target
+        )
+      )}
+      {workflowTargets.map((target, idx) =>
+        createPortal(
+          <React.Suspense
+            key={`workflow-portal-${idx}`}
+            fallback={
+              <div className="h-[420px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+            }
+          >
+            <NoCodeWorkflowSimulator onInteract={onInteract} />
           </React.Suspense>,
           target
         )

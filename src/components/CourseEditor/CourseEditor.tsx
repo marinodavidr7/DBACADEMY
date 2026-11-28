@@ -51,6 +51,7 @@ function describeSaveError(err: unknown, fallback: string): string {
 }
 
 const COVER_PRESETS = [
+  { label: 'Agentes IA / Sin Código', url: '/assets/images/cover_ai_agents_nocode_1795880879048.jpg' },
   { label: 'Excel / Productividad', url: '/assets/images/course_excel_basico_1795186770853.webp' },
   { label: 'Ingeniería', url: '/assets/images/course_system_architecture_1795146988857.webp' },
   { label: 'Datos', url: '/assets/images/course_data_science_1795146987818.webp' },

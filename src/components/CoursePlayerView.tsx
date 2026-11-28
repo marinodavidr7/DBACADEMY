@@ -65,9 +65,11 @@ import { AssignmentSubmitPanel } from './AssignmentSubmitPanel';
 import { GradesPanel } from './GradesPanel';
 import { FormattedTheoryContent } from './FormattedTheoryContent';
 import {
+  isAgentPromptLabSource,
   isComparisonSimulatorSource,
   isExcelChallengeSimulatorSource,
   isHtmlContent,
+  isNoCodeWorkflowSource,
   isSiChallengeSimulatorSource,
   sanitizeHtml,
 } from '../utils/richText';
@@ -82,6 +84,14 @@ const IfChallengeSimulator3D = lazyWithRetry(() =>
 
 const ExcelChallengeSimulator = lazyWithRetry(() =>
   import('./ExcelChallengeSimulator').then((m) => ({ default: m.ExcelChallengeSimulator }))
+);
+
+const AgentPromptLabSimulator = lazyWithRetry(() =>
+  import('./AgentPromptLabSimulator').then((m) => ({ default: m.AgentPromptLabSimulator }))
+);
+
+const NoCodeWorkflowSimulator = lazyWithRetry(() =>
+  import('./NoCodeWorkflowSimulator').then((m) => ({ default: m.NoCodeWorkflowSimulator }))
 );
 
 const ExcelTopicSimulator = lazyWithRetry(() =>
@@ -1514,6 +1524,8 @@ export const CoursePlayerView: React.FC = () => {
                       const hasInlineComparisonSim = isComparisonSimulatorSource(content);
                       const hasInlineSiChallengeSim = isSiChallengeSimulatorSource(content);
                       const hasInlineExcelChallengeSim = isExcelChallengeSimulatorSource(content);
+                      const hasInlineAgentLabSim = isAgentPromptLabSource(content);
+                      const hasInlineWorkflowSim = isNoCodeWorkflowSource(content);
                       const isSiChallengeLesson =
                         currentLesson.id === 'm1-l1' ||
                         /repaso\s+de\s+si/i.test(currentLesson.title || '');
@@ -1524,6 +1536,10 @@ export const CoursePlayerView: React.FC = () => {
                         isSiChallengeLesson && !hasInlineSiChallengeSim;
                       const shouldShowExcelChallengeSim =
                         isSiChallengeLesson && !hasInlineExcelChallengeSim;
+                      const shouldShowAgentLabFallback =
+                        currentLesson.id === 'les-ia-1-2' && !hasInlineAgentLabSim;
+                      const shouldShowWorkflowFallback =
+                        currentLesson.id === 'les-ia-3-2' && !hasInlineWorkflowSim;
                       const shouldShowTagSimulator =
                         !isSiChallengeLesson &&
                         (hasRequiresSimulatorTag || isComparisonLesson) &&
@@ -1533,7 +1549,9 @@ export const CoursePlayerView: React.FC = () => {
                         !content.trim() &&
                         !shouldShowTagSimulator &&
                         !shouldShowSiChallenge3D &&
-                        !shouldShowExcelChallengeSim
+                        !shouldShowExcelChallengeSim &&
+                        !shouldShowAgentLabFallback &&
+                        !shouldShowWorkflowFallback
                       ) {
                         return null;
                       }
@@ -1566,7 +1584,7 @@ export const CoursePlayerView: React.FC = () => {
                               if (mainVimeoId) renderedContentVideoIds.add(`vim:${mainVimeoId}`);
 
                               const rawSegments = content
-                                .split(/(\[\[?simulador:operadores-comparacion\]\]?|\[\[?simulador:desafio-si\]\]?|\[\[?simulador:(?:retos-si|excel-challenge)\]\]?|<iframe\b[^>]*>[\s\S]*?<\/iframe>|!\[[^\]]*\]\([^)\s]+\))/gi)
+                                .split(/(\[\[?simulador:operadores-comparacion\]\]?|\[\[?simulador:desafio-si\]\]?|\[\[?simulador:(?:retos-si|excel-challenge)\]\]?|\[\[?simulador:agente-prompt-lab\]\]?|\[\[?simulador:flujo-agentes-nocode\]\]?|<iframe\b[^>]*>[\s\S]*?<\/iframe>|!\[[^\]]*\]\([^)\s]+\))/gi)
                                 .filter(Boolean);
 
                               if (rawSegments.length === 0) return null;
@@ -1599,6 +1617,36 @@ export const CoursePlayerView: React.FC = () => {
                                           }
                                         >
                                           <ExcelChallengeSimulator
+                                            onInteract={handleSimulatorInteract}
+                                            className="my-3"
+                                          />
+                                        </React.Suspense>
+                                      );
+                                    }
+                                    if (isAgentPromptLabSource(trimmedSegment)) {
+                                      return (
+                                        <React.Suspense
+                                          key={`md-agent-lab-${segIdx}`}
+                                          fallback={
+                                            <div className="h-[420px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+                                          }
+                                        >
+                                          <AgentPromptLabSimulator
+                                            onInteract={handleSimulatorInteract}
+                                            className="my-3"
+                                          />
+                                        </React.Suspense>
+                                      );
+                                    }
+                                    if (isNoCodeWorkflowSource(trimmedSegment)) {
+                                      return (
+                                        <React.Suspense
+                                          key={`md-workflow-${segIdx}`}
+                                          fallback={
+                                            <div className="h-[420px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+                                          }
+                                        >
+                                          <NoCodeWorkflowSimulator
                                             onInteract={handleSimulatorInteract}
                                             className="my-3"
                                           />
@@ -1757,6 +1805,26 @@ export const CoursePlayerView: React.FC = () => {
                               }
                             >
                               <ExcelChallengeSimulator onInteract={handleSimulatorInteract} />
+                            </React.Suspense>
+                          )}
+
+                          {shouldShowAgentLabFallback && (
+                            <React.Suspense
+                              fallback={
+                                <div className="h-[460px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+                              }
+                            >
+                              <AgentPromptLabSimulator onInteract={handleSimulatorInteract} />
+                            </React.Suspense>
+                          )}
+
+                          {shouldShowWorkflowFallback && (
+                            <React.Suspense
+                              fallback={
+                                <div className="h-[460px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+                              }
+                            >
+                              <NoCodeWorkflowSimulator onInteract={handleSimulatorInteract} />
                             </React.Suspense>
                           )}
 
