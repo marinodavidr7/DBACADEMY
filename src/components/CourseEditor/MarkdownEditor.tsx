@@ -15,7 +15,9 @@ import {
 import { uploadCourseMaterial } from '../../services/storageService';
 import { normalizarUrlImagen } from '../../utils/imageUtils';
 import {
+  ADVANCED_PROMPTS_SIM_TOKEN,
   COMPARISON_SIM_TOKEN,
+  NOCODE_WORKFLOW_TOKEN,
   isComparisonSimulatorSource,
   isSafeIframeSrc,
   renderLessonContent,
@@ -361,12 +363,16 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
     setShowVideoPanel(false);
   };
 
-  const handleInsertSimulatorToken = useCallback(() => {
-    insertHtmlAtCursor(`<p>${COMPARISON_SIM_TOKEN}</p><p><br></p>`);
+  const handleInsertNamedToken = useCallback((token: string) => {
+    insertHtmlAtCursor(`<p>${token}</p><p><br></p>`);
     setEmbedCode('');
     setEmbedPanelError(null);
     setShowEmbedPanel(false);
   }, [insertHtmlAtCursor]);
+
+  const handleInsertSimulatorToken = useCallback(() => {
+    handleInsertNamedToken(COMPARISON_SIM_TOKEN);
+  }, [handleInsertNamedToken]);
 
   const handleInsertEmbedCode = () => {
     const trimmed = embedCode.trim();
@@ -580,7 +586,9 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
             />
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" disabled={!embedCode.trim()} onClick={handleInsertEmbedCode} className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-lg bg-violet-600 hover:bg-violet-700 disabled:opacity-40 px-3 py-1.5 text-xs font-semibold text-white transition-colors"><Plus className="h-3.5 w-3.5" /><span>Insertar embed</span></button>
-              <button type="button" onClick={handleInsertSimulatorToken} className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300 transition-colors"><Plus className="h-3.5 w-3.5" /><span>Simulador: Operadores de Comparación</span></button>
+              <button type="button" onClick={() => handleInsertNamedToken(NOCODE_WORKFLOW_TOKEN)} className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 px-3 py-1.5 text-xs font-semibold text-amber-800 dark:text-amber-200 transition-colors"><Plus className="h-3.5 w-3.5" /><span>Simulador: Make / n8n</span></button>
+              <button type="button" onClick={() => handleInsertNamedToken(ADVANCED_PROMPTS_SIM_TOKEN)} className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-200 transition-colors"><Plus className="h-3.5 w-3.5" /><span>Playground: ChatGPT / Gemini</span></button>
+              <button type="button" onClick={handleInsertSimulatorToken} className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300 transition-colors"><Plus className="h-3.5 w-3.5" /><span>Simulador: Comparación (Excel)</span></button>
               <button type="button" onClick={() => setShowEmbedPanel(false)} className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 transition-colors">Cancelar</button>
               <span className="text-[11px] text-slate-500 dark:text-slate-400">Solo HTTPS. Scripts bloqueados por seguridad.</span>
             </div>

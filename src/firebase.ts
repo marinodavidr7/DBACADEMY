@@ -182,6 +182,9 @@ export function isFirestoreOfflineError(error: unknown): boolean {
     msg.includes('the internet connection appears to be offline') ||
     msg.includes('err_network') ||
     msg.includes('the operation was aborted') ||
+    msg.includes('429') ||
+    msg.includes('rate exceeded') ||
+    msg.includes('too many requests') ||
     code === 'unavailable'
   );
 }

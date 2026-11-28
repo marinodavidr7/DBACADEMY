@@ -15,7 +15,7 @@ import {
   Clock,
   Code,
   Compass,
-  Copy,
+  Cpu,
   Download,
   ExternalLink,
   Eye,
@@ -65,11 +65,14 @@ import { AssignmentSubmitPanel } from './AssignmentSubmitPanel';
 import { GradesPanel } from './GradesPanel';
 import { FormattedTheoryContent } from './FormattedTheoryContent';
 import {
+  isAdvancedPromptsLabSource,
   isAgentPromptLabSource,
+  isCapstoneArchitectSource,
   isComparisonSimulatorSource,
   isExcelChallengeSimulatorSource,
   isHtmlContent,
   isNoCodeWorkflowSource,
+  isRealWorldAgentSource,
   isSiChallengeSimulatorSource,
   sanitizeHtml,
 } from '../utils/richText';
@@ -77,6 +80,12 @@ import { RichLessonContent } from './RichLessonContent';
 import { LogicOperatorSimulator } from './LogicOperatorSimulator';
 import { CompletionCelebration, type CelebrationEvent } from './CompletionCelebration';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
+import {
+  UnifiedAiSimulatorWorkspace,
+  resolveCourseSimulatorProfile,
+  type AiSimulatorToolId,
+  type PlayerWorkspaceMode,
+} from './simulators';
 
 const IfChallengeSimulator3D = lazyWithRetry(() =>
   import('./IfChallengeSimulator3D').then((m) => ({ default: m.IfChallengeSimulator3D }))
@@ -93,6 +102,71 @@ const AgentPromptLabSimulator = lazyWithRetry(() =>
 const NoCodeWorkflowSimulator = lazyWithRetry(() =>
   import('./NoCodeWorkflowSimulator').then((m) => ({ default: m.NoCodeWorkflowSimulator }))
 );
+
+const AdvancedPromptStudioSimulator = lazyWithRetry(() =>
+  import('./AdvancedPromptStudioSimulator').then((m) => ({ default: m.AdvancedPromptStudioSimulator }))
+);
+
+const RealWorldAgentSimulator = lazyWithRetry(() =>
+  import('./RealWorldAgentSimulator').then((m) => ({ default: m.RealWorldAgentSimulator }))
+);
+
+const CapstoneAgentArchitectSimulator = lazyWithRetry(() =>
+  import('./CapstoneAgentArchitectSimulator').then((m) => ({ default: m.CapstoneAgentArchitectSimulator }))
+);
+
+const AI_AGENTS_MODULE_SIMULATOR_META: Record<
+  string,
+  {
+    moduleNum: number;
+    shortTitle: string;
+    simulatorName: string;
+    toolsLabel: string;
+    simulatorLessonId: string;
+    simKey: 'prompt-lab' | 'nocode-workflow' | 'advanced-prompts' | 'real-world' | 'capstone';
+  }
+> = {
+  'mod-ia-1': {
+    moduleNum: 1,
+    shortTitle: 'Introducción',
+    simulatorName: 'Laboratorio 5 Pilares',
+    toolsLabel: 'ChatGPT · Gemini',
+    simulatorLessonId: 'les-ia-1-2',
+    simKey: 'prompt-lab',
+  },
+  'mod-ia-2': {
+    moduleNum: 2,
+    shortTitle: 'Make y n8n',
+    simulatorName: 'Constructor de Flujos (10 retos)',
+    toolsLabel: 'Make · n8n',
+    simulatorLessonId: 'les-ia-2-2',
+    simKey: 'nocode-workflow',
+  },
+  'mod-ia-3': {
+    moduleNum: 3,
+    shortTitle: 'Prompts Avanzados',
+    simulatorName: 'Estudio GPT / Gemini',
+    toolsLabel: 'ChatGPT · Gemini',
+    simulatorLessonId: 'les-ia-3-2',
+    simKey: 'advanced-prompts',
+  },
+  'mod-ia-4': {
+    moduleNum: 4,
+    shortTitle: 'Mundo Real',
+    simulatorName: 'Simulador ROI y Confianza',
+    toolsLabel: 'WhatsApp · Make · n8n',
+    simulatorLessonId: 'les-ia-4-2',
+    simKey: 'real-world',
+  },
+  'mod-ia-5': {
+    moduleNum: 5,
+    shortTitle: 'Proyecto Final',
+    simulatorName: 'Arquitecto 6 Capas',
+    toolsLabel: 'Make · n8n · GPT · Gemini',
+    simulatorLessonId: 'les-ia-5-2',
+    simKey: 'capstone',
+  },
+};
 
 const ExcelTopicSimulator = lazyWithRetry(() =>
   import('./ExcelTopicSimulator').then((m) => ({ default: m.ExcelTopicSimulator }))
@@ -379,14 +453,16 @@ export const CoursePlayerView: React.FC = () => {
   const [theoryImgError, setTheoryImgError] = useState<string | null>(null);
   const [theoryImgNotice, setTheoryImgNotice] = useState<string | null>(null);
   const [showSimulator, setShowSimulator] = useState(false);
+  const [expandedAiModuleSim, setExpandedAiModuleSim] = useState(false);
+  const [workspaceMode, setWorkspaceMode] = useState<PlayerWorkspaceMode>('content');
+  const [activeAiTool, setActiveAiTool] = useState<AiSimulatorToolId>('make-workflow');
   const [externalPreset, setExternalPreset] = useState<SimulatorExternalPreset | null>(null);
-  const [activeTab, setActiveTab] = useState<'reader' | 'practice' | 'syntax' | 'lab' | 'materials' | 'screen'>('reader');
+  const [activeTab, setActiveTab] = useState<'reader' | 'practice' | 'lab' | 'materials' | 'screen'>('reader');
   const [basicsViewMode, setBasicsViewMode] = useState<'screen' | 'grid'>('screen');
   const [screenViewerMode, setScreenViewerMode] = useState<'component' | 'html-guide'>('component');
   const [requestedExampleId, setRequestedExampleId] = useState<string | null>(null);
   const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({});
   const [searchTopic, setSearchTopic] = useState('');
-  const [copiedCode, setCopiedCode] = useState(false);
   const [lockWarning, setLockWarning] = useState<string | null>(null);
   const [previewCompletedByCourse, setPreviewCompletedByCourse] = useState<Record<string, string[]>>({});
   const [quickNotes, setQuickNotes] = useState<string>(() => {
@@ -578,6 +654,23 @@ export const CoursePlayerView: React.FC = () => {
       : allLessons[moduleProgression.firstIncompleteLessonIndex] ?? null;
 
   const isExcelCourse = activeCourse?.id === 'excel-basico-05';
+  const isAiAgentsCourse = activeCourse?.id === 'agentes-ia-sin-codigo-01';
+  const simulatorProfile = useMemo(
+    () =>
+      resolveCourseSimulatorProfile(
+        activeCourse,
+        currentLesson,
+        currentLesson?.module?.id
+      ),
+    [activeCourse, currentLesson]
+  );
+  const activeAiModuleMeta = useMemo(
+    () =>
+      isAiAgentsCourse && currentLesson?.module?.id
+        ? AI_AGENTS_MODULE_SIMULATOR_META[currentLesson.module.id] ?? null
+        : null,
+    [isAiAgentsCourse, currentLesson?.module?.id]
+  );
 
   const prereqCourses = useMemo(() => {
     if (!activeCourse?.prerequisites || activeCourse.prerequisites.length === 0) return [];
@@ -800,10 +893,13 @@ export const CoursePlayerView: React.FC = () => {
   // Reset tab, clear stale example selection, persist active lesson, and restore saved scroll position
   useEffect(() => {
     setActiveTab('reader');
+    setWorkspaceMode('content');
+    setActiveAiTool(simulatorProfile.defaultToolId);
     setScreenViewerMode('component');
     setBasicsViewMode(currentLesson?.id === 'les-excel-1-1' ? 'screen' : 'grid');
     setRequestedExampleId(null);
     setLockWarning(null);
+    setExpandedAiModuleSim(false);
     const isSi =
       currentLesson?.id === 'les-excel-4-12' ||
       currentLesson?.id === 'les-excel-4-13' ||
@@ -1310,6 +1406,111 @@ export const CoursePlayerView: React.FC = () => {
         </div>
       )}
 
+      {/* 5-Module Structured Architecture & Simulator Hub for AI Agents Course */}
+      {!zenMode && isAiAgentsCourse && (
+        <section
+          aria-label="Ruta de 5 módulos y simuladores prácticos"
+          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-3.5 sm:p-4 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Layers className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+              <h2 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                Arquitectura del Curso · 5 Módulos Progresivos con Simulador Práctico
+              </h2>
+            </div>
+            <span className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+              Módulo activo: {activeAiModuleMeta ? `${activeAiModuleMeta.moduleNum}/5` : '—'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            {activeCourse.modules.map((mod, mIdx) => {
+              const meta = AI_AGENTS_MODULE_SIMULATOR_META[mod.id];
+              const modProg = moduleProgression.moduleMetaById.get(mod.id);
+              const isCurrentMod = currentLesson.module.id === mod.id;
+              const isLockedMod = !isModuleUnlocked(mod.id);
+              const firstLessonId = mod.lessons[0]?.id;
+              const targetSimLessonId = meta?.simulatorLessonId || firstLessonId;
+              const simLessonUnlocked = targetSimLessonId ? isLessonUnlocked(targetSimLessonId) : false;
+
+              return (
+                <div
+                  key={mod.id}
+                  className={`rounded-lg border p-2.5 flex flex-col justify-between gap-2 transition-colors ${
+                    isCurrentMod
+                      ? 'border-amber-500 bg-amber-50/70 dark:bg-amber-950/25'
+                      : isLockedMod
+                      ? 'border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 opacity-80'
+                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/60'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => firstLessonId && selectLesson(firstLessonId)}
+                    className="text-left space-y-1 focus:outline-none"
+                  >
+                    <div className="flex items-center justify-between gap-1 text-[11px]">
+                      <span
+                        className={`font-bold ${
+                          isCurrentMod
+                            ? 'text-amber-700 dark:text-amber-300'
+                            : 'text-slate-500 dark:text-slate-400'
+                        }`}
+                      >
+                        M{mIdx + 1} · {meta?.shortTitle || `Módulo ${mIdx + 1}`}
+                      </span>
+                      <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                        {modProg?.doneCount ?? 0}/{modProg?.totalCount ?? mod.lessons.length}
+                      </span>
+                    </div>
+                    <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 line-clamp-1">
+                      {meta?.simulatorName || mod.title}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      {meta?.toolsLabel || `${mod.durationMinutes} min`}
+                    </p>
+                  </button>
+
+                  {targetSimLessonId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        selectLesson(targetSimLessonId);
+                        if (isLessonUnlocked(targetSimLessonId)) {
+                          window.setTimeout(() => {
+                            setActiveAiTool('module-lab');
+                            setWorkspaceMode('simulator');
+                          }, 0);
+                        }
+                      }}
+                      className={`w-full inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-[11px] font-semibold transition-colors min-h-[30px] ${
+                        currentLesson.id === targetSimLessonId && workspaceMode === 'simulator'
+                          ? 'bg-amber-600 text-white'
+                          : isLockedMod || !simLessonUnlocked
+                          ? 'border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400'
+                          : 'border border-amber-300 dark:border-amber-700/70 bg-white dark:bg-slate-900 text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40'
+                      }`}
+                    >
+                      {isLockedMod || !simLessonUnlocked ? (
+                        <Lock className="w-3 h-3 shrink-0" />
+                      ) : (
+                        <Terminal className="w-3 h-3 shrink-0" />
+                      )}
+                      <span className="truncate">
+                        {currentLesson.id === targetSimLessonId && workspaceMode === 'simulator'
+                          ? 'Simulador abierto'
+                          : 'Abrir simulador'}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Two-Zone Course Stage + Syllabus (Syllabus hidden & stage maximized in Zen Mode) */}
       <div
         ref={stageTopRef}
@@ -1345,6 +1546,11 @@ export const CoursePlayerView: React.FC = () => {
                         Simulador: {simulatorMeta.shortBadge}
                       </span>
                     )}
+                    {isAiAgentsCourse && activeAiModuleMeta && (
+                      <span className="text-amber-200/95 text-[11px] font-semibold">
+                        · Simulador {activeAiModuleMeta.moduleNum}: {activeAiModuleMeta.simulatorName}
+                      </span>
+                    )}
                     {(currentLesson.videoUrl || currentLesson.type === 'video') && (
                       <span className="px-2 py-0.5 rounded bg-red-500/20 border border-red-400/40 text-red-200 text-[11px] font-semibold flex items-center gap-1">
                         <Video className="w-3 h-3 text-red-400" />
@@ -1365,7 +1571,52 @@ export const CoursePlayerView: React.FC = () => {
               </div>
             </div>
 
+            {/* Unified Content vs Simulator Mode Bar for AI / No-Code Courses */}
+            {simulatorProfile.supportsUnifiedAiWorkspace && (
+              <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/90 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+                <div
+                  role="tablist"
+                  aria-label="Modo del espacio de aprendizaje"
+                  className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-1 gap-1"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={workspaceMode === 'content'}
+                    onClick={() => setWorkspaceMode('content')}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition-colors min-h-[36px] ${
+                      workspaceMode === 'content'
+                        ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                    <span>Contenido del curso</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={workspaceMode === 'simulator'}
+                    onClick={() => setWorkspaceMode('simulator')}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition-colors min-h-[36px] ${
+                      workspaceMode === 'simulator'
+                        ? 'bg-amber-600 text-white'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <Cpu className="w-3.5 h-3.5 shrink-0" />
+                    <span>Herramienta de simulación</span>
+                  </button>
+                </div>
+
+                <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                  Make · n8n · ChatGPT · Gemini
+                </span>
+              </div>
+            )}
+
             {/* Scroll-Snap Concise Lesson Tabs with visible active indicator */}
+            {(!simulatorProfile.supportsUnifiedAiWorkspace || workspaceMode === 'content') && (
             <div className="relative border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60">
               <div
                 role="tablist"
@@ -1387,7 +1638,7 @@ export const CoursePlayerView: React.FC = () => {
                   <span>Teoría</span>
                 </button>
 
-                {isExcelCourse ? (
+                {isExcelCourse && (
                   <>
                     <button
                       type="button"
@@ -1427,21 +1678,6 @@ export const CoursePlayerView: React.FC = () => {
                       </span>
                     </button>
                   </>
-                ) : (
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === 'syntax'}
-                    onClick={() => setActiveTab('syntax')}
-                    className={`snap-start min-h-[44px] py-2.5 px-3 border-b-2 flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 ${
-                      activeTab === 'syntax'
-                        ? 'border-blue-600 dark:border-cyan-400 text-blue-700 dark:text-cyan-300 bg-white/70 dark:bg-[#111827]/70'
-                        : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    <Terminal className="w-4 h-4 shrink-0" />
-                    <span>Sintaxis</span>
-                  </button>
                 )}
 
                 <button
@@ -1483,8 +1719,30 @@ export const CoursePlayerView: React.FC = () => {
                 className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-slate-100/90 dark:from-slate-900/90 to-transparent sm:hidden"
               />
             </div>
+            )}
 
             <div className="px-4 py-4 sm:p-5 space-y-4 min-w-0">
+              {simulatorProfile.supportsUnifiedAiWorkspace && workspaceMode === 'simulator' ? (
+                <UnifiedAiSimulatorWorkspace
+                  activeTool={activeAiTool}
+                  onSelectTool={setActiveAiTool}
+                  moduleSimKey={activeAiModuleMeta?.simKey ?? null}
+                  moduleSimLabel={activeAiModuleMeta?.simulatorName ?? null}
+                  lessonTitle={currentLesson.title}
+                  moduleTitle={currentLesson.module.title}
+                  onBackToContent={() => setWorkspaceMode('content')}
+                  onInteract={() => {
+                    if (!isLessonDone) {
+                      void markSubModuleComplete(
+                        currentLesson.id,
+                        currentLesson.title,
+                        currentLesson.durationMinutes
+                      );
+                    }
+                  }}
+                />
+              ) : (
+                <>
               {/* Tab 1: Theory & Practical Examples (+ 3D Simulator ONLY on 1.13 SI) */}
               {activeTab === 'reader' && (
                 <AnimatePresence mode="wait">
@@ -1526,6 +1784,9 @@ export const CoursePlayerView: React.FC = () => {
                       const hasInlineExcelChallengeSim = isExcelChallengeSimulatorSource(content);
                       const hasInlineAgentLabSim = isAgentPromptLabSource(content);
                       const hasInlineWorkflowSim = isNoCodeWorkflowSource(content);
+                      const hasInlineAdvancedPromptsSim = isAdvancedPromptsLabSource(content);
+                      const hasInlineRealWorldSim = isRealWorldAgentSource(content);
+                      const hasInlineCapstoneSim = isCapstoneArchitectSource(content);
                       const isSiChallengeLesson =
                         currentLesson.id === 'm1-l1' ||
                         /repaso\s+de\s+si/i.test(currentLesson.title || '');
@@ -1539,7 +1800,31 @@ export const CoursePlayerView: React.FC = () => {
                       const shouldShowAgentLabFallback =
                         currentLesson.id === 'les-ia-1-2' && !hasInlineAgentLabSim;
                       const shouldShowWorkflowFallback =
-                        currentLesson.id === 'les-ia-3-2' && !hasInlineWorkflowSim;
+                        (currentLesson.id === 'les-ia-2-2' || currentLesson.id === 'les-ia-3-2') &&
+                        currentLesson.module.id === 'mod-ia-2' &&
+                        !hasInlineWorkflowSim;
+                      const shouldShowAdvancedPromptsFallback =
+                        currentLesson.id === 'les-ia-3-2' &&
+                        currentLesson.module.id === 'mod-ia-3' &&
+                        !hasInlineAdvancedPromptsSim;
+                      const shouldShowRealWorldFallback =
+                        currentLesson.id === 'les-ia-4-2' && !hasInlineRealWorldSim;
+                      const shouldShowCapstoneFallback =
+                        currentLesson.id === 'les-ia-5-2' && !hasInlineCapstoneSim;
+                      const hasAnyInlineAiSim =
+                        hasInlineAgentLabSim ||
+                        hasInlineWorkflowSim ||
+                        hasInlineAdvancedPromptsSim ||
+                        hasInlineRealWorldSim ||
+                        hasInlineCapstoneSim ||
+                        shouldShowAgentLabFallback ||
+                        shouldShowWorkflowFallback ||
+                        shouldShowAdvancedPromptsFallback ||
+                        shouldShowRealWorldFallback ||
+                        shouldShowCapstoneFallback;
+                      const shouldShowExpandableModuleSim = Boolean(
+                        isAiAgentsCourse && activeAiModuleMeta && !hasAnyInlineAiSim
+                      );
                       const shouldShowTagSimulator =
                         !isSiChallengeLesson &&
                         (hasRequiresSimulatorTag || isComparisonLesson) &&
@@ -1551,7 +1836,11 @@ export const CoursePlayerView: React.FC = () => {
                         !shouldShowSiChallenge3D &&
                         !shouldShowExcelChallengeSim &&
                         !shouldShowAgentLabFallback &&
-                        !shouldShowWorkflowFallback
+                        !shouldShowWorkflowFallback &&
+                        !shouldShowAdvancedPromptsFallback &&
+                        !shouldShowRealWorldFallback &&
+                        !shouldShowCapstoneFallback &&
+                        !shouldShowExpandableModuleSim
                       ) {
                         return null;
                       }
@@ -1564,6 +1853,24 @@ export const CoursePlayerView: React.FC = () => {
                             currentLesson.durationMinutes
                           );
                         }
+                      };
+
+                      const renderAiSimulatorByKey = (
+                        simKey: 'prompt-lab' | 'nocode-workflow' | 'advanced-prompts' | 'real-world' | 'capstone'
+                      ) => {
+                        if (simKey === 'prompt-lab') {
+                          return <AgentPromptLabSimulator onInteract={handleSimulatorInteract} />;
+                        }
+                        if (simKey === 'nocode-workflow') {
+                          return <NoCodeWorkflowSimulator onInteract={handleSimulatorInteract} />;
+                        }
+                        if (simKey === 'advanced-prompts') {
+                          return <AdvancedPromptStudioSimulator onInteract={handleSimulatorInteract} />;
+                        }
+                        if (simKey === 'real-world') {
+                          return <RealWorldAgentSimulator onInteract={handleSimulatorInteract} />;
+                        }
+                        return <CapstoneAgentArchitectSimulator onInteract={handleSimulatorInteract} />;
                       };
 
                       return (
@@ -1584,7 +1891,7 @@ export const CoursePlayerView: React.FC = () => {
                               if (mainVimeoId) renderedContentVideoIds.add(`vim:${mainVimeoId}`);
 
                               const rawSegments = content
-                                .split(/(\[\[?simulador:operadores-comparacion\]\]?|\[\[?simulador:desafio-si\]\]?|\[\[?simulador:(?:retos-si|excel-challenge)\]\]?|\[\[?simulador:agente-prompt-lab\]\]?|\[\[?simulador:flujo-agentes-nocode\]\]?|<iframe\b[^>]*>[\s\S]*?<\/iframe>|!\[[^\]]*\]\([^)\s]+\))/gi)
+                                .split(/(\[\[?simulador:operadores-comparacion\]\]?|\[\[?simulador:desafio-si\]\]?|\[\[?simulador:(?:retos-si|excel-challenge)\]\]?|\[\[?simulador:agente-prompt-lab\]\]?|\[\[?simulador:flujo-agentes-nocode\]\]?|\[\[?simulador:prompts-avanzados-ia\]\]?|\[\[?simulador:agentes-mundo-real\]\]?|\[\[?simulador:proyecto-final-ia\]\]?|<iframe\b[^>]*>[\s\S]*?<\/iframe>|!\[[^\]]*\]\([^)\s]+\))/gi)
                                 .filter(Boolean);
 
                               if (rawSegments.length === 0) return null;
@@ -1647,6 +1954,51 @@ export const CoursePlayerView: React.FC = () => {
                                           }
                                         >
                                           <NoCodeWorkflowSimulator
+                                            onInteract={handleSimulatorInteract}
+                                            className="my-3"
+                                          />
+                                        </React.Suspense>
+                                      );
+                                    }
+                                    if (isAdvancedPromptsLabSource(trimmedSegment)) {
+                                      return (
+                                        <React.Suspense
+                                          key={`md-adv-prompts-${segIdx}`}
+                                          fallback={
+                                            <div className="h-[420px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+                                          }
+                                        >
+                                          <AdvancedPromptStudioSimulator
+                                            onInteract={handleSimulatorInteract}
+                                            className="my-3"
+                                          />
+                                        </React.Suspense>
+                                      );
+                                    }
+                                    if (isRealWorldAgentSource(trimmedSegment)) {
+                                      return (
+                                        <React.Suspense
+                                          key={`md-real-world-${segIdx}`}
+                                          fallback={
+                                            <div className="h-[420px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+                                          }
+                                        >
+                                          <RealWorldAgentSimulator
+                                            onInteract={handleSimulatorInteract}
+                                            className="my-3"
+                                          />
+                                        </React.Suspense>
+                                      );
+                                    }
+                                    if (isCapstoneArchitectSource(trimmedSegment)) {
+                                      return (
+                                        <React.Suspense
+                                          key={`md-capstone-${segIdx}`}
+                                          fallback={
+                                            <div className="h-[420px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+                                          }
+                                        >
+                                          <CapstoneAgentArchitectSimulator
                                             onInteract={handleSimulatorInteract}
                                             className="my-3"
                                           />
@@ -1828,6 +2180,75 @@ export const CoursePlayerView: React.FC = () => {
                             </React.Suspense>
                           )}
 
+                          {shouldShowAdvancedPromptsFallback && (
+                            <React.Suspense
+                              fallback={
+                                <div className="h-[460px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+                              }
+                            >
+                              <AdvancedPromptStudioSimulator onInteract={handleSimulatorInteract} />
+                            </React.Suspense>
+                          )}
+
+                          {shouldShowRealWorldFallback && (
+                            <React.Suspense
+                              fallback={
+                                <div className="h-[460px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+                              }
+                            >
+                              <RealWorldAgentSimulator onInteract={handleSimulatorInteract} />
+                            </React.Suspense>
+                          )}
+
+                          {shouldShowCapstoneFallback && (
+                            <React.Suspense
+                              fallback={
+                                <div className="h-[460px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+                              }
+                            >
+                              <CapstoneAgentArchitectSimulator onInteract={handleSimulatorInteract} />
+                            </React.Suspense>
+                          )}
+
+                          {shouldShowExpandableModuleSim && activeAiModuleMeta && (
+                            <div className="rounded-xl border border-amber-300/80 dark:border-amber-800/70 bg-amber-50/50 dark:bg-amber-950/20 p-4 space-y-3">
+                              <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div className="min-w-0 space-y-0.5">
+                                  <p className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                                    Simulador Práctico · Módulo {activeAiModuleMeta.moduleNum} ({activeAiModuleMeta.toolsLabel})
+                                  </p>
+                                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                                    {activeAiModuleMeta.simulatorName}
+                                  </p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => setExpandedAiModuleSim((v) => !v)}
+                                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors min-h-[38px] ${
+                                    expandedAiModuleSim
+                                      ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
+                                      : 'bg-amber-600 hover:bg-amber-700 text-white'
+                                  }`}
+                                >
+                                  <Terminal className="w-3.5 h-3.5 shrink-0" />
+                                  <span>
+                                    {expandedAiModuleSim ? 'Ocultar simulador' : 'Desplegar simulador del módulo'}
+                                  </span>
+                                </button>
+                              </div>
+
+                              {expandedAiModuleSim && (
+                                <React.Suspense
+                                  fallback={
+                                    <div className="h-[460px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+                                  }
+                                >
+                                  {renderAiSimulatorByKey(activeAiModuleMeta.simKey)}
+                                </React.Suspense>
+                              )}
+                            </div>
+                          )}
+
                           {shouldShowTagSimulator && (
                             <LogicOperatorSimulator onInteract={handleSimulatorInteract} />
                           )}
@@ -1951,14 +2372,32 @@ export const CoursePlayerView: React.FC = () => {
                     })()}
 
                     {!isExcelCourse && (
-                      <div className="border-l-2 border-amber-500 bg-amber-50/60 dark:bg-amber-950/20 pl-3.5 pr-3 py-2.5 text-xs text-amber-900 dark:text-amber-100 flex items-start gap-2.5">
-                        <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                        <div>
-                          <span className="font-semibold block mb-0.5">Buenas Prácticas de Ingeniería:</span>
-                          <span>
-                            Verifica siempre las referencias absolutas ($) y los tipos de datos antes de escalar tus fórmulas.
-                          </span>
+                      <div className="rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/20 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-100 flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-2.5">
+                          <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                          <div>
+                            <span className="font-semibold block mb-0.5">
+                              {simulatorProfile.supportsUnifiedAiWorkspace
+                                ? 'Buenas Prácticas de Agentes Sin Código:'
+                                : 'Recomendación de Aprendizaje:'}
+                            </span>
+                            <span>
+                              {simulatorProfile.supportsUnifiedAiWorkspace
+                                ? 'Define restricciones negativas claras, solicita salida JSON para Make/n8n y activa escalado Human-in-the-Loop antes de enviar respuestas automáticas.'
+                                : 'Registra tus notas clave en la pestaña Apuntes y revisa los materiales de apoyo antes de pasar al siguiente módulo.'}
+                            </span>
+                          </div>
                         </div>
+                        {simulatorProfile.supportsUnifiedAiWorkspace && (
+                          <button
+                            type="button"
+                            onClick={() => setWorkspaceMode('simulator')}
+                            className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 px-3 py-1.5 text-[11px] font-bold text-white transition-colors"
+                          >
+                            <Cpu className="w-3.5 h-3.5" />
+                            <span>Abrir Simulador</span>
+                          </button>
+                        )}
                       </div>
                     )}
                   </motion.div>
@@ -2213,49 +2652,6 @@ export const CoursePlayerView: React.FC = () => {
                 </Suspense>
               )}
 
-              {/* Tab 2 (Non-Excel): Syntax & Troubleshooting Inspector */}
-              {activeTab === 'syntax' && !isExcelCourse && (
-                <div className="space-y-4 text-xs font-mono">
-                  <div className="rounded-xl bg-[#090D16] border border-slate-800 p-4 space-y-3">
-                    <div className="flex items-center justify-between text-slate-400 border-b border-slate-800 pb-2">
-                      <span className="flex items-center gap-1.5 font-sans font-semibold text-[11px] text-blue-400">
-                        <Terminal className="w-3.5 h-3.5" />
-                        CONSOLA DE SINTAXIS Y PARSEO
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void navigator.clipboard.writeText(`=PROMEDIO(A1:A50)`);
-                          setCopiedCode(true);
-                          setTimeout(() => setCopiedCode(false), 2000);
-                        }}
-                        className="flex items-center gap-1 text-[11px] hover:text-white transition-colors"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>{copiedCode ? '¡Copiado!' : 'Copiar'}</span>
-                      </button>
-                    </div>
-
-                    <div className="space-y-1.5 text-slate-200 font-mono text-xs">
-                      <p className="text-slate-500">// Anatomía de función estándar:</p>
-                      <p className="text-emerald-400 font-bold">=FUNCION(argumento_requerido, [argumento_opcional])</p>
-                      <p className="text-slate-500 mt-2">// Casos frecuentes de error y resolución:</p>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1 font-sans">
-                        <div className="p-2.5 rounded border border-red-900/60 bg-red-950/20 text-red-300">
-                          <span className="font-mono font-bold block">#¡VALOR!</span>
-                          <span className="text-[11px] text-slate-400">Tipo de dato incompatible (ej. texto sumado a número).</span>
-                        </div>
-                        <div className="p-2.5 rounded border border-amber-900/60 bg-amber-950/20 text-amber-300">
-                          <span className="font-mono font-bold block">#REF!</span>
-                          <span className="text-[11px] text-slate-400">Celda o rango eliminado físicamente de la hoja.</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                )
-              }
-
               {/* Tab 3: Field Engineering Notes */}
               {activeTab === 'lab' && (
                 <div className="lesson-content space-y-3">
@@ -2280,7 +2676,11 @@ export const CoursePlayerView: React.FC = () => {
                         // Ignore storage errors
                       }
                     }}
-                    placeholder="Escribe aquí tus observaciones, pruebas de fórmulas o dudas antes del examen modular..."
+                    placeholder={
+                      isExcelCourse
+                        ? 'Escribe aquí tus observaciones, pruebas de fórmulas o dudas antes del examen modular...'
+                        : 'Escribe aquí tus apuntes, prompts, ideas clave o dudas antes de la evaluación...'
+                    }
                     className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 p-3.5 text-base sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 font-mono"
                   />
                 </div>
@@ -2372,6 +2772,8 @@ export const CoursePlayerView: React.FC = () => {
                     </Suspense>
                   )}
                 </div>
+              )}
+                </>
               )}
             </div>
 
@@ -2695,6 +3097,20 @@ export const CoursePlayerView: React.FC = () => {
                                 3D
                               </span>
                             )}
+                            {isAiAgentsCourse &&
+                              ['les-ia-1-2', 'les-ia-2-2', 'les-ia-3-2', 'les-ia-4-2', 'les-ia-5-2'].includes(lesson.id) && (
+                                <span
+                                  className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                                    lessonLocked
+                                      ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                                      : active
+                                        ? 'bg-white/20 text-white'
+                                        : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
+                                  }`}
+                                >
+                                  SIM
+                                </span>
+                              )}
                             <span className={`font-mono tabular-nums text-[10px] ${active && !lessonLocked ? 'text-blue-100' : 'text-slate-400'}`}>
                               {lesson.durationMinutes}m
                             </span>

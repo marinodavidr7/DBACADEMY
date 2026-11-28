@@ -4,25 +4,24 @@ export const AI_AGENTS_COURSE: Course = {
   id: 'agentes-ia-sin-codigo-01',
   title: 'Agentes de IA a Tu Alcance: Automatiza Tu Negocio, Tu Carrera y Tu Vida — Sin Código',
   subtitle:
-    'Aprende a diseñar, conectar y supervisar agentes autónomos con ChatGPT, Gemini, Make y n8n visual sin escribir una sola línea de código.',
+    'Aprende a diseñar, conectar y auditar agentes autónomos con Make, n8n visual, ChatGPT y Gemini sin escribir una sola línea de código.',
   description:
-    'Curso práctico diseñado para emprendedores, profesionales y estudiantes que desean pasar de simples chats con IA a sistemas automatizados que atienden prospectos, organizan documentos, impulsan tu carrera y ordenan tu agenda diaria usando herramientas visuales sin código (ChatGPT Custom GPTs, Gemini Gems, Make y n8n).',
+    'Programa progresivo en 5 módulos con simuladores prácticos en cada etapa. Pasarás de comprender los fundamentos de los agentes sin código a construir flujos visuales en Make y n8n, dominar técnicas avanzadas de prompting para ChatGPT y Gemini, validar despliegues en escenarios reales de negocio, carrera y vida, y auditar tu proyecto final integrador.',
   category: 'IA y Automatización',
   level: 'beginner',
   priceCents: 0,
   currency: 'DOP',
-  coverImage: '/assets/images/cover_ai_agents_nocode_1795880879048.jpg',
+  coverImage: '/assets/images/cover_ai_agents_gold_1795884816631.jpg',
   instructorId: 'platform-faculty',
   instructorName: 'Equipo DB Academy',
   published: true,
   technologies: ['Make', 'n8n', 'ChatGPT', 'Gemini', 'Agentes IA', 'Automatización'],
-  tags: ['sin-codigo', 'agentes-ia', 'automatizacion'],
   modulesCount: 5,
   totalLessons: 15,
   modules: [
     {
       id: 'mod-ia-1',
-      title: 'MÓDULO 1 — DE CHATBOTS A AGENTES AUTÓNOMOS',
+      title: 'MÓDULO 1 — INTRODUCCIÓN A LOS AGENTES DE IA SIN CÓDIGO',
       durationMinutes: 65,
       quizEnabled: true,
       quizQuestion: '¿Qué diferencia a un agente de IA de un chatbot tradicional?',
@@ -71,7 +70,7 @@ export const AI_AGENTS_COURSE: Course = {
           type: 'text',
           status: 'published',
           summary:
-            'Entiende el salto mental de hacer preguntas sueltas a delegar procesos completos en tres niveles de automatización.',
+            'Comprende el salto mental de hacer preguntas sueltas a delegar procesos completos en tres niveles de automatización.',
           content:
             '<h3>Tres niveles de trabajo con Inteligencia Artificial</h3>' +
             '<p>La mayoría de usuarios se queda en el <strong>Nivel 1 (Chat puntual)</strong>: abre ChatGPT o Gemini, pega un texto y copia la respuesta manualmente. Un verdadero <strong>Agente de IA</strong> sube al Nivel 3 porque opera con un ciclo continuo: <em>Percibir → Decidir → Actuar → Verificar</em>.</p>' +
@@ -80,16 +79,16 @@ export const AI_AGENTS_COURSE: Course = {
             '<li><strong>Asistente conversacional (Custom GPT / Gemini Gem):</strong> entiende lenguaje natural, recuerda instrucciones permanentes y consulta archivos propios.</li>' +
             '<li><strong>Agente autónomo (Make / n8n + LLM):</strong> se dispara solo ante un evento (nuevo correo, formulario o mensaje de WhatsApp), razona con IA, consulta una base de datos y ejecuta acciones en tus apps.</li>' +
             '</ul>' +
-            '<p>No necesitas saber programar: las plataformas visuales reemplazan el código por bloques conectados con flechas.</p>',
+            '<p>No necesitas programar: las plataformas visuales reemplazan el código por bloques conectados con flechas.</p>',
         },
         {
           id: 'les-ia-1-2',
-          title: '1.2 Anatomía de 5 pilares: Rol, Contexto, Reglas, Memoria y Herramientas',
+          title: '1.2 Arquitectura de 5 pilares y Laboratorio Inicial de Agentes',
           durationMinutes: 25,
           type: 'text',
           status: 'published',
           summary:
-            'Diseña agentes confiables ensamblando los cinco bloques esenciales y valídalos en el simulador interactivo.',
+            'Diseña agentes confiables ensamblando Rol, Contexto, Guardrails, Formato y Herramientas en el simulador práctico del Módulo 1.',
           content:
             '<h3>Los 5 pilares de todo agente confiable</h3>' +
             '<p>Antes de abrir Make o n8n, todo agente sólido se diseña sobre cinco piezas claras:</p>' +
@@ -100,7 +99,7 @@ export const AI_AGENTS_COURSE: Course = {
             '<li><strong>Formato de salida:</strong> texto corto para WhatsApp, tabla comparativa o <code>JSON</code> limpio para conectar con otra app.</li>' +
             '<li><strong>Herramientas y memoria:</strong> Google Sheets, Calendar, Gmail o Drive donde lee y guarda información real.</li>' +
             '</ol>' +
-            '<p>Pon en práctica estos 5 pilares ahora mismo configurando y probando un agente en el laboratorio interactivo:</p>' +
+            '<p>Pon en práctica estos 5 pilares configurando y evaluando tu primer agente en el <strong>Simulador 1</strong>:</p>' +
             '<p>[[simulador:agente-prompt-lab]]</p>',
         },
         {
@@ -125,103 +124,7 @@ export const AI_AGENTS_COURSE: Course = {
     },
     {
       id: 'mod-ia-2',
-      title: 'MÓDULO 2 — TU PRIMER AGENTE PERSONAL (VIDA Y CARRERA)',
-      durationMinutes: 60,
-      quizEnabled: true,
-      quizQuestion: '¿Cuál es la ventaja principal de crear un Custom GPT o un Gemini Gem frente a un chat normal?',
-      quizOptions: [
-        'Conserva instrucciones permanentes, tono, reglas y archivos de referencia reutilizables en cada sesión',
-        'Cobra una suscripción por cada mensaje al cliente',
-        'Reemplaza completamente a Google Sheets y Calendar sin integraciones',
-        'Solo sirve para generar imágenes artísticas',
-      ],
-      quizCorrectIndex: 0,
-      questions: [
-        {
-          id: 'q-ia-m2-1',
-          prompt: 'Al diseñar un agente de carrera para mejorar tu CV, ¿qué regla crítica debes incluir?',
-          explanation:
-            'Un agente ético y útil jamás debe inventar certificaciones o empleos falsos; debe resaltar logros reales cuantificados alineados a la vacante.',
-          multiple: false,
-          options: [
-            { id: 'a', text: 'Prohibir que invente logros o experiencia que no estén en tu historial real' },
-            { id: 'b', text: 'Pedirle que agregue 5 años ficticios para pasar filtros' },
-            { id: 'c', text: 'Eliminar todas las métricas numéricas del CV' },
-            { id: 'd', text: 'Usar siempre un formato único sin leer la oferta laboral' },
-          ],
-          correctIndexes: [0],
-        },
-        {
-          id: 'q-ia-m2-2',
-          prompt: '¿Qué diferencia práctica destaca al combinar ChatGPT y Gemini en tu flujo personal?',
-          explanation:
-            'Gemini destaca en integración nativa con Google Workspace (Docs, Drive, Gmail) y ventanas largas de contexto, mientras ChatGPT ofrece gran control de formato estructurado y Custom GPTs.',
-          multiple: false,
-          options: [
-            { id: 'a', text: 'Gemini se integra naturalmente con Docs/Drive/Gmail y ChatGPT brilla en GPTs y JSON estructurado' },
-            { id: 'b', text: 'Ninguno de los dos entiende instrucciones en español' },
-            { id: 'c', text: 'Gemini solo funciona sin conexión a internet' },
-            { id: 'd', text: 'ChatGPT no permite subir documentos de referencia' },
-          ],
-          correctIndexes: [0],
-        },
-      ],
-      lessons: [
-        {
-          id: 'les-ia-2-1',
-          title: '2.1 Custom GPTs en ChatGPT y Gems en Gemini paso a paso',
-          durationMinutes: 20,
-          type: 'text',
-          status: 'published',
-          summary:
-            'Crea asistentes reutilizables en menos de 10 minutos cargando tus propias guías, plantillas y criterios.',
-          content:
-            '<h3>De repetir prompts a tener especialistas guardados</h3>' +
-            '<p>Tanto los <strong>Custom GPTs</strong> de ChatGPT como los <strong>Gems</strong> de Gemini te permiten guardar un bloque maestro de instrucciones junto con documentos PDF o tablas de referencia.</p>' +
-            '<ul>' +
-            '<li><strong>En ChatGPT (Custom GPTs):</strong> configura Nombre, Instrucciones (tus 5 pilares), Inicia-conversaciones y Base de Conocimiento (ej. tu tarifario o manual de marca).</li>' +
-            '<li><strong>En Gemini (Gems):</strong> aprovecha la conexión directa con Google Drive y Docs para resumir carpetas extensas, minutas y hojas sin exportar archivos constantemente.</li>' +
-            '</ul>' +
-            '<p>Consejo práctico: termina tus instrucciones con una sección llamada <em>“Preguntas antes de empezar”</em> para que el agente pida cualquier dato faltante antes de generar un resultado genérico.</p>',
-        },
-        {
-          id: 'les-ia-2-2',
-          title: '2.2 Agente de Carrera: CV adaptado, cartas y entrevistas simuladas',
-          durationMinutes: 20,
-          type: 'text',
-          status: 'published',
-          summary:
-            'Construye un coach profesional que detecta palabras clave de vacantes y entrena tus respuestas en formato STAR.',
-          content:
-            '<h3>Tu agente personal de crecimiento profesional</h3>' +
-            '<p>Enviar el mismo currículum a 40 ofertas reduce tus posibilidades frente a sistemas de filtrado (ATS). Con un Gem o GPT dedicado puedes automatizar el análisis en 3 pasos:</p>' +
-            '<ol>' +
-            '<li><strong>Entrada:</strong> entregas tu perfil maestro (logros reales) + el texto de la vacante objetivo.</li>' +
-            '<li><strong>Diagnóstico honesto:</strong> el agente construye una tabla con requisitos cumplidos, brechas y palabras clave exactas.</li>' +
-            '<li><strong>Simulador de entrevista:</strong> te hace 5 preguntas difíciles basadas en tus brechas y evalúa tus respuestas bajo la estructura <em>Situación → Tarea → Acción → Resultado</em>.</li>' +
-            '</ol>',
-        },
-        {
-          id: 'les-ia-2-3',
-          title: '2.3 Agente de Vida y Estudio: Resúmenes accionables y agenda',
-          durationMinutes: 20,
-          type: 'text',
-          status: 'published',
-          summary:
-            'Transforma notas dispersas, libros o reuniones en listas de prioridades semanales con fechas claras.',
-          content:
-            '<h3>Ordena tu semana sin fricción</h3>' +
-            '<p>Un agente personal eficaz no solo resume: convierte información cruda en decisiones concretas.</p>' +
-            '<ul>' +
-            '<li><strong>Extractor de minutas:</strong> separa <em>Decisiones tomadas</em> de <em>Pendientes por responsable y fecha</em>. Si falta una fecha, debe etiquetarla como <code>Fecha por definir</code> en lugar de inventarla.</li>' +
-            '<li><strong>Tutor de estudio activo:</strong> pídele que convierta cualquier PDF o clase en 5 tarjetas de repaso y un caso práctico aplicado a tu trabajo actual.</li>' +
-            '</ul>',
-        },
-      ],
-    },
-    {
-      id: 'mod-ia-3',
-      title: 'MÓDULO 3 — FLUJOS VISUALES SIN CÓDIGO (MAKE Y N8N)',
+      title: 'MÓDULO 2 — AUTOMATIZACIÓN CON MAKE Y N8N',
       durationMinutes: 75,
       quizEnabled: true,
       quizQuestion: '¿Qué es un Webhook en Make o n8n?',
@@ -234,7 +137,7 @@ export const AI_AGENTS_COURSE: Course = {
       quizCorrectIndex: 0,
       questions: [
         {
-          id: 'q-ia-m3-1',
+          id: 'q-ia-m2-1',
           prompt: '¿Por qué es clave pedir salida en formato JSON al nodo de ChatGPT o Gemini dentro de Make o n8n?',
           explanation:
             'El JSON separa cada dato en campos etiquetados (nombre, urgencia, total) para mapearlos visualmente a columnas de Google Sheets o mensajes de CRM.',
@@ -248,7 +151,7 @@ export const AI_AGENTS_COURSE: Course = {
           correctIndexes: [0],
         },
         {
-          id: 'q-ia-m3-2',
+          id: 'q-ia-m2-2',
           prompt: '¿Para qué sirve un Router o nodo IF entre el módulo de IA y la acción final?',
           explanation:
             'Los routers y condicionales bifurcan el flujo según reglas de negocio: por ejemplo, notificar urgente si confianza < 0.85 o presupuesto >= 2000.',
@@ -264,80 +167,187 @@ export const AI_AGENTS_COURSE: Course = {
       ],
       lessons: [
         {
-          id: 'les-ia-3-1',
-          title: '3.1 Webhooks, Triggers y conectores: Conecta tus apps en minutos',
+          id: 'les-ia-2-1',
+          title: '2.1 Webhooks, Triggers y conectores visuales en Make y n8n',
           durationMinutes: 20,
           type: 'text',
           status: 'published',
           summary:
-            'Comprende cómo Make y n8n escuchan eventos en tiempo real (formularios, Gmail, Drive, Cron) y pasan datos entre módulos.',
+            'Comprende cómo Make y n8n escuchan eventos en tiempo real (formularios, Gmail, Drive, Cron) y transportan variables entre nodos.',
           content:
             '<h3>La columna vertebral de la automatización visual</h3>' +
-            '<p>En herramientas como <strong>Make</strong> y <strong>n8n</strong>, todo flujo automático sigue una cadena de bloques conectados:</p>' +
+            '<p>Tanto en <strong>Make</strong> como en <strong>n8n</strong>, todo agente automatizado funciona como una línea de ensamblaje visual compuesta por cuatro etapas:</p>' +
             '<ul>' +
-            '<li><strong>Disparador (Trigger):</strong> el evento que inicia el flujo (un Webhook al enviarse un formulario, un nuevo correo en Gmail, un archivo en Drive o un reloj Cron cada mañana).</li>' +
-            '<li><strong>Módulos intermedios:</strong> transforman datos, consultan hojas de cálculo o llaman a ChatGPT / Gemini mediante tu API o conector visual.</li>' +
-            '<li><strong>Acciones finales:</strong> crean filas en Sheets, agendan en Calendar o envían alertas por WhatsApp/Slack.</li>' +
+            '<li><strong>Disparador (Trigger):</strong> el evento que inicia el escenario (Webhook al enviarse un formulario, nuevo correo en Gmail, archivo en Drive o reloj Cron cada mañana).</li>' +
+            '<li><strong>Cerebro IA:</strong> módulo de OpenAI / ChatGPT o Google Gemini que interpreta el evento y genera respuesta o JSON estructurado.</li>' +
+            '<li><strong>Lógica y memoria:</strong> filtros condicionales, Routers y lectura previa en Google Sheets o Notion.</li>' +
+            '<li><strong>Acción final:</strong> registra el lead, agenda reunión en Calendar o envía notificación por WhatsApp/Slack.</li>' +
             '</ul>',
         },
         {
-          id: 'les-ia-3-2',
-          title: '3.2 Routers, filtros condicionales y JSON sin programar',
+          id: 'les-ia-2-2',
+          title: '2.2 Simulador Make / n8n: Routers, filtros y 10 flujos sin código',
           durationMinutes: 35,
           type: 'text',
           status: 'published',
           summary:
-            'Domina la lógica condicional y el paso de datos estructurados entre nodos completando los 10 retos del simulador de flujos.',
+            'Conecta disparadores, cerebros IA, filtros condicionales y acciones finales superando los 10 retos visuales de Make y n8n.',
           content:
-            '<h3>Piensa en flujos: conecta Trigger, IA, Lógica y Acción</h3>' +
-            '<p>Cuando un módulo de ChatGPT o Gemini devuelve un texto largo, el siguiente bloque no sabe qué parte es el nombre y qué parte es el total. Por eso solicitamos salida estructurada en <code>JSON</code> y colocamos <strong>Filtros</strong> o <strong>Routers</strong> para decidir la ruta correcta.</p>' +
-            '<p>Completa ahora los <strong>10 retos interactivos de Make y n8n</strong> para entrenar tu criterio conectando disparadores, cerebros IA, filtros/memoria y acciones reales:</p>' +
+            '<h3>Piensa en flujos: conecta Trigger → IA → Lógica → Acción</h3>' +
+            '<p>Cuando conectas aplicaciones en Make o n8n, cada nodo entrega campos etiquetados al siguiente bloque. Si el nodo de IA devuelve JSON limpio y colocas un <strong>Router / IF</strong> antes de actuar, evitas errores y escalas solo lo necesario.</p>' +
+            '<p>Completa ahora los <strong>10 retos interactivos del Simulador 2 (Make y n8n)</strong>:</p>' +
             '<p>[[simulador:flujo-agentes-nocode]]</p>',
         },
         {
-          id: 'les-ia-3-3',
-          title: '3.3 Memoria en Google Sheets / Airtable y manejo de errores',
+          id: 'les-ia-2-3',
+          title: '2.3 Memoria persistente en Sheets / Airtable y manejo de errores',
           durationMinutes: 20,
           type: 'text',
           status: 'published',
           summary:
-            'Evita agentes amnésicos guardando contexto por usuario y añadiendo rutas de reintento ante fallos temporales.',
+            'Evita agentes amnésicos guardando historial por usuario y añadiendo rutas de reintento ante fallos de red o JSON.',
           content:
             '<h3>Dale memoria persistente y resiliencia a tus flujos</h3>' +
-            '<p>En un flujo automatizado cada ejecución empieza desde cero, a menos que conectes una memoria externa:</p>' +
+            '<p>En Make y n8n cada ejecución empieza desde cero, a menos que conectes una memoria externa:</p>' +
             '<ol>' +
-            '<li><strong>Lectura previa (Lookup):</strong> antes de llamar a ChatGPT o Gemini, busca en Google Sheets o Airtable las últimas 3 interacciones asociadas al teléfono o correo del cliente.</li>' +
+            '<li><strong>Lectura previa (Lookup):</strong> antes de llamar a ChatGPT o Gemini, busca en Google Sheets o Airtable las últimas interacciones asociadas al teléfono o correo del cliente.</li>' +
             '<li><strong>Escritura posterior:</strong> al enviar la respuesta, registra la nueva interacción con fecha y resumen.</li>' +
-            '<li><strong>Manejo de errores (Error Handler):</strong> configura un reintento automático si una API tarda en responder y una notificación al administrador si un JSON llega incompleto.</li>' +
+            '<li><strong>Manejo de errores (Error Handler):</strong> configura un reintento automático si una API tarda en responder y una alerta al administrador si un JSON llega incompleto.</li>' +
             '</ol>',
         },
       ],
     },
     {
-      id: 'mod-ia-4',
-      title: 'MÓDULO 4 — AGENTES PARA TU NEGOCIO (VENTAS, SOPORTE Y CRM)',
+      id: 'mod-ia-3',
+      title: 'MÓDULO 3 — PROMPTS AVANZADOS PARA CHATGPT Y GEMINI',
       durationMinutes: 70,
       quizEnabled: true,
-      quizQuestion: '¿Qué combinación de nodos hace seguro a un agente de soporte al cliente en producción?',
+      quizQuestion: '¿Por qué usar ejemplos Few-Shot junto a restricciones negativas mejora drásticamente la confiabilidad de un agente?',
       quizOptions: [
-        'Base de conocimiento verificada + umbral de confianza + escalado automático a un agente humano',
-        'Permitir que invente promociones si no encuentra respuesta',
-        'Eliminar todo registro en CRM para ahorrar espacio',
-        'Responder en menos de 1 segundo sin leer el mensaje completo',
+        'Muestra al modelo exactamente el formato esperado y fija límites estrictos sobre qué no debe inventar',
+        'Obliga al modelo a escribir textos más largos y poéticos',
+        'Elimina la necesidad de tener contexto o datos de referencia',
+        'Sirve únicamente para generar imágenes en 3D',
+      ],
+      quizCorrectIndex: 0,
+      questions: [
+        {
+          id: 'q-ia-m3-1',
+          prompt: '¿Qué ventaja clave aporta exigir salida JSON estricta en un prompt conectado a Make o n8n?',
+          explanation:
+            'Sin saludos ni Markdown alrededor, el módulo Parse JSON puede mapear cada campo (proveedor, monto, prioridad) sin romperse.',
+          multiple: false,
+          options: [
+            { id: 'a', text: 'Permite parsear y mapear cada dato automáticamente hacia hojas o CRM sin romper el flujo' },
+            { id: 'b', text: 'Hace que el modelo tarde el triple en responder' },
+            { id: 'c', text: 'Impide usar Google Sheets como destino' },
+            { id: 'd', text: 'Solo funciona cuando el usuario escribe en inglés' },
+          ],
+          correctIndexes: [0],
+        },
+        {
+          id: 'q-ia-m3-2',
+          prompt: '¿Cuándo conviene combinar Chain-of-Thought con una cláusula de preguntas clarificadoras?',
+          explanation:
+            'Pedir análisis paso a paso evita puntajes arbitrarios, y exigir preguntas previas cuando falta información clave elimina suposiciones erróneas.',
+          multiple: false,
+          options: [
+            { id: 'a', text: 'En evaluaciones complejas (CV, cotizaciones, planes semanales) donde asumir datos causaría errores' },
+            { id: 'b', text: 'Únicamente cuando quieres que la IA invente horarios de trabajo' },
+            { id: 'c', text: 'Para borrar las instrucciones del System Prompt' },
+            { id: 'd', text: 'Nunca deben combinarse en un mismo asistente' },
+          ],
+          correctIndexes: [0],
+        },
+      ],
+      lessons: [
+        {
+          id: 'les-ia-3-1',
+          title: '3.1 System Prompts, restricciones negativas, GPTs y Gemini Gems',
+          durationMinutes: 20,
+          type: 'text',
+          status: 'published',
+          summary:
+            'Aprende a redactar instrucciones maestras reutilizables en Custom GPTs y Gemini Gems que previenen alucinaciones.',
+          content:
+            '<h3>De repetir prompts a diseñar especialistas blindados</h3>' +
+            '<p>Tanto los <strong>Custom GPTs</strong> de ChatGPT como los <strong>Gems</strong> de Gemini se apoyan en un <em>System Prompt</em> persistente. Su calidad determina si tu agente es confiable o improvisa respuestas peligrosas.</p>' +
+            '<ul>' +
+            '<li><strong>Restricciones negativas explícitas:</strong> especifica lo que está prohibido (“Nunca inventes precios”, “No prometas fechas no verificadas en la tabla”).</li>' +
+            '<li><strong>Cuándo usar ChatGPT vs. Gemini:</strong> ChatGPT brilla en Custom GPTs y salida JSON estricta; Gemini destaca en contexto largo e integración directa con Docs, Drive y Gmail.</li>' +
+            '</ul>',
+        },
+        {
+          id: 'les-ia-3-2',
+          title: '3.2 Estudio de Prompts Avanzados: Few-Shot, Chain-of-Thought y JSON',
+          durationMinutes: 30,
+          type: 'text',
+          status: 'published',
+          summary:
+            'Calibra prompts profesionales para ChatGPT y Gemini en 5 retos prácticos con simulación de salida ingenua vs. salida blindada.',
+          content:
+            '<h3>Domina las 5 técnicas de Prompt Engineering para agentes</h3>' +
+            '<p>Antes de conectar un modelo a tus clientes o flujos de trabajo, prueba cómo cambia la respuesta al activar bloques de <strong>System Prompt</strong>, <strong>Few-Shot</strong>, <strong>Chain-of-Thought</strong>, <strong>JSON estricto</strong> y <strong>Manejo de incertidumbre</strong>.</p>' +
+            '<p>Completa los 5 retos interactivos del <strong>Simulador 3 (ChatGPT y Gemini)</strong>:</p>' +
+            '<p>[[simulador:prompts-avanzados-ia]]</p>',
+        },
+        {
+          id: 'les-ia-3-3',
+          title: '3.3 Manejo de incertidumbre y asistentes reutilizables de carrera/vida',
+          durationMinutes: 20,
+          type: 'text',
+          status: 'published',
+          summary:
+            'Configura tu agente para preguntar antes de asumir datos y crea asistentes reales para CV, estudio y minutas.',
+          content:
+            '<h3>Enséñale a tu agente a preguntar antes de adivinar</h3>' +
+            '<p>El error número uno de un prompt mal diseñado es forzar a la IA a responder aunque le falten datos críticos. Añade siempre una cláusula final de verificación:</p>' +
+            '<ul>' +
+            '<li><strong>Coach de Carrera (ChatGPT):</strong> compara tu perfil real contra vacantes ATS y simula entrevistas bajo el método <em>STAR</em> sin inventar logros.</li>' +
+            '<li><strong>Extractor de Minutas (Gemini):</strong> separa acuerdos de pendientes con responsable y etiqueta <code>Fecha por definir</code> si no se mencionó plazo.</li>' +
+            '</ul>',
+        },
+      ],
+    },
+    {
+      id: 'mod-ia-4',
+      title: 'MÓDULO 4 — AGENTES DE IA EN EL MUNDO REAL',
+      durationMinutes: 75,
+      quizEnabled: true,
+      quizQuestion: '¿Qué combinación operativa hace seguro a un agente en producción con clientes o documentos reales?',
+      quizOptions: [
+        'Umbral de confianza calibrado + validación de esquema + pre-filtro de ruido + escalado Human-in-the-Loop',
+        'Permitir que el agente responda sin límites aunque tenga 40% de confianza',
+        'Eliminar el registro en CRM o Sheets para que nadie revise lo enviado',
+        'Procesar todo el spam entrante con el modelo más costoso',
       ],
       quizCorrectIndex: 0,
       questions: [
         {
           id: 'q-ia-m4-1',
-          prompt: 'En un agente comercial de WhatsApp, ¿qué debes guardar en Google Sheets o CRM tras calificar al prospecto?',
+          prompt: 'En un agente comercial de WhatsApp + CRM, ¿qué datos críticos debe guardar el flujo tras calificar al prospecto?',
           explanation:
-            'Guardar nombre, contacto, necesidad, nivel de urgencia y siguiente acción permite que el equipo de ventas cierre el trato con contexto completo.',
+            'Guardar contacto, necesidad detectada, prioridad/presupuesto y siguiente paso permite cerrar ventas con contexto completo.',
           multiple: false,
           options: [
-            { id: 'a', text: 'Contacto, necesidad detectada, presupuesto/prioridad y siguiente paso sugerido' },
+            { id: 'a', text: 'Contacto, necesidad detectada, prioridad y siguiente paso sugerido' },
             { id: 'b', text: 'Únicamente la hora del saludo inicial' },
-            { id: 'c', text: 'Las claves privadas del administrador' },
-            { id: 'd', text: 'No hace falta guardar nada si ya respondió el bot' },
+            { id: 'c', text: 'Contraseñas privadas del equipo' },
+            { id: 'd', text: 'No hace falta guardar trazabilidad' },
+          ],
+          correctIndexes: [0],
+        },
+        {
+          id: 'q-ia-m4-2',
+          prompt: '¿Qué logra activar un pre-filtro de ruido antes del nodo IA en un flujo real?',
+          explanation:
+            'Descarta mensajes vacíos, spam o correos internos antes de consumir tokens u operaciones, bajando costos hasta un 65%.',
+          multiple: false,
+          options: [
+            { id: 'a', text: 'Evita gastar tokens y operaciones en spam o mensajes vacíos' },
+            { id: 'b', text: 'Borra los archivos de Google Drive del usuario' },
+            { id: 'c', text: 'Desactiva las respuestas de Gemini y ChatGPT' },
+            { id: 'd', text: 'Duplica cada factura procesada' },
           ],
           correctIndexes: [0],
         },
@@ -345,58 +355,54 @@ export const AI_AGENTS_COURSE: Course = {
       lessons: [
         {
           id: 'les-ia-4-1',
-          title: '4.1 Agente de atención y calificación de leads en WhatsApp y correo',
+          title: '4.1 Casos reales: Ventas WhatsApp/CRM, Facturas Drive y Radar de Carrera',
           durationMinutes: 25,
           type: 'text',
           status: 'published',
           summary:
-            'Diseña un recepcionista digital disponible 24/7 que responde con tu catálogo real y clasifica leads calientes.',
+            'Analiza arquitecturas probadas en producción para negocios (leads y facturas), carrera profesional y organización personal.',
           content:
-            '<h3>Califica prospectos mientras duermes sin sonar robótico</h3>' +
-            '<p>Un buen agente comercial no intenta cerrar ventas complejas a la fuerza: resuelve dudas frecuentes con tu lista oficial de servicios, identifica tamaño de necesidad y agenda o escala al vendedor indicado.</p>' +
+            '<h3>Tres frentes donde los agentes pagan su propio costo desde la primera semana</h3>' +
             '<ul>' +
-            '<li><strong>Paso 1:</strong> Webhook recibe consulta de WhatsApp o formulario web.</li>' +
-            '<li><strong>Paso 2:</strong> Se inyectan tus precios/horarios oficiales desde Google Sheets (así nunca se desactualizan).</li>' +
-            '<li><strong>Paso 3:</strong> El nodo IA responde brevemente y devuelve un bloque JSON paralelo con <code>prioridad</code> y <code>servicio_interes</code> para el CRM.</li>' +
+            '<li><strong>Negocio — Recepcionista WhatsApp + CRM:</strong> atiende dudas frecuentes con precios oficiales en Google Sheets, califica urgencia y agenda o escala al vendedor.</li>' +
+            '<li><strong>Negocio — Digitalizador de facturas:</strong> recibe PDFs o fotos en Google Drive, extrae proveedor, fecha, ITBIS y total con Gemini en JSON y actualiza el libro contable.</li>' +
+            '<li><strong>Carrera y Vida — Radar ATS y Briefing matutino:</strong> filtra vacantes compatibles con tu perfil real y resume tu agenda diaria sin enviar mensajes externos sin confirmación.</li>' +
             '</ul>',
         },
         {
           id: 'les-ia-4-2',
-          title: '4.2 Cotizaciones automáticas, facturas y seguimiento CRM',
-          durationMinutes: 25,
+          title: '4.2 Simulador Mundo Real: Umbral de confianza, ROI y Human-in-the-Loop',
+          durationMinutes: 30,
           type: 'text',
           status: 'published',
           summary:
-            'Conecta lectura de comprobantes, generación de borradores de propuesta y recordatorios de seguimiento.',
+            'Calibra parámetros operativos reales y ejecuta pruebas de estrés en 4 escenarios de Negocio, Carrera y Vida.',
           content:
-            '<h3>Ahorra horas administrativas cada semana</h3>' +
-            '<p>Los cuellos de botella en pequeños negocios suelen estar en el seguimiento lento:</p>' +
-            '<ul>' +
-            '<li><strong>Cotizador asistido:</strong> toma los ítems solicitados, aplica tu tabla real de tarifas en Sheets y genera un borrador listo para aprobar con un clic antes de enviar.</li>' +
-            '<li><strong>Extractor de gastos:</strong> envía fotos o PDFs de facturas a Drive para que Gemini extraiga proveedor, fecha e impuesto directamente al libro contable.</li>' +
-            '</ul>',
+            '<h3>Audita el comportamiento real bajo incertidumbre</h3>' +
+            '<p>Un agente que funciona bien en un ejemplo bonito puede fallar ante un audio confuso, una factura borrosa o un cliente molesto. Ajusta el <strong>umbral de confianza</strong>, activa <strong>Human-in-the-Loop</strong>, valida esquemas y filtra ruido en el <strong>Simulador 4 (Mundo Real)</strong>:</p>' +
+            '<p>[[simulador:agentes-mundo-real]]</p>',
         },
         {
           id: 'les-ia-4-3',
-          title: '4.3 Práctica de Negocio: Diseña tu agente comercial de punta a punta',
+          title: '4.3 Entregable práctico: Diseña tu agente aplicado de punta a punta',
           durationMinutes: 20,
           type: 'text',
           status: 'published',
           summary:
-            'Entrega el mapa visual (disparador, prompt, reglas, memoria y acción) de un agente aplicado a tu negocio o empleo.',
+            'Documenta el diseño operativo de un agente real para tu negocio, empleo o rutina semanal.',
           content:
-            '<h3>Actividad práctica entregable</h3>' +
-            '<p>Documenta en una página o diagrama (PDF, Word o captura de tu flujo en Make/n8n) un agente completo para tu negocio o área de trabajo especificando:</p>' +
+            '<h3>Actividad práctica evaluada</h3>' +
+            '<p>Prepara una ficha de 1 página (PDF, Word o captura de tu flujo en Make/n8n) especificando:</p>' +
             '<ol>' +
-            '<li>El disparador inicial y qué datos recibe.</li>' +
-            '<li>Las instrucciones y 2 guardrails obligatorios.</li>' +
-            '<li>Dónde guarda memoria (Sheets/Notion/CRM) y cuándo escala a un humano.</li>' +
+            '<li>Disparador inicial y datos de entrada.</li>' +
+            '<li>Instrucciones clave y 2 guardrails obligatorios.</li>' +
+            '<li>Memoria en Sheets/Notion y regla exacta de escalado humano.</li>' +
             '</ol>',
           assignmentConfig: {
             enabled: true,
-            title: 'Blueprint de Agente Comercial sin Código',
+            title: 'Blueprint Operativo de Agente en el Mundo Real',
             instructions:
-              'Sube un documento PDF, DOCX o imagen con el diseño de los 5 pilares y el diagrama de nodos (Trigger → IA → Filtro → Acción) de tu agente de negocio.',
+              'Sube un documento PDF, DOCX o captura con el diseño de los 5 pilares, nodos (Trigger → IA → Filtro → Acción) y regla de escalado humano de tu agente.',
             maxScore: 100,
             allowedFileTypes: '.pdf,.docx,.png,.jpg,.jpeg',
           },
@@ -405,12 +411,12 @@ export const AI_AGENTS_COURSE: Course = {
     },
     {
       id: 'mod-ia-5',
-      title: 'MÓDULO 5 — SEGURIDAD, COSTOS Y PROYECTO FINAL',
-      durationMinutes: 60,
+      title: 'MÓDULO 5 — PROYECTO FINAL',
+      durationMinutes: 70,
       quizEnabled: true,
       quizQuestion: '¿Cuál es la mejor práctica antes de dejar un agente enviando correos o cotizaciones automáticamente a clientes?',
       quizOptions: [
-        'Probarlo primero en modo borrador o supervisión humana (Human-in-the-Loop) con casos reales y límite de gasto',
+        'Probarlo primero en modo borrador o supervisión humana (Human-in-the-Loop) con tope de gasto y filtro anti-bucles',
         'Activarlo directo a toda la base de clientes sin pruebas previas',
         'Compartir tus llaves de API públicamente en el sitio web',
         'Quitar todas las validaciones de formato para que nunca falle',
@@ -419,29 +425,29 @@ export const AI_AGENTS_COURSE: Course = {
       questions: [
         {
           id: 'q-ia-m5-1',
-          prompt: '¿Cómo mantienes bajos los costos al operar agentes en Make o n8n?',
+          prompt: 'Si un flujo en Make o n8n se dispara al llegar un correo y también envía respuestas por correo, ¿qué regla evita un bucle infinito?',
           explanation:
-            'Filtrar correos vacíos/spam antes del nodo IA, usar modelos rápidos/económicos para clasificación y reservar modelos pesados solo para análisis complejos reduce hasta 80% el gasto.',
+            'Excluir tu propia dirección remitente y el asunto de respuesta en el filtro inicial evita que el agente se responda a sí mismo indefinidamente.',
           multiple: false,
           options: [
-            { id: 'a', text: 'Filtrar eventos irrelevantes antes de llamar a la IA y usar modelos ligeros para tareas simples' },
-            { id: 'b', text: 'Enviar toda la base de datos histórica en cada ejecución' },
-            { id: 'c', text: 'Ejecutar el flujo cada segundo aunque no haya cambios' },
-            { id: 'd', text: 'Usar siempre el modelo más costoso para responder "Gracias"' },
+            { id: 'a', text: 'Colocar un filtro anti-bucles que excluya tu propia dirección remitente antes del nodo IA' },
+            { id: 'b', text: 'Quitar todos los filtros del escenario' },
+            { id: 'c', text: 'Ejecutar el Cron cada 1 segundo' },
+            { id: 'd', text: 'Usar el modelo más grande para saludar' },
           ],
           correctIndexes: [0],
         },
         {
           id: 'q-ia-m5-2',
-          prompt: '¿Qué datos nunca deben enviarse sin necesidad o anonimización a prompts externos?',
+          prompt: '¿Qué datos nunca deben pegarse sin anonimización o sin necesidad dentro de prompts externos?',
           explanation:
-            'Debemos proteger contraseñas, tokens privados, números de tarjeta y datos médicos/sensibles innecesarios para la tarea.',
+            'Contraseñas, claves API, pines bancarios o datos médicos/confidenciales innecesarios deben quedar fuera de cualquier prompt.',
           multiple: false,
           options: [
             { id: 'a', text: 'Contraseñas, claves API, datos bancarios o información confidencial innecesaria' },
-            { id: 'b', text: 'El nombre público de tu servicio o horario comercial' },
+            { id: 'b', text: 'Tu horario de atención pública' },
             { id: 'c', text: 'Las preguntas frecuentes de tu sitio web' },
-            { id: 'd', text: 'Las etiquetas de columnas como "Nombre" y "Estado"' },
+            { id: 'd', text: 'Los nombres de columnas como "Prioridad" o "Servicio"' },
           ],
           correctIndexes: [0],
         },
@@ -449,53 +455,51 @@ export const AI_AGENTS_COURSE: Course = {
       lessons: [
         {
           id: 'les-ia-5-1',
-          title: '5.1 Guardrails antialucinación, escalado humano y privacidad',
+          title: '5.1 Seguridad, control de costos y checklist previo a lanzamiento',
           durationMinutes: 20,
           type: 'text',
           status: 'published',
           summary:
-            'Aplica listas de verificación de seguridad, modo Human-in-the-Loop y cuidado de datos sensibles.',
+            'Blinda tu sistema final aplicando mínimo privilegio, topes de consumo, filtros anti-bucles y rutas de respaldo.',
           content:
-            '<h3>Automatiza con tranquilidad</h3>' +
-            '<p>La diferencia entre un experimento curioso y un agente profesional es el control de riesgos:</p>' +
+            '<h3>Automatiza con control de ingeniería</h3>' +
+            '<p>Antes de pasar cualquier proyecto final a uso diario, verifica estas cuatro salvaguardas:</p>' +
             '<ul>' +
-            '<li><strong>Human-in-the-Loop:</strong> durante las primeras semanas, configura tu flujo para crear borradores en Gmail o pedir confirmación por WhatsApp/Telegram antes de responder a clientes externos.</li>' +
-            '<li><strong>Principio de mínimo privilegio:</strong> conecta solo la hoja o carpeta exacta que el agente necesita, nunca todo tu Google Drive raíz.</li>' +
-            '<li><strong>Cero secretos en prompts:</strong> nunca pegues contraseñas, pines bancarios o claves dentro del texto del prompt.</li>' +
+            '<li><strong>Filtro anti-bucles:</strong> si lees y respondes en el mismo canal (Gmail/WhatsApp), excluye tus propios mensajes salientes.</li>' +
+            '<li><strong>Mínimo privilegio y privacidad:</strong> comparte solo la carpeta o tabla exacta necesaria y jamás incluyas claves o pines en prompts.</li>' +
+            '<li><strong>Topes de consumo:</strong> fija alertas mensuales en OpenAI / Google AI Studio y límites de operaciones en Make / n8n.</li>' +
+            '<li><strong>Ruta de respaldo:</strong> ante error de red o JSON incompleto, notifica al responsable en lugar de enviar un mensaje roto.</li>' +
             '</ul>',
         },
         {
           id: 'les-ia-5-2',
-          title: '5.2 Control de costos, elección de modelos y mantenimiento',
-          durationMinutes: 15,
-          type: 'text',
-          status: 'published',
-          summary:
-            'Aprende a estimar tokens, filtrar ruido antes de llamar a la IA y evitar bucles infinitos.',
-          content:
-            '<h3>Optimiza tu presupuesto en ChatGPT, Gemini, Make y n8n</h3>' +
-            '<ul>' +
-            '<li><strong>Filtra antes de pensar:</strong> coloca un filtro simple (<code>asunto contiene</code>, <code>mensaje no vacío</code>) <em>antes</em> del módulo de IA para no gastar tokens ni operaciones en spam.</li>' +
-            '<li><strong>Evita bucles infinitos:</strong> si un flujo responde correos y se dispara al llegar un correo, excluye tu propia dirección remitente en el filtro inicial.</li>' +
-            '<li><strong>Establece topes de consumo:</strong> activa alertas de presupuesto mensual en OpenAI/Google AI Studio y límites de operaciones en Make/n8n.</li>' +
-            '</ul>',
-        },
-        {
-          id: 'les-ia-5-3',
-          title: '5.3 Proyecto Final Integrador: Lanza tu sistema autónomo',
+          title: '5.2 Arquitecto de Proyecto Final: Auditoría de 6 capas antes de lanzar',
           durationMinutes: 25,
           type: 'text',
           status: 'published',
           summary:
-            'Integra lo aprendido en un proyecto final aplicable a tu negocio, carrera o rutina diaria y obtén tu certificación.',
+            'Ensambla la arquitectura completa de tu Proyecto Final, supera la auditoría automática y genera tu Ficha Técnica lista para entregar.',
           content:
-            '<h3>Tu sistema de agentes funcionando</h3>' +
-            '<p>Para culminar el programa, selecciona una automatización de alto impacto (Negocio, Carrera o Vida) que haya superado pruebas reales y entrega tu ficha técnica final junto con el cuestionario del Módulo 5 para emitir tu certificado verificable de DB Academy.</p>',
+            '<h3>Diseña y audita tu sistema autónomo integrador</h3>' +
+            '<p>Selecciona tu dominio (Negocio, Carrera o Vida), alinea Disparador, Orquestador (Make / n8n), Motor IA (ChatGPT / Gemini), Memoria y Salvaguardas en el <strong>Simulador 5 (Proyecto Final)</strong> para generar tu Ficha Técnica aprobada:</p>' +
+            '<p>[[simulador:proyecto-final-ia]]</p>',
+        },
+        {
+          id: 'les-ia-5-3',
+          title: '5.3 Entrega Final Integradora y Certificación DB Academy',
+          durationMinutes: 25,
+          type: 'text',
+          status: 'published',
+          summary:
+            'Sube tu Ficha Técnica generada junto con la evidencia de tus pruebas y aprueba el examen del Módulo 5 para obtener tu certificado.',
+          content:
+            '<h3>Culmina tu sistema de agentes sin código</h3>' +
+            '<p>Copia la Ficha Técnica validada en el simulador anterior, adjunta una captura o documento resumen de tu flujo funcionando (ChatGPT/Gemini + Make/n8n) y completa el cuestionario del Módulo 5 para emitir tu certificado verificable de DB Academy.</p>',
           assignmentConfig: {
             enabled: true,
-            title: 'Proyecto Final: Sistema de Agentes Sin Código',
+            title: 'Proyecto Final Integrador: Sistema de Agentes Sin Código',
             instructions:
-              'Entrega tu ficha final (PDF/DOCX/captura) describiendo el flujo elegido (ChatGPT/Gemini + Make/n8n), casos límite probados y el ahorro semanal estimado.',
+              'Entrega tu ficha final generada en el Simulador 5 (PDF, DOCX o captura) detallando el flujo completo, salvaguardas activas y ahorro semanal estimado.',
             maxScore: 100,
             allowedFileTypes: '.pdf,.docx,.png,.jpg,.jpeg',
           },

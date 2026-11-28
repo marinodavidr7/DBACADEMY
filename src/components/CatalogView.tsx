@@ -495,11 +495,17 @@ export const CatalogView: React.FC = () => {
                       <span className="tabular-nums">
                         {course.totalLessons} {t('lessonsLabel')}
                       </span>
-                      {course.id === 'excel-basico-05' && (
+                      {(course.id === 'excel-basico-05' || course.id === 'agentes-ia-sin-codigo-01') && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                            {t('navSimulator')}
+                          <span
+                            className={`font-semibold ${
+                              course.id === 'agentes-ia-sin-codigo-01'
+                                ? 'text-amber-700 dark:text-amber-400'
+                                : 'text-emerald-700 dark:text-emerald-400'
+                            }`}
+                          >
+                            {course.id === 'agentes-ia-sin-codigo-01' ? '5 Simuladores IA' : t('navSimulator')}
                           </span>
                         </>
                       )}

@@ -77,30 +77,61 @@ function serverDocGet(table: string, id: string): Promise<DocSnapshot> {
   return queryRows(table, { where: [[pk, '==', id]], limitN: 1 }).then((rows) => rowToSnapshot(rows[0] ?? null, table));
 }
 
+function extractMissingColumn(message?: string): string | null {
+  if (!message) return null;
+  const match = message.match(/Could not find the '([^']+)' column of '[^']+' in the schema cache/i);
+  return match?.[1] ?? null;
+}
+
+function sanitizeServerPayload(table: string, payload: Record<string, any>): Record<string, any> {
+  if (table === 'courses') {
+    delete payload.tags;
+  }
+  return payload;
+}
+
 async function serverDocSet(table: string, id: string, data: any): Promise<void> {
   // UPSERT idempotente: la PK del documento siempre debe viajar en el payload.
   // `.eq()` después de `upsert()` no es válido en PostgREST y puede reportar
   // errores engañosos; la columna de conflicto ya garantiza la identidad.
   const pk = pkFor(table);
-  const payload = cleanWrite(data);
+  const payload = sanitizeServerPayload(table, cleanWrite(data));
   payload[pk] = id;
   if (pk !== 'id') delete payload.id;
-  const { error } = await getSupabaseServiceClient()
-    .from(table)
-    .upsert(payload, { onConflict: pk });
-  if (error) throw new Error(`Supabase server ${table}.set(${id}): ${error.message}`);
+
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const { error } = await getSupabaseServiceClient()
+      .from(table)
+      .upsert(payload, { onConflict: pk });
+    if (!error) return;
+    const missingCol = extractMissingColumn(error.message);
+    if (missingCol && missingCol !== pk && missingCol in payload) {
+      delete payload[missingCol];
+      continue;
+    }
+    throw new Error(`Supabase server ${table}.set(${id}): ${error.message}`);
+  }
 }
 
 async function serverDocUpdate(table: string, id: string, data: any): Promise<void> {
   const pk = pkFor(table);
-  const payload = cleanWrite(data);
+  const payload = sanitizeServerPayload(table, cleanWrite(data));
   if (pk !== 'id') delete payload.id;
-  const { error } = await getSupabaseServiceClient()
-    .from(table)
-    .update(payload)
-    .eq(pk, id)
-    .select(pk);
-  if (error) throw new Error(`Supabase server ${table}.update(${id}): ${error.message}`);
+
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const { error } = await getSupabaseServiceClient()
+      .from(table)
+      .update(payload)
+      .eq(pk, id)
+      .select(pk);
+    if (!error) return;
+    const missingCol = extractMissingColumn(error.message);
+    if (missingCol && missingCol !== pk && missingCol in payload) {
+      delete payload[missingCol];
+      continue;
+    }
+    throw new Error(`Supabase server ${table}.update(${id}): ${error.message}`);
+  }
 }
 
 async function serverDocDelete(table: string, id: string): Promise<void> {

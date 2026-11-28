@@ -505,7 +505,7 @@ export const LessonEditor: React.FC<LessonEditorProps> = memo(({
                     title: lesson.assignmentConfig?.title ?? '',
                     instructions: lesson.assignmentConfig?.instructions ?? '',
                     maxScore: lesson.assignmentConfig?.maxScore ?? 100,
-                    allowedFileTypes: lesson.assignmentConfig?.allowedFileTypes ?? '.xlsx,.pdf,.docx,.zip',
+                    allowedFileTypes: lesson.assignmentConfig?.allowedFileTypes ?? '.pdf,.docx,.zip,.png,.jpg,.xlsx',
                   } as LessonAssignmentConfig,
                 })
               }
@@ -533,7 +533,7 @@ export const LessonEditor: React.FC<LessonEditorProps> = memo(({
                   onChange={(e) =>
                     onChange({ assignmentConfig: { ...lesson.assignmentConfig!, title: e.target.value } })
                   }
-                  placeholder="Ej: Práctica de fórmulas Excel"
+                  placeholder="Ej: Entrega práctica del módulo"
                   className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
@@ -590,15 +590,15 @@ export const LessonEditor: React.FC<LessonEditorProps> = memo(({
                   value={
                     Array.isArray(lesson.assignmentConfig.allowedFileTypes)
                       ? lesson.assignmentConfig.allowedFileTypes.join(',')
-                      : (lesson.assignmentConfig.allowedFileTypes ?? '.xlsx,.pdf,.docx,.zip')
+                      : (lesson.assignmentConfig.allowedFileTypes ?? '.pdf,.docx,.zip,.png,.jpg,.xlsx')
                   }
                   onChange={(e) =>
                     onChange({ assignmentConfig: { ...lesson.assignmentConfig!, allowedFileTypes: e.target.value } })
                   }
-                  placeholder=".xlsx,.pdf,.docx,.zip"
+                  placeholder=".pdf,.docx,.zip,.png,.jpg,.xlsx"
                   className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
-                <p className="text-xs text-slate-400 mt-1">Separados por coma, ej: .xlsx,.pdf,.docx,.zip</p>
+                <p className="text-xs text-slate-400 mt-1">Separados por coma, ej: .pdf,.docx,.zip,.png,.xlsx</p>
               </div>
             </div>
           )}

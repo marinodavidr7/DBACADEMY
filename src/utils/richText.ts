@@ -132,6 +132,9 @@ export const SI_CHALLENGE_SIM_TOKEN = '[[simulador:desafio-si]]';
 export const EXCEL_CHALLENGE_SIM_TOKEN = '[[simulador:retos-si]]';
 export const AGENT_PROMPT_LAB_TOKEN = '[[simulador:agente-prompt-lab]]';
 export const NOCODE_WORKFLOW_TOKEN = '[[simulador:flujo-agentes-nocode]]';
+export const ADVANCED_PROMPTS_SIM_TOKEN = '[[simulador:prompts-avanzados-ia]]';
+export const REAL_WORLD_AGENT_SIM_TOKEN = '[[simulador:agentes-mundo-real]]';
+export const CAPSTONE_ARCHITECT_SIM_TOKEN = '[[simulador:proyecto-final-ia]]';
 
 export function isComparisonSimulatorSource(value: string): boolean {
   const raw = value || '';
@@ -158,6 +161,21 @@ export function isNoCodeWorkflowSource(value: string): boolean {
   return /dba-sim-flujo-agentes-nocode|\[\[?simulador:flujo-agentes-nocode\]\]?/i.test(raw);
 }
 
+export function isAdvancedPromptsLabSource(value: string): boolean {
+  const raw = value || '';
+  return /dba-sim-prompts-avanzados-ia|\[\[?simulador:prompts-avanzados-ia\]\]?/i.test(raw);
+}
+
+export function isRealWorldAgentSource(value: string): boolean {
+  const raw = value || '';
+  return /dba-sim-agentes-mundo-real|\[\[?simulador:agentes-mundo-real\]\]?/i.test(raw);
+}
+
+export function isCapstoneArchitectSource(value: string): boolean {
+  const raw = value || '';
+  return /dba-sim-proyecto-final-ia|\[\[?simulador:proyecto-final-ia\]\]?/i.test(raw);
+}
+
 export function replaceSimulatorEmbedsWithPortals(sanitizedHtml: string): string {
   if (!sanitizedHtml) return '';
   const portalMarkup = '<div class="dba-sim-portal dba-sim-operadores-comparacion"></div>';
@@ -165,6 +183,9 @@ export function replaceSimulatorEmbedsWithPortals(sanitizedHtml: string): string
   const excelChallengePortalMarkup = '<div class="dba-sim-portal dba-sim-retos-si"></div>';
   const agentLabPortalMarkup = '<div class="dba-sim-portal dba-sim-agente-prompt-lab"></div>';
   const workflowPortalMarkup = '<div class="dba-sim-portal dba-sim-flujo-agentes-nocode"></div>';
+  const advancedPromptsPortalMarkup = '<div class="dba-sim-portal dba-sim-prompts-avanzados-ia"></div>';
+  const realWorldPortalMarkup = '<div class="dba-sim-portal dba-sim-agentes-mundo-real"></div>';
+  const capstonePortalMarkup = '<div class="dba-sim-portal dba-sim-proyecto-final-ia"></div>';
   return sanitizedHtml
     // Wrapped iframe in embed block
     .replace(
@@ -201,7 +222,22 @@ export function replaceSimulatorEmbedsWithPortals(sanitizedHtml: string): string
       /<p\b[^>]*>\s*\[\[?simulador:flujo-agentes-nocode\]\]?\s*<\/p>/gi,
       workflowPortalMarkup
     )
-    .replace(/\[\[?simulador:flujo-agentes-nocode\]\]?/gi, workflowPortalMarkup);
+    .replace(/\[\[?simulador:flujo-agentes-nocode\]\]?/gi, workflowPortalMarkup)
+    .replace(
+      /<p\b[^>]*>\s*\[\[?simulador:prompts-avanzados-ia\]\]?\s*<\/p>/gi,
+      advancedPromptsPortalMarkup
+    )
+    .replace(/\[\[?simulador:prompts-avanzados-ia\]\]?/gi, advancedPromptsPortalMarkup)
+    .replace(
+      /<p\b[^>]*>\s*\[\[?simulador:agentes-mundo-real\]\]?\s*<\/p>/gi,
+      realWorldPortalMarkup
+    )
+    .replace(/\[\[?simulador:agentes-mundo-real\]\]?/gi, realWorldPortalMarkup)
+    .replace(
+      /<p\b[^>]*>\s*\[\[?simulador:proyecto-final-ia\]\]?\s*<\/p>/gi,
+      capstonePortalMarkup
+    )
+    .replace(/\[\[?simulador:proyecto-final-ia\]\]?/gi, capstonePortalMarkup);
 }
 
 /** Render lesson content: HTML is sanitized; legacy Markdown is converted then returned. */
@@ -229,7 +265,10 @@ export function hasMeaningfulContent(content: string): boolean {
     isSiChallengeSimulatorSource(raw) ||
     isExcelChallengeSimulatorSource(raw) ||
     isAgentPromptLabSource(raw) ||
-    isNoCodeWorkflowSource(raw)
+    isNoCodeWorkflowSource(raw) ||
+    isAdvancedPromptsLabSource(raw) ||
+    isRealWorldAgentSource(raw) ||
+    isCapstoneArchitectSource(raw)
   ) {
     return true;
   }

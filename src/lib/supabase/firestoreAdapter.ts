@@ -98,6 +98,9 @@ function wrapFsDocSnap(
 
 async function singleRow(table: string, id: string, signal?: AbortSignal): Promise<Row | null> {
   if (SERVER_TABLES.has(table)) {
+    if (Date.now() < globalRateLimitUntil) {
+      throw new Error(`Admin ${table}.get failed: 429 Rate exceeded.`);
+    }
     if (isAdminUser() || table === 'payments' || table === 'enrollments' || table === 'users_private') {
       const res = await adminFetch('GET', `/api/admin/${table}/${encodeURIComponent(id)}`, undefined, signal);
       if (res.status === 404) return null;
@@ -254,16 +257,12 @@ export async function getDocs(q: CollectionQuery, signal?: AbortSignal): Promise
   }
   if (SERVER_TABLES.has(q.table) && (isAdminUser() || q.table === 'payments' || q.table === 'enrollments' || q.table === 'users_private')) {
     // Tablas protegidas por RLS: se sirven vía server (service_role). payments/enrollments/users_private permiten self-service.
-    const res = await adminFetch('GET', `/api/admin/${q.table}`, undefined, signal);
-    if (!res.ok) throw new Error(`Admin ${q.table}.list failed: ${await adminError(res)}`);
-    const rows = (await res.json()) as Row[];
+    const rows = await fetchCachedAdminList(`/api/admin/${q.table}`, `Admin ${q.table}.list`, signal);
     const docs = applyMemoryQuery(rows.map((row) => rowToSnapshot(row, q.table)), q);
     return { docs, empty: docs.length === 0 };
   }
   if (q.table === 'gift_card_redemptions' && !isAdminUser()) {
-    const res = await adminFetch('GET', '/api/gift-card-redemptions', undefined, signal);
-    if (!res.ok) throw new Error(`Supabase gift_card_redemptions.list failed: ${await adminError(res)}`);
-    const rows = (await res.json()) as Row[];
+    const rows = await fetchCachedAdminList('/api/gift-card-redemptions', 'Supabase gift_card_redemptions.list', signal);
     const docs = applyMemoryQuery(rows.map((row) => rowToSnapshot(row, q.table)), q);
     return { docs, empty: docs.length === 0 };
   }
@@ -291,6 +290,71 @@ const SERVER_TABLES = new Set([
 ]);
 const isAdminUser = (): boolean => isAuthorizedAdminEmail(auth.currentUser?.email);
 
+const ADMIN_LIST_CACHE_TTL_MS = 4000;
+const adminListCache = new Map<string, { ts: number; rows: Row[] }>();
+const adminListInFlight = new Map<string, Promise<Row[]>>();
+const tablePollListeners = new Map<string, Set<() => void>>();
+let globalRateLimitUntil = 0;
+let consecutiveRateLimits = 0;
+
+function registerRateLimitHit(): void {
+  consecutiveRateLimits += 1;
+  const cooldownMs = Math.min(120_000, 25_000 * Math.pow(2, Math.min(consecutiveRateLimits - 1, 2)));
+  globalRateLimitUntil = Date.now() + cooldownMs;
+}
+
+function clearRateLimitState(): void {
+  consecutiveRateLimits = 0;
+  globalRateLimitUntil = 0;
+}
+
+function invalidateTableCache(table: string): void {
+  adminListCache.delete(`/api/admin/${table}`);
+  if (table === 'gift_card_redemptions') {
+    adminListCache.delete('/api/gift-card-redemptions');
+  }
+  const listeners = tablePollListeners.get(table);
+  if (listeners) {
+    for (const notify of listeners) notify();
+  }
+}
+
+async function fetchCachedAdminList(path: string, errorPrefix: string, signal?: AbortSignal): Promise<Row[]> {
+  if (Date.now() < globalRateLimitUntil) {
+    throw new Error(`${errorPrefix} failed: 429 Rate exceeded.`);
+  }
+  const cached = adminListCache.get(path);
+  if (cached && Date.now() - cached.ts < ADMIN_LIST_CACHE_TTL_MS) {
+    return cached.rows;
+  }
+  const existingFlight = adminListInFlight.get(path);
+  if (existingFlight) {
+    return existingFlight;
+  }
+
+  const reqPromise = (async () => {
+    const res = await adminFetch('GET', path, undefined, signal);
+    if (res.status === 429) {
+      registerRateLimitHit();
+      throw new Error(`${errorPrefix} failed: ${await adminError(res)}`);
+    }
+    if (!res.ok) throw new Error(`${errorPrefix} failed: ${await adminError(res)}`);
+    clearRateLimitState();
+    const rows = (await res.json()) as Row[];
+    adminListCache.set(path, { ts: Date.now(), rows });
+    return rows;
+  })();
+
+  adminListInFlight.set(path, reqPromise);
+  try {
+    return await reqPromise;
+  } finally {
+    if (adminListInFlight.get(path) === reqPromise) {
+      adminListInFlight.delete(path);
+    }
+  }
+}
+
 async function adminFetch(
   method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   path: string,
@@ -316,7 +380,7 @@ async function adminFetch(
     res = await send(false);
   } catch (err) {
     if (method === 'GET' && !signal?.aborted && isFirestoreOfflineError(err)) {
-      await new Promise((r) => window.setTimeout(r, 350));
+      await new Promise((r) => window.setTimeout(r, 400));
       if (signal?.aborted) throw err;
       res = await send(false);
     } else {
@@ -326,12 +390,26 @@ async function adminFetch(
   if (res.status === 401 && auth.currentUser && !signal?.aborted) {
     return send(true);
   }
+  if (res.status === 429) {
+    registerRateLimitHit();
+  }
   return res;
 }
 
 async function adminError(res: Response): Promise<string> {
-  const body = await res.json().catch(() => null) as { error?: unknown } | null;
-  const detail = typeof body?.error === 'string' && body.error.trim() ? body.error.trim() : res.statusText;
+  const rawText = await res.text().catch(() => '');
+  let detail = '';
+  if (rawText) {
+    try {
+      const parsed = JSON.parse(rawText) as { error?: unknown } | null;
+      if (typeof parsed?.error === 'string' && parsed.error.trim()) {
+        detail = parsed.error.trim();
+      }
+    } catch {
+      detail = rawText.trim().slice(0, 160);
+    }
+  }
+  if (!detail) detail = res.statusText;
   return `${res.status} ${detail || 'sin detalle'}`.trim();
 }
 
@@ -368,6 +446,7 @@ export async function setDoc(ref: DocRef, data: Row, options?: unknown): Promise
       }
       throw new Error(`Admin ${ref._table}.set failed: ${detail}`);
     }
+    invalidateTableCache(ref._table);
     return;
   }
   const pk = pkFor(ref._table);
@@ -379,6 +458,7 @@ export async function setDoc(ref: DocRef, data: Row, options?: unknown): Promise
     ? await getSupabaseClient().from(ref._table).update(cleaned).eq(pk, ref.id).select('*').maybeSingle()
     : await getSupabaseClient().from(ref._table).insert(cleaned).select('*').maybeSingle();
   if (error) throw new Error(`Supabase ${ref._table}.set/${existing ? 'update' : 'insert'} failed: ${error.message}`);
+  invalidateTableCache(ref._table);
 }
 
 export async function updateDoc(ref: DocRef, data: Row, _options?: unknown): Promise<void> {
@@ -393,6 +473,7 @@ export async function updateDoc(ref: DocRef, data: Row, _options?: unknown): Pro
       data
     );
     if (!res.ok) throw new Error(`Admin ${ref._table}.update failed: ${await adminError(res)}`);
+    invalidateTableCache(ref._table);
     return;
   }
   const pk = pkFor(ref._table);
@@ -402,6 +483,7 @@ export async function updateDoc(ref: DocRef, data: Row, _options?: unknown): Pro
   if (pk !== 'id') delete cleaned.id;
   const { error } = await getSupabaseClient().from(ref._table).update(cleaned).eq(pk, ref.id);
   if (error) throw new Error(`Supabase ${ref._table}.update failed: ${error.message}`);
+  invalidateTableCache(ref._table);
 }
 
 export async function deleteDoc(ref: DocRef): Promise<void> {
@@ -412,11 +494,13 @@ export async function deleteDoc(ref: DocRef): Promise<void> {
   if (ADMIN_WRITE_TABLES.has(ref._table)) {
     const res = await adminFetch('DELETE', `/api/admin/${ref._table}/${encodeURIComponent(ref.id)}`);
     if (!res.ok) throw new Error(`Admin ${ref._table}.delete failed: ${await adminError(res)}`);
+    invalidateTableCache(ref._table);
     return;
   }
   const pk = pkFor(ref._table);
   const { error } = await getSupabaseClient().from(ref._table).delete().eq(pk, ref.id).select('*').maybeSingle();
   if (error) throw new Error(`Supabase ${ref._table}.delete failed: ${error.message}`);
+  invalidateTableCache(ref._table);
 }
 
 /**
@@ -522,6 +606,10 @@ export function writeBatch(_db: unknown): Batch {
           if (error) throw new Error(`Supabase ${op.table}.batch.update failed: ${error.message}`);
         }
       }
+      const touchedTables = new Set(ops.map((op) => op.table));
+      for (const tbl of touchedTables) {
+        invalidateTableCache(tbl);
+      }
     },
   };
 }
@@ -618,8 +706,13 @@ export function onSnapshot(
   let timer: number | null = null;
   let activeController: AbortController | null = null;
   let consecutiveNetworkErrors = 0;
+  const targetTable = isQuery ? (target as CollectionQuery).table : (target as DocRef)._table;
 
-  const baseDelayMs = () => (typeof document !== 'undefined' && document.hidden ? 15000 : 2500);
+  const baseDelayMs = () => {
+    const jitter = Math.floor(Math.random() * 4000);
+    const hidden = typeof document !== 'undefined' && document.hidden;
+    return (hidden ? 60000 : 20000) + jitter;
+  };
 
   const scheduleNext = (delayMs: number) => {
     if (disposed) return;
@@ -632,6 +725,11 @@ export function onSnapshot(
 
   const poll = async () => {
     if (disposed || inFlight) return;
+    const rateWaitMs = globalRateLimitUntil - Date.now();
+    if (rateWaitMs > 0) {
+      scheduleNext(rateWaitMs + Math.floor(Math.random() * 2500));
+      return;
+    }
     inFlight = true;
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     activeController = controller;
@@ -658,8 +756,11 @@ export function onSnapshot(
       if (disposed || controller?.signal.aborted) return;
       if (isFirestoreOfflineError(err)) {
         consecutiveNetworkErrors += 1;
-        const backoffMs = Math.min(15000, 2000 * Math.pow(2, Math.min(consecutiveNetworkErrors - 1, 3)));
-        scheduleNext(backoffMs);
+        const backoffMs = Math.max(
+          globalRateLimitUntil - Date.now(),
+          Math.min(60000, 5000 * Math.pow(2, Math.min(consecutiveNetworkErrors - 1, 3)))
+        );
+        scheduleNext(backoffMs + Math.floor(Math.random() * 2000));
         return;
       }
       scheduleNext(baseDelayMs());
@@ -681,6 +782,22 @@ export function onSnapshot(
     void poll();
   };
 
+  const handleLocalInvalidate = () => {
+    if (disposed) return;
+    if (timer !== null) {
+      window.clearTimeout(timer);
+      timer = null;
+    }
+    scheduleNext(80);
+  };
+
+  let setForTable = tablePollListeners.get(targetTable);
+  if (!setForTable) {
+    setForTable = new Set();
+    tablePollListeners.set(targetTable, setForTable);
+  }
+  setForTable.add(handleLocalInvalidate);
+
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', handleWake);
   }
@@ -688,10 +805,12 @@ export function onSnapshot(
     window.addEventListener('online', handleWake);
   }
 
-  void poll();
+  // Slight initial stagger across simultaneous subscribers to prevent burst 429 on mount
+  scheduleNext(Math.floor(Math.random() * 350));
 
   return () => {
     disposed = true;
+    setForTable?.delete(handleLocalInvalidate);
     if (timer !== null) {
       window.clearTimeout(timer);
       timer = null;

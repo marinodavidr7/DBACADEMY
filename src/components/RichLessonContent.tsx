@@ -20,6 +20,18 @@ const NoCodeWorkflowSimulator = lazyWithRetry(() =>
   import('./NoCodeWorkflowSimulator').then((m) => ({ default: m.NoCodeWorkflowSimulator }))
 );
 
+const AdvancedPromptStudioSimulator = lazyWithRetry(() =>
+  import('./AdvancedPromptStudioSimulator').then((m) => ({ default: m.AdvancedPromptStudioSimulator }))
+);
+
+const RealWorldAgentSimulator = lazyWithRetry(() =>
+  import('./RealWorldAgentSimulator').then((m) => ({ default: m.RealWorldAgentSimulator }))
+);
+
+const CapstoneAgentArchitectSimulator = lazyWithRetry(() =>
+  import('./CapstoneAgentArchitectSimulator').then((m) => ({ default: m.CapstoneAgentArchitectSimulator }))
+);
+
 interface RichLessonContentProps {
   content: string;
   className?: string;
@@ -41,6 +53,9 @@ export const RichLessonContent: React.FC<RichLessonContentProps> = ({
   const [excelChallengeTargets, setExcelChallengeTargets] = useState<HTMLElement[]>([]);
   const [agentLabTargets, setAgentLabTargets] = useState<HTMLElement[]>([]);
   const [workflowTargets, setWorkflowTargets] = useState<HTMLElement[]>([]);
+  const [advancedPromptsTargets, setAdvancedPromptsTargets] = useState<HTMLElement[]>([]);
+  const [realWorldTargets, setRealWorldTargets] = useState<HTMLElement[]>([]);
+  const [capstoneTargets, setCapstoneTargets] = useState<HTMLElement[]>([]);
 
   const processedHtml = useMemo(() => {
     const rendered = renderLessonContent(content);
@@ -55,6 +70,9 @@ export const RichLessonContent: React.FC<RichLessonContentProps> = ({
       setExcelChallengeTargets([]);
       setAgentLabTargets([]);
       setWorkflowTargets([]);
+      setAdvancedPromptsTargets([]);
+      setRealWorldTargets([]);
+      setCapstoneTargets([]);
       return;
     }
     host.innerHTML = processedHtml;
@@ -73,6 +91,15 @@ export const RichLessonContent: React.FC<RichLessonContentProps> = ({
     setWorkflowTargets(
       Array.from(host.querySelectorAll<HTMLElement>('.dba-sim-flujo-agentes-nocode'))
     );
+    setAdvancedPromptsTargets(
+      Array.from(host.querySelectorAll<HTMLElement>('.dba-sim-prompts-avanzados-ia'))
+    );
+    setRealWorldTargets(
+      Array.from(host.querySelectorAll<HTMLElement>('.dba-sim-agentes-mundo-real'))
+    );
+    setCapstoneTargets(
+      Array.from(host.querySelectorAll<HTMLElement>('.dba-sim-proyecto-final-ia'))
+    );
 
     return () => {
       setPortalTargets([]);
@@ -80,11 +107,18 @@ export const RichLessonContent: React.FC<RichLessonContentProps> = ({
       setExcelChallengeTargets([]);
       setAgentLabTargets([]);
       setWorkflowTargets([]);
+      setAdvancedPromptsTargets([]);
+      setRealWorldTargets([]);
+      setCapstoneTargets([]);
       if (htmlHostRef.current) {
         htmlHostRef.current.innerHTML = '';
       }
     };
   }, [processedHtml]);
+
+  const fallbackBox = (
+    <div className="h-[420px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+  );
 
   return (
     <>
@@ -100,12 +134,7 @@ export const RichLessonContent: React.FC<RichLessonContentProps> = ({
       )}
       {siChallengeTargets.map((target, idx) =>
         createPortal(
-          <React.Suspense
-            key={`si-challenge-portal-${idx}`}
-            fallback={
-              <div className="h-[420px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
-            }
-          >
+          <React.Suspense key={`si-challenge-portal-${idx}`} fallback={fallbackBox}>
             <IfChallengeSimulator3D onInteract={onInteract} />
           </React.Suspense>,
           target
@@ -113,12 +142,7 @@ export const RichLessonContent: React.FC<RichLessonContentProps> = ({
       )}
       {excelChallengeTargets.map((target, idx) =>
         createPortal(
-          <React.Suspense
-            key={`excel-challenge-portal-${idx}`}
-            fallback={
-              <div className="h-[420px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
-            }
-          >
+          <React.Suspense key={`excel-challenge-portal-${idx}`} fallback={fallbackBox}>
             <ExcelChallengeSimulator onInteract={onInteract} />
           </React.Suspense>,
           target
@@ -126,12 +150,7 @@ export const RichLessonContent: React.FC<RichLessonContentProps> = ({
       )}
       {agentLabTargets.map((target, idx) =>
         createPortal(
-          <React.Suspense
-            key={`agent-lab-portal-${idx}`}
-            fallback={
-              <div className="h-[420px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
-            }
-          >
+          <React.Suspense key={`agent-lab-portal-${idx}`} fallback={fallbackBox}>
             <AgentPromptLabSimulator onInteract={onInteract} />
           </React.Suspense>,
           target
@@ -139,13 +158,32 @@ export const RichLessonContent: React.FC<RichLessonContentProps> = ({
       )}
       {workflowTargets.map((target, idx) =>
         createPortal(
-          <React.Suspense
-            key={`workflow-portal-${idx}`}
-            fallback={
-              <div className="h-[420px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
-            }
-          >
+          <React.Suspense key={`workflow-portal-${idx}`} fallback={fallbackBox}>
             <NoCodeWorkflowSimulator onInteract={onInteract} />
+          </React.Suspense>,
+          target
+        )
+      )}
+      {advancedPromptsTargets.map((target, idx) =>
+        createPortal(
+          <React.Suspense key={`advanced-prompts-portal-${idx}`} fallback={fallbackBox}>
+            <AdvancedPromptStudioSimulator onInteract={onInteract} />
+          </React.Suspense>,
+          target
+        )
+      )}
+      {realWorldTargets.map((target, idx) =>
+        createPortal(
+          <React.Suspense key={`real-world-portal-${idx}`} fallback={fallbackBox}>
+            <RealWorldAgentSimulator onInteract={onInteract} />
+          </React.Suspense>,
+          target
+        )
+      )}
+      {capstoneTargets.map((target, idx) =>
+        createPortal(
+          <React.Suspense key={`capstone-portal-${idx}`} fallback={fallbackBox}>
+            <CapstoneAgentArchitectSimulator onInteract={onInteract} />
           </React.Suspense>,
           target
         )

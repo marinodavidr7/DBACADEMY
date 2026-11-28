@@ -51,7 +51,7 @@ function describeSaveError(err: unknown, fallback: string): string {
 }
 
 const COVER_PRESETS = [
-  { label: 'Agentes IA / Sin Código', url: '/assets/images/cover_ai_agents_nocode_1795880879048.jpg' },
+  { label: 'Agentes IA / Sin Código', url: '/assets/images/cover_ai_agents_gold_1795884816631.jpg' },
   { label: 'Excel / Productividad', url: '/assets/images/course_excel_basico_1795186770853.webp' },
   { label: 'Ingeniería', url: '/assets/images/course_system_architecture_1795146988857.webp' },
   { label: 'Datos', url: '/assets/images/course_data_science_1795146987818.webp' },
@@ -436,6 +436,7 @@ function buildCourseFromInput(input: CourseInput, base: Course | null): Course {
 interface CourseDetailsSectionProps {
   title: string;
   subtitle: string;
+  category: string;
   level: Course['level'];
   priceCents: number;
   currency: Course['currency'];
@@ -458,6 +459,7 @@ interface CourseDetailsSectionProps {
 const CourseDetailsSection: React.FC<CourseDetailsSectionProps> = memo(({
   title,
   subtitle,
+  category,
   level,
   priceCents,
   currency,
@@ -556,6 +558,21 @@ const CourseDetailsSection: React.FC<CourseDetailsSectionProps> = memo(({
             </select>
           </label>
         </div>
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Categoría</span>
+          <select
+            value={category || 'General'}
+            onChange={(event) => onUpdateField({ category: event.target.value })}
+            className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
+          >
+            <option value="General">General</option>
+            <option value="IA y Automatización">IA y Automatización</option>
+            <option value="Productividad">Productividad</option>
+            <option value="Datos y Analítica">Datos y Analítica</option>
+            <option value="Negocios">Negocios</option>
+            <option value="Desarrollo">Desarrollo</option>
+          </select>
+        </label>
         <label className="block md:col-span-2">
           <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Descripción</span>
           <textarea
@@ -566,29 +583,45 @@ const CourseDetailsSection: React.FC<CourseDetailsSectionProps> = memo(({
             className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
           />
         </label>
-        <div className="md:col-span-2 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-900/50 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
+        <div className="md:col-span-2 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-900/50 px-3.5 py-3 space-y-2.5">
+          <div>
             <p className="text-xs font-semibold text-slate-800 dark:text-slate-100">
-              Simulador lógico nativo (<code className="font-mono text-[11px] text-blue-600 dark:text-blue-400">requires-simulator</code>)
+              Herramientas interactivas de simulación (Opcional)
             </p>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Activa esta etiqueta para inyectar automáticamente el simulador de operadores de comparación dentro de las lecciones del curso.
+              Activa una suite de simulación solo si el curso requiere laboratorios prácticos integrados. Los cursos nuevos comienzan limpios sin simuladores de Excel.
             </p>
           </div>
-          <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-800 dark:text-slate-200 min-h-[36px]">
-            <input
-              type="checkbox"
-              checked={tags.some((t) => t.trim().toLowerCase() === 'requires-simulator')}
-              onChange={(event) => {
-                const rest = tags.filter((t) => t.trim().toLowerCase() !== 'requires-simulator');
-                onUpdateField({
-                  tags: event.target.checked ? [...rest, 'requires-simulator'] : rest,
-                });
-              }}
-              className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-            />
-            <span>Habilitar simulador</span>
-          </label>
+          <div className="flex flex-wrap gap-4">
+            <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-800 dark:text-slate-200 min-h-[34px]">
+              <input
+                type="checkbox"
+                checked={tags.some((t) => t.trim().toLowerCase() === 'ai-simulators')}
+                onChange={(event) => {
+                  const rest = tags.filter((t) => t.trim().toLowerCase() !== 'ai-simulators');
+                  onUpdateField({
+                    tags: event.target.checked ? [...rest, 'ai-simulators'] : rest,
+                  });
+                }}
+                className="h-4 w-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500"
+              />
+              <span>Suite IA Sin Código (Make, n8n, ChatGPT, Gemini)</span>
+            </label>
+            <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-800 dark:text-slate-200 min-h-[34px]">
+              <input
+                type="checkbox"
+                checked={tags.some((t) => t.trim().toLowerCase() === 'requires-simulator')}
+                onChange={(event) => {
+                  const rest = tags.filter((t) => t.trim().toLowerCase() !== 'requires-simulator');
+                  onUpdateField({
+                    tags: event.target.checked ? [...rest, 'requires-simulator'] : rest,
+                  });
+                }}
+                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+              />
+              <span>Simulador de operadores de comparación (Excel)</span>
+            </label>
+          </div>
         </div>
       </div>
 
@@ -1549,6 +1582,7 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
           <CourseDetailsSection
             title={input.title}
             subtitle={input.subtitle}
+            category={input.category}
             level={input.level}
             priceCents={input.priceCents}
             currency={input.currency}
@@ -1726,15 +1760,16 @@ function emptyInput(): CourseInput {
     title: '',
     subtitle: '',
     description: '',
-    category: 'Productividad',
+    category: 'General',
     level: 'beginner',
-    priceCents: 60000,
+    priceCents: 0,
     currency: 'DOP',
     coverImage: '',
     instructorName: 'Equipo DB Academy',
     published: true,
     modulesCount: 1,
     totalLessons: 1,
+    tags: [],
     modules: [module],
   };
 }

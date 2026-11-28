@@ -29,6 +29,7 @@ import {
   db,
 } from '../lib/supabase/firestoreAdapter';
 import { EXCEL_BASICO_COURSE, REMOVED_SEED_COURSE_IDS, SEED_COURSES } from '../data/seedCourses';
+import { AI_AGENTS_COURSE } from '../data/aiAgentsCourse';
 import { SEED_FORUM_THREADS } from '../data/seedForum';
 import {
   assertPlatformAdminWrite,
@@ -130,6 +131,32 @@ function saveLocalSubmissions(items: AssignmentSubmission[]) {
 }
 
 function mergeSeedLessonsIntoCourse(course: Course): { course: Course; changed: boolean } {
+  if (course.id === AI_AGENTS_COURSE.id) {
+    const serialized = JSON.stringify(course.modules || []);
+    const needsAiSync =
+      course.coverImage !== AI_AGENTS_COURSE.coverImage ||
+      course.modules?.[1]?.title !== AI_AGENTS_COURSE.modules[1].title ||
+      !serialized.includes('[[simulador:prompts-avanzados-ia]]') ||
+      !serialized.includes('[[simulador:agentes-mundo-real]]') ||
+      !serialized.includes('[[simulador:proyecto-final-ia]]');
+    if (!needsAiSync) {
+      return { course, changed: false };
+    }
+    return {
+      changed: true,
+      course: {
+        ...course,
+        title: AI_AGENTS_COURSE.title,
+        subtitle: AI_AGENTS_COURSE.subtitle,
+        description: AI_AGENTS_COURSE.description,
+        coverImage: AI_AGENTS_COURSE.coverImage,
+        technologies: AI_AGENTS_COURSE.technologies,
+        modulesCount: AI_AGENTS_COURSE.modulesCount,
+        totalLessons: AI_AGENTS_COURSE.totalLessons,
+        modules: AI_AGENTS_COURSE.modules,
+      },
+    };
+  }
   if (course.id !== EXCEL_BASICO_COURSE.id) {
     return { course, changed: false };
   }
@@ -1000,10 +1027,19 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             : null;
           const canUpdateExistingExcel = Boolean(existingExcelSnap && excelMergeResult?.changed);
 
+          const existingAiSnap = existingCourses.docs.find(
+            (d) => d.id === AI_AGENTS_COURSE.id
+          );
+          const aiMergeResult = existingAiSnap
+            ? mergeSeedLessonsIntoCourse(existingAiSnap.data() as Course)
+            : null;
+          const canUpdateExistingAi = Boolean(existingAiSnap && aiMergeResult?.changed);
+
           if (
             missingCourses.length > 0 ||
             coursesToDelete.length > 0 ||
             canUpdateExistingExcel ||
+            canUpdateExistingAi ||
             needsExcelReset ||
             needsExcelPriceMigration
           ) {
@@ -1039,6 +1075,19 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 excelUpdatePayload.currency = EXCEL_BASICO_COURSE.currency;
               }
               batch.update(doc(db, 'courses', EXCEL_BASICO_COURSE.id), excelUpdatePayload);
+            }
+            if (canUpdateExistingAi && aiMergeResult) {
+              batch.update(doc(db, 'courses', AI_AGENTS_COURSE.id), {
+                title: aiMergeResult.course.title,
+                subtitle: aiMergeResult.course.subtitle,
+                description: aiMergeResult.course.description,
+                coverImage: aiMergeResult.course.coverImage,
+                technologies: aiMergeResult.course.technologies,
+                modulesCount: aiMergeResult.course.modulesCount,
+                totalLessons: aiMergeResult.course.totalLessons,
+                modules: aiMergeResult.course.modules,
+                updatedAt: serverTimestamp(),
+              });
             }
             try {
               await withRetry(() => batch.commit());
