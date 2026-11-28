@@ -128,15 +128,29 @@ export function isHtmlContent(content: string): boolean {
 }
 
 export const COMPARISON_SIM_TOKEN = '[[simulador:operadores-comparacion]]';
+export const SI_CHALLENGE_SIM_TOKEN = '[[simulador:desafio-si]]';
+export const EXCEL_CHALLENGE_SIM_TOKEN = '[[simulador:retos-si]]';
 
 export function isComparisonSimulatorSource(value: string): boolean {
   const raw = value || '';
   return /simulador-de-operadores-de-comparacion|operadores-comparacion\.html|dba-sim-operadores-comparacion|\[\[?simulador:operadores-comparacion\]\]?/i.test(raw);
 }
 
+export function isSiChallengeSimulatorSource(value: string): boolean {
+  const raw = value || '';
+  return /dba-sim-desafio-si|\[\[?simulador:desafio-si\]\]?/i.test(raw);
+}
+
+export function isExcelChallengeSimulatorSource(value: string): boolean {
+  const raw = value || '';
+  return /dba-sim-retos-si|\[\[?simulador:(?:retos-si|excel-challenge)\]\]?/i.test(raw);
+}
+
 export function replaceSimulatorEmbedsWithPortals(sanitizedHtml: string): string {
   if (!sanitizedHtml) return '';
   const portalMarkup = '<div class="dba-sim-portal dba-sim-operadores-comparacion"></div>';
+  const siPortalMarkup = '<div class="dba-sim-portal dba-sim-desafio-si"></div>';
+  const excelChallengePortalMarkup = '<div class="dba-sim-portal dba-sim-retos-si"></div>';
   return sanitizedHtml
     // Wrapped iframe in embed block
     .replace(
@@ -153,7 +167,17 @@ export function replaceSimulatorEmbedsWithPortals(sanitizedHtml: string): string
       /<p\b[^>]*>\s*\[\[?simulador:operadores-comparacion\]\]?\s*<\/p>/gi,
       portalMarkup
     )
-    .replace(/\[\[?simulador:operadores-comparacion\]\]?/gi, portalMarkup);
+    .replace(/\[\[?simulador:operadores-comparacion\]\]?/gi, portalMarkup)
+    .replace(
+      /<p\b[^>]*>\s*\[\[?simulador:desafio-si\]\]?\s*<\/p>/gi,
+      siPortalMarkup
+    )
+    .replace(/\[\[?simulador:desafio-si\]\]?/gi, siPortalMarkup)
+    .replace(
+      /<p\b[^>]*>\s*\[\[?simulador:(?:retos-si|excel-challenge)\]\]?\s*<\/p>/gi,
+      excelChallengePortalMarkup
+    )
+    .replace(/\[\[?simulador:(?:retos-si|excel-challenge)\]\]?/gi, excelChallengePortalMarkup);
 }
 
 /** Render lesson content: HTML is sanitized; legacy Markdown is converted then returned. */
@@ -176,7 +200,13 @@ export function htmlToPlainText(html: string): string {
 export function hasMeaningfulContent(content: string): boolean {
   const raw = (content || '').trim();
   if (!raw) return false;
-  if (isComparisonSimulatorSource(raw)) return true;
+  if (
+    isComparisonSimulatorSource(raw) ||
+    isSiChallengeSimulatorSource(raw) ||
+    isExcelChallengeSimulatorSource(raw)
+  ) {
+    return true;
+  }
   if (isHtmlContent(raw)) return htmlToPlainText(raw).length > 0 || /<img\b/i.test(raw) || /<iframe\b/i.test(raw);
   return raw.length > 0;
 }

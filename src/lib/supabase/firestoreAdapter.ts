@@ -40,7 +40,7 @@ import {
   type Row,
   type Snapshot,
 } from './utils';
-import { auth, db as firestoreDb, isAuthorizedAdminEmail } from '../../firebase';
+import { auth, db as firestoreDb, isAuthorizedAdminEmail, isFirestoreOfflineError } from '../../firebase';
 
 export { getSupabaseClient, isSupabaseConfigured };
 export { cleanWrite, rowToSnapshot, toSnake, snakeToCamel };
@@ -96,16 +96,16 @@ function wrapFsDocSnap(
 
 /* ---------------------------------- Supabase helpers ---------------------------------- */
 
-async function singleRow(table: string, id: string): Promise<Row | null> {
+async function singleRow(table: string, id: string, signal?: AbortSignal): Promise<Row | null> {
   if (SERVER_TABLES.has(table)) {
     if (isAdminUser() || table === 'payments' || table === 'enrollments' || table === 'users_private') {
-      const res = await adminFetch('GET', `/api/admin/${table}/${encodeURIComponent(id)}`);
+      const res = await adminFetch('GET', `/api/admin/${table}/${encodeURIComponent(id)}`, undefined, signal);
       if (res.status === 404) return null;
       if (!res.ok) throw new Error(`Admin ${table}.get failed: ${await adminError(res)}`);
       return (await res.json()) as Row;
     }
     if (table === 'gift_cards') {
-      const res = await adminFetch('GET', `/api/gift-cards/${encodeURIComponent(id)}`);
+      const res = await adminFetch('GET', `/api/gift-cards/${encodeURIComponent(id)}`, undefined, signal);
       if (res.status === 404) return null;
       if (!res.ok) throw new Error(`Supabase gift_cards.get failed: ${await adminError(res)}`);
       return (await res.json()) as Row;
@@ -202,7 +202,51 @@ export function query(q: CollectionQuery, ...wheres: Where[]): CollectionQuery {
   return result;
 }
 
-export async function getDocs(q: CollectionQuery): Promise<Snapshot> {
+function readField(data: Row, col: string): any {
+  if (col in data) return data[col];
+  const camel = snakeToCamel(col);
+  if (camel in data) return data[camel];
+  const snake = toSnake(col);
+  return data[snake];
+}
+
+function matchesWhere(data: Row, f: Where): boolean {
+  const actual = readField(data, f.col);
+  switch (f.op) {
+    case '==': return actual === f.val;
+    case '!=': return actual !== f.val;
+    case '<': return actual != null && actual < f.val;
+    case '<=': return actual != null && actual <= f.val;
+    case '>': return actual != null && actual > f.val;
+    case '>=': return actual != null && actual >= f.val;
+    case 'in': return Array.isArray(f.val) && f.val.includes(actual);
+    case 'array-contains': return Array.isArray(actual) && actual.includes(f.val);
+    default: return true;
+  }
+}
+
+function applyMemoryQuery(docs: DocSnapshot[], q: CollectionQuery): DocSnapshot[] {
+  let result = q.filters.length > 0
+    ? docs.filter((d) => {
+        const data = d.data();
+        return q.filters.every((f) => matchesWhere(data, f));
+      })
+    : docs;
+  if (q.order) {
+    const { col, desc } = q.order;
+    result = [...result].sort((a, b) => {
+      const av = readField(a.data(), col);
+      const bv = readField(b.data(), col);
+      if (av === bv) return 0;
+      if (av == null) return desc ? 1 : -1;
+      if (bv == null) return desc ? -1 : 1;
+      return (av < bv ? -1 : 1) * (desc ? -1 : 1);
+    });
+  }
+  return result;
+}
+
+export async function getDocs(q: CollectionQuery, signal?: AbortSignal): Promise<Snapshot> {
   if (!isSupabaseConfigured()) {
     const snap = await fsGetDocs(toFsQuery(q));
     const docs = snap.docs.map((d) => wrapFsDocSnap(d, q.table, [...q.path, d.id]));
@@ -210,17 +254,17 @@ export async function getDocs(q: CollectionQuery): Promise<Snapshot> {
   }
   if (SERVER_TABLES.has(q.table) && (isAdminUser() || q.table === 'payments' || q.table === 'enrollments' || q.table === 'users_private')) {
     // Tablas protegidas por RLS: se sirven vía server (service_role). payments/enrollments/users_private permiten self-service.
-    const res = await adminFetch('GET', `/api/admin/${q.table}`);
+    const res = await adminFetch('GET', `/api/admin/${q.table}`, undefined, signal);
     if (!res.ok) throw new Error(`Admin ${q.table}.list failed: ${await adminError(res)}`);
     const rows = (await res.json()) as Row[];
-    const docs = rows.map((row) => rowToSnapshot(row, q.table));
+    const docs = applyMemoryQuery(rows.map((row) => rowToSnapshot(row, q.table)), q);
     return { docs, empty: docs.length === 0 };
   }
   if (q.table === 'gift_card_redemptions' && !isAdminUser()) {
-    const res = await adminFetch('GET', '/api/gift-card-redemptions');
+    const res = await adminFetch('GET', '/api/gift-card-redemptions', undefined, signal);
     if (!res.ok) throw new Error(`Supabase gift_card_redemptions.list failed: ${await adminError(res)}`);
     const rows = (await res.json()) as Row[];
-    const docs = rows.map((row) => rowToSnapshot(row, q.table));
+    const docs = applyMemoryQuery(rows.map((row) => rowToSnapshot(row, q.table)), q);
     return { docs, empty: docs.length === 0 };
   }
   let sb: any = getSupabaseClient().from(q.table).select('*');
@@ -251,6 +295,7 @@ async function adminFetch(
   method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   path: string,
   body?: Row,
+  signal?: AbortSignal,
 ): Promise<Response> {
   const send = async (forceRefresh: boolean): Promise<Response> => {
     const token: string | null = auth.currentUser
@@ -258,11 +303,27 @@ async function adminFetch(
       : null;
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
-    return fetch(path, { method, headers, body: body != null ? JSON.stringify(body) : undefined });
+    return fetch(path, {
+      method,
+      headers,
+      body: body != null ? JSON.stringify(body) : undefined,
+      signal,
+    });
   };
 
-  const res = await send(false);
-  if (res.status === 401 && auth.currentUser) {
+  let res: Response;
+  try {
+    res = await send(false);
+  } catch (err) {
+    if (method === 'GET' && !signal?.aborted && isFirestoreOfflineError(err)) {
+      await new Promise((r) => window.setTimeout(r, 350));
+      if (signal?.aborted) throw err;
+      res = await send(false);
+    } else {
+      throw err;
+    }
+  }
+  if (res.status === 401 && auth.currentUser && !signal?.aborted) {
     return send(true);
   }
   return res;
@@ -274,12 +335,12 @@ async function adminError(res: Response): Promise<string> {
   return `${res.status} ${detail || 'sin detalle'}`.trim();
 }
 
-export async function getDoc(ref: DocRef): Promise<DocSnapshot> {
+export async function getDoc(ref: DocRef, signal?: AbortSignal): Promise<DocSnapshot> {
   if (!isSupabaseConfigured()) {
     const fsSnap = await fsGetDoc(toFsDocRef(ref));
     return wrapFsDocSnap(fsSnap, ref._table, ref._fsPath);
   }
-  const row = await singleRow(ref._table, ref.id);
+  const row = await singleRow(ref._table, ref.id, signal);
   return rowToSnapshot(row, ref._table);
 }
 
@@ -552,28 +613,97 @@ export function onSnapshot(
   }
 
   let lastHash = '';
+  let disposed = false;
+  let inFlight = false;
+  let timer: number | null = null;
+  let activeController: AbortController | null = null;
+  let consecutiveNetworkErrors = 0;
+
+  const baseDelayMs = () => (typeof document !== 'undefined' && document.hidden ? 15000 : 2500);
+
+  const scheduleNext = (delayMs: number) => {
+    if (disposed) return;
+    if (timer !== null) window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      timer = null;
+      void poll();
+    }, delayMs);
+  };
+
   const poll = async () => {
+    if (disposed || inFlight) return;
+    inFlight = true;
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    activeController = controller;
     try {
       let hash: string;
       if (isQuery) {
-        const snap = await getDocs(target as CollectionQuery);
+        const snap = await getDocs(target as CollectionQuery, controller?.signal);
+        if (disposed) return;
         const rows = await Promise.all(snap.docs.map(async (d) => ({ id: d.id, data: await d.data() })));
+        if (disposed) return;
         hash = rows.map((r) => `${r.id}:${JSON.stringify(r.data)}`).join('|');
+        consecutiveNetworkErrors = 0;
         if (hash !== lastHash) { lastHash = hash; listener(snap); }
       } else {
-        const snap = await getDoc(target as DocRef);
+        const snap = await getDoc(target as DocRef, controller?.signal);
+        if (disposed) return;
         const data = snap.data();
         hash = `${snap.id}:${JSON.stringify(data)}`;
+        consecutiveNetworkErrors = 0;
         if (hash !== lastHash) { lastHash = hash; listener(snap); }
       }
+      scheduleNext(baseDelayMs());
     } catch (err) {
+      if (disposed || controller?.signal.aborted) return;
+      if (isFirestoreOfflineError(err)) {
+        consecutiveNetworkErrors += 1;
+        const backoffMs = Math.min(15000, 2000 * Math.pow(2, Math.min(consecutiveNetworkErrors - 1, 3)));
+        scheduleNext(backoffMs);
+        return;
+      }
+      scheduleNext(baseDelayMs());
       if (errorListener) errorListener(err);
       else console.warn('onSnapshot poll error:', err);
+    } finally {
+      if (activeController === controller) activeController = null;
+      inFlight = false;
     }
   };
+
+  const handleWake = () => {
+    if (disposed) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    if (timer !== null) {
+      window.clearTimeout(timer);
+      timer = null;
+    }
+    void poll();
+  };
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', handleWake);
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('online', handleWake);
+  }
+
   void poll();
-  const timer = window.setInterval(() => void poll(), 1500);
-  return () => window.clearInterval(timer);
+
+  return () => {
+    disposed = true;
+    if (timer !== null) {
+      window.clearTimeout(timer);
+      timer = null;
+    }
+    activeController?.abort();
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', handleWake);
+    }
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('online', handleWake);
+    }
+  };
 }
 
 export type { Snapshot as FirestoreSnapshot };

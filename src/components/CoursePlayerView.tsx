@@ -64,11 +64,25 @@ import { CourseProgressBar } from './ui/CourseProgressBar';
 import { AssignmentSubmitPanel } from './AssignmentSubmitPanel';
 import { GradesPanel } from './GradesPanel';
 import { FormattedTheoryContent } from './FormattedTheoryContent';
-import { isComparisonSimulatorSource, isHtmlContent, sanitizeHtml } from '../utils/richText';
+import {
+  isComparisonSimulatorSource,
+  isExcelChallengeSimulatorSource,
+  isHtmlContent,
+  isSiChallengeSimulatorSource,
+  sanitizeHtml,
+} from '../utils/richText';
 import { RichLessonContent } from './RichLessonContent';
 import { LogicOperatorSimulator } from './LogicOperatorSimulator';
 import { CompletionCelebration, type CelebrationEvent } from './CompletionCelebration';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
+
+const IfChallengeSimulator3D = lazyWithRetry(() =>
+  import('./IfChallengeSimulator3D').then((m) => ({ default: m.IfChallengeSimulator3D }))
+);
+
+const ExcelChallengeSimulator = lazyWithRetry(() =>
+  import('./ExcelChallengeSimulator').then((m) => ({ default: m.ExcelChallengeSimulator }))
+);
 
 const ExcelTopicSimulator = lazyWithRetry(() =>
   import('./ExcelTopicSimulator').then((m) => ({ default: m.ExcelTopicSimulator }))
@@ -1498,13 +1512,31 @@ export const CoursePlayerView: React.FC = () => {
                     {(() => {
                       const content = currentLesson.content || '';
                       const hasInlineComparisonSim = isComparisonSimulatorSource(content);
-                      const isComparisonLesson =
+                      const hasInlineSiChallengeSim = isSiChallengeSimulatorSource(content);
+                      const hasInlineExcelChallengeSim = isExcelChallengeSimulatorSource(content);
+                      const isSiChallengeLesson =
                         currentLesson.id === 'm1-l1' ||
+                        /repaso\s+de\s+si/i.test(currentLesson.title || '');
+                      const isComparisonLesson =
+                        !isSiChallengeLesson &&
                         /operadores\s+de\s+comparaci[oó]n/i.test(currentLesson.title || '');
+                      const shouldShowSiChallenge3D =
+                        isSiChallengeLesson && !hasInlineSiChallengeSim;
+                      const shouldShowExcelChallengeSim =
+                        isSiChallengeLesson && !hasInlineExcelChallengeSim;
                       const shouldShowTagSimulator =
-                        (hasRequiresSimulatorTag || isComparisonLesson) && !hasInlineComparisonSim;
+                        !isSiChallengeLesson &&
+                        (hasRequiresSimulatorTag || isComparisonLesson) &&
+                        !hasInlineComparisonSim;
 
-                      if (!content.trim() && !shouldShowTagSimulator) return null;
+                      if (
+                        !content.trim() &&
+                        !shouldShowTagSimulator &&
+                        !shouldShowSiChallenge3D &&
+                        !shouldShowExcelChallengeSim
+                      ) {
+                        return null;
+                      }
 
                       const handleSimulatorInteract = () => {
                         if (!isLessonDone) {
@@ -1534,7 +1566,7 @@ export const CoursePlayerView: React.FC = () => {
                               if (mainVimeoId) renderedContentVideoIds.add(`vim:${mainVimeoId}`);
 
                               const rawSegments = content
-                                .split(/(\[\[?simulador:operadores-comparacion\]\]?|<iframe\b[^>]*>[\s\S]*?<\/iframe>|!\[[^\]]*\]\([^)\s]+\))/gi)
+                                .split(/(\[\[?simulador:operadores-comparacion\]\]?|\[\[?simulador:desafio-si\]\]?|\[\[?simulador:(?:retos-si|excel-challenge)\]\]?|<iframe\b[^>]*>[\s\S]*?<\/iframe>|!\[[^\]]*\]\([^)\s]+\))/gi)
                                 .filter(Boolean);
 
                               if (rawSegments.length === 0) return null;
@@ -1543,6 +1575,36 @@ export const CoursePlayerView: React.FC = () => {
                                 <div className="space-y-3 text-slate-700 dark:text-slate-200 leading-relaxed text-sm">
                                   {rawSegments.map((segment, segIdx) => {
                                     const trimmedSegment = segment.trim();
+                                    if (isSiChallengeSimulatorSource(trimmedSegment)) {
+                                      return (
+                                        <React.Suspense
+                                          key={`md-si-3d-${segIdx}`}
+                                          fallback={
+                                            <div className="h-[420px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+                                          }
+                                        >
+                                          <IfChallengeSimulator3D
+                                            onInteract={handleSimulatorInteract}
+                                            className="my-3"
+                                          />
+                                        </React.Suspense>
+                                      );
+                                    }
+                                    if (isExcelChallengeSimulatorSource(trimmedSegment)) {
+                                      return (
+                                        <React.Suspense
+                                          key={`md-excel-chal-${segIdx}`}
+                                          fallback={
+                                            <div className="h-[420px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+                                          }
+                                        >
+                                          <ExcelChallengeSimulator
+                                            onInteract={handleSimulatorInteract}
+                                            className="my-3"
+                                          />
+                                        </React.Suspense>
+                                      );
+                                    }
                                     if (isComparisonSimulatorSource(trimmedSegment)) {
                                       return (
                                         <LogicOperatorSimulator
@@ -1677,6 +1739,26 @@ export const CoursePlayerView: React.FC = () => {
                               );
                             })()
                           ))}
+
+                          {shouldShowSiChallenge3D && (
+                            <React.Suspense
+                              fallback={
+                                <div className="h-[460px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+                              }
+                            >
+                              <IfChallengeSimulator3D onInteract={handleSimulatorInteract} />
+                            </React.Suspense>
+                          )}
+
+                          {shouldShowExcelChallengeSim && (
+                            <React.Suspense
+                              fallback={
+                                <div className="h-[460px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+                              }
+                            >
+                              <ExcelChallengeSimulator onInteract={handleSimulatorInteract} />
+                            </React.Suspense>
+                          )}
 
                           {shouldShowTagSimulator && (
                             <LogicOperatorSimulator onInteract={handleSimulatorInteract} />

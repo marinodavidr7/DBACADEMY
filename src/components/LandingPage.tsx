@@ -122,7 +122,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     { href: '#acerca', label: config.navAboutLabel, visible: config.showSectionAbout },
     { href: '#rutas', label: config.navTracksLabel, visible: config.showSectionTracks },
     { href: '#cursos', label: config.navCoursesLabel, visible: config.showSectionCourses },
-    { href: '#eventos', label: config.navEventsLabel, visible: config.showSectionEvents },
+    { href: '#eventos', label: config.navEventsLabel, visible: config.showSectionEvents && config.events.length > 0 },
     { href: '#registro', label: config.navRegisterLabel, visible: config.showSectionRegister },
     { href: '#faq', label: config.navFaqLabel, visible: config.showSectionFaq },
   ].filter((link) => link.visible);
@@ -687,7 +687,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         )}
 
         {/* EVENTOS Y MASTERCLASSES — Estilo Talento Digital */}
-        {config.showSectionEvents && (
+        {config.showSectionEvents && config.events.length > 0 && (
           <section id="eventos" className="py-16 sm:py-20 bg-[var(--dba-bg-surface)] border-b border-[var(--dba-border)]">
             <Container>
               <div className="text-center max-w-2xl mx-auto space-y-3">

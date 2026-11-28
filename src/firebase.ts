@@ -158,12 +158,30 @@ export function handleFirestoreError(
 }
 
 export function isFirestoreOfflineError(error: unknown): boolean {
-  if (!(error instanceof Error)) return false;
-  const msg = error.message.toLowerCase();
-  const code = (error as { code?: unknown }).code;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return true;
+  }
+  const msg = (
+    error instanceof Error
+      ? error.message
+      : typeof error === 'string'
+        ? error
+        : ''
+  ).toLowerCase();
+  const name = error instanceof Error ? error.name.toLowerCase() : '';
+  const code =
+    error && typeof error === 'object' ? (error as { code?: unknown }).code : undefined;
   return (
+    name === 'aborterror' ||
     msg.includes('the client is offline') ||
-    msg.includes('backend didn\'t respond') ||
+    msg.includes("backend didn't respond") ||
+    msg.includes('networkerror when attempting to fetch resource') ||
+    msg.includes('failed to fetch') ||
+    msg.includes('load failed') ||
+    msg.includes('network request failed') ||
+    msg.includes('the internet connection appears to be offline') ||
+    msg.includes('err_network') ||
+    msg.includes('the operation was aborted') ||
     code === 'unavailable'
   );
 }

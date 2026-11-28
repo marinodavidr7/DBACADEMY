@@ -1304,7 +1304,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             }
           }
         },
-        (err) => handleFirestoreError(err, OperationType.GET, `users/${user.uid}`)
+        (err) => {
+          if (!isFirestoreOfflineError(err)) {
+            handleFirestoreError(err, OperationType.GET, `users/${user.uid}`);
+          }
+        }
       )
     );
 
@@ -1316,7 +1320,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             setPrivateInfo(snap.data() as UserPrivateInfo);
           }
         },
-        (err) => handleFirestoreError(err, OperationType.GET, `users/${user.uid}/private/info`)
+        (err) => {
+          if (!isFirestoreOfflineError(err)) {
+            handleFirestoreError(err, OperationType.GET, `users/${user.uid}/private/info`);
+          }
+        }
       )
     );
 
@@ -1329,6 +1337,7 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           const realEmail = resolveFirebaseUserEmail(user);
           if (realEmail) {
             for (const enr of list) {
+              if (enr.studentId !== user.uid) continue;
               const needsEmailRepair =
                 isPlaceholderCampusEmail(enr.studentEmail) ||
                 enr.studentEmail?.trim().toLowerCase() !== realEmail.toLowerCase();
@@ -1344,7 +1353,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             }
           }
         },
-        (err) => handleFirestoreError(err, OperationType.LIST, 'enrollments')
+        (err) => {
+          if (!isFirestoreOfflineError(err)) {
+            handleFirestoreError(err, OperationType.LIST, 'enrollments');
+          }
+        }
       )
     );
 
@@ -1353,7 +1366,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         onSnapshot(
           collection(db, 'enrollments'),
           (snap) => setInstructorEnrollments(snap.docs.map((d) => d.data() as Enrollment)),
-          (err) => handleFirestoreError(err, OperationType.LIST, 'enrollments/instructor')
+          (err) => {
+            if (!isFirestoreOfflineError(err)) {
+              handleFirestoreError(err, OperationType.LIST, 'enrollments/instructor');
+            }
+          }
         )
       );
       unsubs.push(
@@ -1367,7 +1384,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             }
             setStudentProfilesMap(nextMap);
           },
-          (err) => handleFirestoreError(err, OperationType.LIST, 'users/admin')
+          (err) => {
+            if (!isFirestoreOfflineError(err)) {
+              handleFirestoreError(err, OperationType.LIST, 'users/admin');
+            }
+          }
         )
       );
     } else {
@@ -1381,7 +1402,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       onSnapshot(
         query(collection(db, 'payments'), where('studentId', '==', user.uid)),
         (snap) => setPayments(snap.docs.map((d) => d.data() as PaymentRecord)),
-        (err) => handleFirestoreError(err, OperationType.LIST, 'payments')
+        (err) => {
+          if (!isFirestoreOfflineError(err)) {
+            handleFirestoreError(err, OperationType.LIST, 'payments');
+          }
+        }
       )
     );
 
@@ -1390,7 +1415,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         onSnapshot(
           collection(db, 'payments'),
           (snap) => setInstructorPayments(snap.docs.map((d) => d.data() as PaymentRecord)),
-          (err) => handleFirestoreError(err, OperationType.LIST, 'payments/instructor')
+          (err) => {
+            if (!isFirestoreOfflineError(err)) {
+              handleFirestoreError(err, OperationType.LIST, 'payments/instructor');
+            }
+          }
         )
       );
     } else {
@@ -1401,7 +1430,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       onSnapshot(
         query(collection(db, 'certificates'), where('studentId', '==', user.uid)),
         (snap) => setCertificates(snap.docs.map((d) => d.data() as Certificate)),
-        (err) => handleFirestoreError(err, OperationType.LIST, 'certificates')
+        (err) => {
+          if (!isFirestoreOfflineError(err)) {
+            handleFirestoreError(err, OperationType.LIST, 'certificates');
+          }
+        }
       )
     );
 
@@ -1410,7 +1443,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         onSnapshot(
           collection(db, 'certificates'),
           (snap) => setInstructorCertificates(snap.docs.map((d) => d.data() as Certificate)),
-          (err) => handleFirestoreError(err, OperationType.LIST, 'certificates/instructor')
+          (err) => {
+            if (!isFirestoreOfflineError(err)) {
+              handleFirestoreError(err, OperationType.LIST, 'certificates/instructor');
+            }
+          }
         )
       );
     } else {
@@ -1427,8 +1464,10 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           setForumThreads([...loaded, ...missing]);
         },
         (err) => {
-          handleFirestoreError(err, OperationType.LIST, 'forumThreads');
           setForumThreads(SEED_FORUM_THREADS);
+          if (!isFirestoreOfflineError(err)) {
+            handleFirestoreError(err, OperationType.LIST, 'forumThreads');
+          }
         }
       )
     );
@@ -1437,7 +1476,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       onSnapshot(
         query(collection(db, 'calendarEvents'), where('ownerId', '==', user.uid)),
         (snap) => setCalendarEvents(snap.docs.map((d) => d.data() as CalendarEvent)),
-        (err) => handleFirestoreError(err, OperationType.LIST, 'calendarEvents')
+        (err) => {
+          if (!isFirestoreOfflineError(err)) {
+            handleFirestoreError(err, OperationType.LIST, 'calendarEvents');
+          }
+        }
       )
     );
 
@@ -1445,7 +1488,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       onSnapshot(
         query(collection(db, 'encryptedNotes'), where('ownerId', '==', user.uid)),
         (snap) => setEncryptedNotes(snap.docs.map((d) => d.data() as EncryptedNote)),
-        (err) => handleFirestoreError(err, OperationType.LIST, 'encryptedNotes')
+        (err) => {
+          if (!isFirestoreOfflineError(err)) {
+            handleFirestoreError(err, OperationType.LIST, 'encryptedNotes');
+          }
+        }
       )
     );
 
@@ -1453,7 +1500,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       onSnapshot(
         query(collection(db, 'apiKeys'), where('ownerId', '==', user.uid)),
         (snap) => setApiKeys(snap.docs.map((d) => d.data() as ApiIntegrationKey)),
-        (err) => handleFirestoreError(err, OperationType.LIST, 'apiKeys')
+        (err) => {
+          if (!isFirestoreOfflineError(err)) {
+            handleFirestoreError(err, OperationType.LIST, 'apiKeys');
+          }
+        }
       )
     );
 
@@ -1469,7 +1520,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           const localOnly = loadLocalCustomExercises().filter((x) => !remoteIds.has(x.id));
           setCustomExercises([...remote, ...localOnly]);
         },
-        (err) => handleFirestoreError(err, OperationType.LIST, 'customExercises')
+        (err) => {
+          if (!isFirestoreOfflineError(err)) {
+            handleFirestoreError(err, OperationType.LIST, 'customExercises');
+          }
+        }
       )
     );
 
@@ -1488,8 +1543,10 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           setAssignmentSubmissions(merged);
         },
         (err) => {
-          handleFirestoreError(err, OperationType.LIST, 'assignmentSubmissions');
           setAssignmentSubmissions(loadLocalSubmissions());
+          if (!isFirestoreOfflineError(err)) {
+            handleFirestoreError(err, OperationType.LIST, 'assignmentSubmissions');
+          }
         }
       )
     );
@@ -1504,7 +1561,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               .sort((a, b) => (toEpochMs(b.createdAt) ?? 0) - (toEpochMs(a.createdAt) ?? 0));
             setGiftCards(loaded);
           },
-          (err) => handleFirestoreError(err, OperationType.LIST, 'giftCards')
+          (err) => {
+            if (!isFirestoreOfflineError(err)) {
+              handleFirestoreError(err, OperationType.LIST, 'giftCards');
+            }
+          }
         )
       );
     } else {
@@ -1523,7 +1584,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             .sort((a, b) => (toEpochMs(b.redeemedAt) ?? 0) - (toEpochMs(a.redeemedAt) ?? 0));
           setGiftCardRedemptions(loaded);
         },
-        (err) => handleFirestoreError(err, OperationType.LIST, 'giftCardRedemptions')
+        (err) => {
+          if (!isFirestoreOfflineError(err)) {
+            handleFirestoreError(err, OperationType.LIST, 'giftCardRedemptions');
+          }
+        }
       )
     );
 
@@ -1534,7 +1599,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           (snap) => {
             setCoupons(snap.docs.map((d) => d.data() as Coupon));
           },
-          (err) => handleFirestoreError(err, OperationType.LIST, 'coupons')
+          (err) => {
+            if (!isFirestoreOfflineError(err)) {
+              handleFirestoreError(err, OperationType.LIST, 'coupons');
+            }
+          }
         )
       );
     } else {

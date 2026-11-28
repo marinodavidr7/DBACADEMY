@@ -1181,10 +1181,10 @@ export const EXCEL_INTERMEDIO_COURSE: Course = {
       lessons: [
         {
           id: 'm1-l1',
-          title: '5.1 Repaso de SI y operadores de comparación',
+          title: '1.0 Repaso de SI y operadores de comparación',
           durationMinutes: 15,
           summary: 'Repasa la función SI y los operadores =, <>, >, <, >=, <= para construir condiciones claras.',
-          content: '# 5.1 Repaso de SI y operadores de comparación\n\n## Objetivo\nReforzar la estructura =SI(prueba_lógica; valor_si_verdadero; valor_si_falso) y usar operadores de comparación correctamente.\n\n## Práctica\n1. Crea una tabla con Nombre, Nota y Estado.\n2. En Estado usa =SI(B2>=70;"Aprobado";"Reprobado").\n3. Prueba operadores: =SI(C2<>"";"Tiene dato";"Vacío"), =SI(D2>1000;"Alto";"Normal").\n4. Verifica resultados cambiando las notas.',
+          content: '# 1.0 Repaso de SI y operadores de comparación\n\n## Objetivo\nReforzar la estructura =SI(prueba_lógica; valor_si_verdadero; valor_si_falso) y usar operadores de comparación correctamente.\n\n## Práctica\n1. Crea una tabla con Nombre, Nota y Estado.\n2. En Estado usa =SI(B2>=70;"Aprobado";"Reprobado").\n3. Prueba operadores: =SI(C2<>"";"Tiene dato";"Vacío"), =SI(D2>1000;"Alto";"Normal").\n4. Verifica resultados cambiando las notas.',
           type: 'text',
           status: 'draft',
         },

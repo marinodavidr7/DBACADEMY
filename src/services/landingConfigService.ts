@@ -147,7 +147,7 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
   showSectionAbout: true,
   showSectionTracks: true,
   showSectionCourses: true,
-  showSectionEvents: true,
+  showSectionEvents: false,
   showSectionRegister: true,
   showSectionTechnologies: true,
   showSectionFaq: true,
@@ -194,7 +194,7 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
 
   // Métricas
   stats: [
-    { value: '+3,500', label: 'Estudiantes Capacitados' },
+    { value: '9', label: 'Estudiantes Capacitados' },
     { value: '2', label: 'Rutas de Aprendizaje' },
     { value: '14+', label: 'Ejes Temáticos de Alta Demanda' },
     { value: '+120', label: 'Horas de Formación y Simuladores' },
@@ -257,35 +257,7 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
   eventsBadge: 'Próximos Encuentros',
   eventsTitle: 'Aprende, conecta y crece',
   eventsSubtitle: 'Participa en nuestros encuentros con expertos y descubre ideas que pueden transformar tu camino profesional.',
-  events: [
-    {
-      id: 'ev-1',
-      title: 'Masterclass: Automatización Inteligente de Reportes con Excel y Power Query',
-      date: 'Jueves 19:00 (GMT-4)',
-      speaker: 'Equipo de Ingeniería DB Academy',
-      mode: 'En vivo / Interactivo',
-      badge: 'Cupos limitados',
-      buttonText: 'Reservar cupo gratis',
-    },
-    {
-      id: 'ev-2',
-      title: 'Webinar: Estrategias de Empleabilidad Tech y Portafolio de Certificaciones',
-      date: 'Sábado 10:30 (GMT-4)',
-      speaker: 'Especialistas en Selección IT',
-      mode: 'Transmisión en directo',
-      badge: 'Acceso libre',
-      buttonText: 'Reservar cupo gratis',
-    },
-    {
-      id: 'ev-3',
-      title: 'Taller Práctico: Modelado de Fórmulas Financieras y F4 / ITBIS para República Dominicana',
-      date: 'Martes 18:30 (GMT-4)',
-      speaker: 'Consultores Fiscales y de Datos',
-      mode: 'Laboratorio guiado',
-      badge: 'Certificado de asistencia',
-      buttonText: 'Reservar cupo gratis',
-    },
-  ],
+  events: [],
 
   // Registro
   registerBadge: 'Admisión y Acceso',
@@ -342,7 +314,7 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
   footerPrivacyLabel: 'Políticas de Privacidad',
 };
 
-const STORAGE_KEY = 'dba_landing_config_v2';
+const STORAGE_KEY = 'dba_landing_config_v3';
 const EVENT_NAME = 'dba_landing_config_updated';
 const API_URL = '/api/landing-config';
 const POLL_INTERVAL_MS = 5000;
