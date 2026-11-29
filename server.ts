@@ -692,12 +692,25 @@ export function createApp(): express.Express {
           ],
           responses: { '200': { description: 'Course list' }, '401': { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } } },
         },
+        post: {
+          summary: 'Create course (write, permission 3)',
+          description: 'Requires X-API-Key in MUSE_API_KEYS_WRITE.',
+          requestBody: { required: true, content: { 'application/json': { schema: { type: 'object' } } } },
+          responses: { '201': { description: 'Created' }, '400': { description: 'Bad request' }, '401': { description: 'Unauthorized' }, '403': { description: 'Forbidden' } },
+        },
       },
       '/courses/{id}': {
         get: {
           summary: 'Get course detail',
           parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
           responses: { '200': { description: 'Course detail' }, '404': { description: 'Not found' } },
+        },
+        patch: {
+          summary: 'Update course metadata (write, permission 3)',
+          description: 'Requires X-API-Key in MUSE_API_KEYS_WRITE.',
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          requestBody: { required: true, content: { 'application/json': { schema: { type: 'object' } } } },
+          responses: { '200': { description: 'Updated' }, '400': { description: 'Bad request' }, '403': { description: 'Forbidden' }, '404': { description: 'Not found' } },
         },
       },
       '/courses/{id}/modules': {
@@ -709,6 +722,22 @@ export function createApp(): express.Express {
             { name: 'cursor', in: 'query', schema: { type: 'string' } },
           ],
           responses: { '200': { description: 'Module list' }, '404': { description: 'Not found' } },
+        },
+        put: {
+          summary: 'Replace course modules/lessons (write, permission 3)',
+          description: 'Requires X-API-Key in MUSE_API_KEYS_WRITE. Body: { "modules": [...] }',
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', properties: { modules: { type: 'array', items: { type: 'object' } } }, required: ['modules'] } } } },
+          responses: { '200': { description: 'Updated' }, '400': { description: 'Bad request' }, '403': { description: 'Forbidden' }, '404': { description: 'Not found' } },
+        },
+      },
+      '/courses/{id}/publish': {
+        patch: {
+          summary: 'Publish/unpublish course (write, permission 3)',
+          description: 'Requires X-API-Key in MUSE_API_KEYS_WRITE. Body: { "published": true|false }',
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', properties: { published: { type: 'boolean' } }, required: ['published'] } } } },
+          responses: { '200': { description: 'Updated' }, '400': { description: 'Bad request' }, '403': { description: 'Forbidden' }, '404': { description: 'Not found' } },
         },
       },
       '/modules/{id}/lessons': {

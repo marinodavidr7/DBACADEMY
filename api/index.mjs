@@ -302,8 +302,10 @@ var getLegalDocumentByFile = (file) => LEGAL_DOCUMENTS.find((doc) => doc.file.to
 
 // src/server/museApi.ts
 var RATE_LIMIT = 100;
+var WRITE_RATE_LIMIT = 30;
 var RATE_WINDOW_MS = 6e4;
 var rateBuckets = /* @__PURE__ */ new Map();
+var writeRateBuckets = /* @__PURE__ */ new Map();
 function sendError(res, status, code, message) {
   return res.status(status).json({ error: { code, message } });
 }
@@ -315,24 +317,58 @@ function getApiKeys() {
   ].filter(Boolean).join(",");
   return raw.split(",").map((s) => s.trim()).filter(Boolean);
 }
+function getWriteApiKeys() {
+  const raw = [process.env.MUSE_API_KEYS_WRITE, process.env.MUSE_API_KEY_WRITE].filter(Boolean).join(",");
+  return raw.split(",").map((s) => s.trim()).filter(Boolean);
+}
+function keyFingerprint(key) {
+  return key.length > 8 ? `${key.slice(0, 4)}...${key.slice(-4)}` : "****";
+}
+function auditWrite(req, action, resource, ok, detail) {
+  const key = String(req.header("X-API-Key") || "").trim();
+  const entry = {
+    ts: (/* @__PURE__ */ new Date()).toISOString(),
+    action,
+    resource,
+    ok,
+    key: keyFingerprint(key),
+    ip: req.ip,
+    detail: detail ?? null
+  };
+  console.info("[muse-audit]", JSON.stringify(entry));
+}
+function checkRate(bucketMap, key, limit, res) {
+  const now = Date.now();
+  const bucket = bucketMap.get(key);
+  if (!bucket || now >= bucket.resetAt) {
+    bucketMap.set(key, { count: 1, resetAt: now + RATE_WINDOW_MS });
+    return true;
+  }
+  bucket.count += 1;
+  if (bucket.count > limit) {
+    const retrySec = Math.max(1, Math.ceil((bucket.resetAt - now) / 1e3));
+    res.setHeader("Retry-After", String(retrySec));
+    sendError(res, 429, "RATE_LIMITED", `Rate limit exceeded. Try again in ${retrySec}s.`);
+    return false;
+  }
+  return true;
+}
 function museAuth(req, res, next) {
   const provided = String(req.header("X-API-Key") || "").trim();
   if (!provided) return sendError(res, 401, "UNAUTHORIZED", "Missing X-API-Key header.");
-  const keys = getApiKeys();
+  const keys = [...getApiKeys(), ...getWriteApiKeys()];
   if (keys.length === 0) return sendError(res, 503, "SERVICE_UNAVAILABLE", "Muse API keys are not configured on the server.");
   if (!keys.includes(provided)) return sendError(res, 401, "UNAUTHORIZED", "Invalid API key.");
-  const now = Date.now();
-  const bucket = rateBuckets.get(provided);
-  if (!bucket || now >= bucket.resetAt) {
-    rateBuckets.set(provided, { count: 1, resetAt: now + RATE_WINDOW_MS });
-  } else {
-    bucket.count += 1;
-    if (bucket.count > RATE_LIMIT) {
-      const retrySec = Math.max(1, Math.ceil((bucket.resetAt - now) / 1e3));
-      res.setHeader("Retry-After", String(retrySec));
-      return sendError(res, 429, "RATE_LIMITED", `Rate limit exceeded. Try again in ${retrySec}s.`);
-    }
-  }
+  if (!checkRate(rateBuckets, provided, RATE_LIMIT, res)) return;
+  return next();
+}
+function museWriteAuth(req, res, next) {
+  const provided = String(req.header("X-API-Key") || "").trim();
+  if (!provided) return sendError(res, 401, "UNAUTHORIZED", "Missing X-API-Key header.");
+  const keys = getWriteApiKeys();
+  if (keys.length === 0) return sendError(res, 503, "SERVICE_UNAVAILABLE", "Muse write API keys are not configured on the server.");
+  if (!keys.includes(provided)) return sendError(res, 403, "FORBIDDEN", "API key does not have write permission.");
+  if (!checkRate(writeRateBuckets, provided, WRITE_RATE_LIMIT, res)) return;
   return next();
 }
 function parsePagination(req) {
@@ -626,6 +662,171 @@ function registerMuseApi(app2) {
         updated_at: enrollment.updated_at ?? null
       } });
     } catch (e) {
+      return sendError(res, 500, "INTERNAL_ERROR", e?.message || "Unexpected error.");
+    }
+  });
+  const ALLOWED_COURSE_FIELDS = /* @__PURE__ */ new Set([
+    "id",
+    "title",
+    "subtitle",
+    "description",
+    "category",
+    "level",
+    "price_cents",
+    "currency",
+    "cover_image",
+    "instructor_id",
+    "instructor_name",
+    "published",
+    "modules_count",
+    "total_lessons",
+    "prerequisites",
+    "technologies",
+    "modules"
+  ]);
+  function sanitizeCoursePayload(body, isCreate) {
+    if (!body || typeof body !== "object" || Array.isArray(body)) return { error: "Body must be a JSON object." };
+    const out = {};
+    for (const [k, v] of Object.entries(body)) {
+      if (ALLOWED_COURSE_FIELDS.has(k)) out[k] = v;
+    }
+    if (isCreate) {
+      const id = String(out.id || "").trim();
+      const title = String(out.title || "").trim();
+      if (!id) return { error: 'Field "id" is required.' };
+      if (!/^[a-zA-Z0-9_-]{1,128}$/.test(id)) return { error: "Invalid course id format." };
+      if (!title) return { error: 'Field "title" is required.' };
+      out.id = id;
+      out.title = title;
+    }
+    if ("modules" in out && !Array.isArray(out.modules)) return { error: 'Field "modules" must be an array.' };
+    if (Array.isArray(out.modules)) {
+      out.modules_count = out.modules.length;
+      out.total_lessons = out.modules.reduce((acc, m) => acc + (Array.isArray(m?.lessons) ? m.lessons.length : 0), 0);
+    }
+    return { data: out };
+  }
+  app2.post("/api/v1/courses", museWriteAuth, async (req, res) => {
+    const action = "course.create";
+    try {
+      if (!isSupabaseAdminConfigured()) {
+        auditWrite(req, action, "course", false, "db_not_configured");
+        return sendError(res, 503, "SERVICE_UNAVAILABLE", "Database is not configured.");
+      }
+      const parsed = sanitizeCoursePayload(req.body, true);
+      if (parsed.error) {
+        auditWrite(req, action, String(req.body?.id || ""), false, parsed.error);
+        return sendError(res, 400, "BAD_REQUEST", parsed.error);
+      }
+      const payload = parsed.data;
+      const sb = getSupabaseServiceClient();
+      const { data, error } = await sb.from("courses").insert(payload).select("*").single();
+      if (error) {
+        auditWrite(req, action, String(payload.id), false, error.message);
+        return sendError(res, 400, "WRITE_FAILED", error.message);
+      }
+      auditWrite(req, action, String(payload.id), true);
+      return res.status(201).json({ data: pickCourse(data) });
+    } catch (e) {
+      auditWrite(req, action, String(req.body?.id || ""), false, e?.message);
+      return sendError(res, 500, "INTERNAL_ERROR", e?.message || "Unexpected error.");
+    }
+  });
+  app2.patch("/api/v1/courses/:id", museWriteAuth, async (req, res) => {
+    const id = String(req.params.id || "").trim();
+    const action = "course.update";
+    try {
+      if (!isSupabaseAdminConfigured()) {
+        auditWrite(req, action, id, false, "db_not_configured");
+        return sendError(res, 503, "SERVICE_UNAVAILABLE", "Database is not configured.");
+      }
+      const parsed = sanitizeCoursePayload(req.body, false);
+      if (parsed.error) {
+        auditWrite(req, action, id, false, parsed.error);
+        return sendError(res, 400, "BAD_REQUEST", parsed.error);
+      }
+      const payload = parsed.data;
+      delete payload.id;
+      if (Object.keys(payload).length === 0) {
+        auditWrite(req, action, id, false, "empty");
+        return sendError(res, 400, "BAD_REQUEST", "No valid fields to update.");
+      }
+      const sb = getSupabaseServiceClient();
+      const { data, error } = await sb.from("courses").update(payload).eq("id", id).select("*").maybeSingle();
+      if (error) {
+        auditWrite(req, action, id, false, error.message);
+        return sendError(res, 400, "WRITE_FAILED", error.message);
+      }
+      if (!data) {
+        auditWrite(req, action, id, false, "not_found");
+        return sendError(res, 404, "NOT_FOUND", "Course not found.");
+      }
+      auditWrite(req, action, id, true, Object.keys(payload));
+      return res.json({ data: pickCourse(data) });
+    } catch (e) {
+      auditWrite(req, action, id, false, e?.message);
+      return sendError(res, 500, "INTERNAL_ERROR", e?.message || "Unexpected error.");
+    }
+  });
+  app2.put("/api/v1/courses/:id/modules", museWriteAuth, async (req, res) => {
+    const id = String(req.params.id || "").trim();
+    const action = "course.modules.replace";
+    try {
+      if (!isSupabaseAdminConfigured()) {
+        auditWrite(req, action, id, false, "db_not_configured");
+        return sendError(res, 503, "SERVICE_UNAVAILABLE", "Database is not configured.");
+      }
+      const modules = req.body?.modules;
+      if (!Array.isArray(modules)) {
+        auditWrite(req, action, id, false, "modules_not_array");
+        return sendError(res, 400, "BAD_REQUEST", 'Body must include "modules" as an array.');
+      }
+      const modules_count = modules.length;
+      const total_lessons = modules.reduce((acc, m) => acc + (Array.isArray(m?.lessons) ? m.lessons.length : 0), 0);
+      const sb = getSupabaseServiceClient();
+      const { data, error } = await sb.from("courses").update({ modules, modules_count, total_lessons }).eq("id", id).select("*").maybeSingle();
+      if (error) {
+        auditWrite(req, action, id, false, error.message);
+        return sendError(res, 400, "WRITE_FAILED", error.message);
+      }
+      if (!data) {
+        auditWrite(req, action, id, false, "not_found");
+        return sendError(res, 404, "NOT_FOUND", "Course not found.");
+      }
+      auditWrite(req, action, id, true, { modules_count, total_lessons });
+      return res.json({ data: { id: data.id, modules_count, total_lessons } });
+    } catch (e) {
+      auditWrite(req, action, id, false, e?.message);
+      return sendError(res, 500, "INTERNAL_ERROR", e?.message || "Unexpected error.");
+    }
+  });
+  app2.patch("/api/v1/courses/:id/publish", museWriteAuth, async (req, res) => {
+    const id = String(req.params.id || "").trim();
+    const action = "course.publish";
+    try {
+      if (!isSupabaseAdminConfigured()) {
+        auditWrite(req, action, id, false, "db_not_configured");
+        return sendError(res, 503, "SERVICE_UNAVAILABLE", "Database is not configured.");
+      }
+      const published = req.body?.published;
+      if (typeof published !== "boolean") {
+        auditWrite(req, action, id, false, "published_not_boolean");
+        return sendError(res, 400, "BAD_REQUEST", 'Body must include "published" as boolean.');
+      }
+      const sb = getSupabaseServiceClient();
+      const { data, error } = await sb.from("courses").update({ published }).eq("id", id).select("id,title,published").maybeSingle();
+      if (error) {
+        auditWrite(req, action, id, false, error.message);
+        return sendError(res, 400, "WRITE_FAILED", error.message);
+      }
+      if (!data) {
+        auditWrite(req, action, id, false, "not_found");
+        return sendError(res, 404, "NOT_FOUND", "Course not found.");
+      }
+      auditWrite(req, action, id, true, { published });
+      return res.json({ data });
+    } catch (e) {
+      auditWrite(req, action, id, false, e?.message);
       return sendError(res, 500, "INTERNAL_ERROR", e?.message || "Unexpected error.");
     }
   });
@@ -1107,6 +1308,12 @@ function createApp() {
             { name: "cursor", in: "query", schema: { type: "string" } }
           ],
           responses: { "200": { description: "Course list" }, "401": { description: "Unauthorized", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } } }
+        },
+        post: {
+          summary: "Create course (write, permission 3)",
+          description: "Requires X-API-Key in MUSE_API_KEYS_WRITE.",
+          requestBody: { required: true, content: { "application/json": { schema: { type: "object" } } } },
+          responses: { "201": { description: "Created" }, "400": { description: "Bad request" }, "401": { description: "Unauthorized" }, "403": { description: "Forbidden" } }
         }
       },
       "/courses/{id}": {
@@ -1114,6 +1321,13 @@ function createApp() {
           summary: "Get course detail",
           parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
           responses: { "200": { description: "Course detail" }, "404": { description: "Not found" } }
+        },
+        patch: {
+          summary: "Update course metadata (write, permission 3)",
+          description: "Requires X-API-Key in MUSE_API_KEYS_WRITE.",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          requestBody: { required: true, content: { "application/json": { schema: { type: "object" } } } },
+          responses: { "200": { description: "Updated" }, "400": { description: "Bad request" }, "403": { description: "Forbidden" }, "404": { description: "Not found" } }
         }
       },
       "/courses/{id}/modules": {
@@ -1125,6 +1339,22 @@ function createApp() {
             { name: "cursor", in: "query", schema: { type: "string" } }
           ],
           responses: { "200": { description: "Module list" }, "404": { description: "Not found" } }
+        },
+        put: {
+          summary: "Replace course modules/lessons (write, permission 3)",
+          description: 'Requires X-API-Key in MUSE_API_KEYS_WRITE. Body: { "modules": [...] }',
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          requestBody: { required: true, content: { "application/json": { schema: { type: "object", properties: { modules: { type: "array", items: { type: "object" } } }, required: ["modules"] } } } },
+          responses: { "200": { description: "Updated" }, "400": { description: "Bad request" }, "403": { description: "Forbidden" }, "404": { description: "Not found" } }
+        }
+      },
+      "/courses/{id}/publish": {
+        patch: {
+          summary: "Publish/unpublish course (write, permission 3)",
+          description: 'Requires X-API-Key in MUSE_API_KEYS_WRITE. Body: { "published": true|false }',
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          requestBody: { required: true, content: { "application/json": { schema: { type: "object", properties: { published: { type: "boolean" } }, required: ["published"] } } } },
+          responses: { "200": { description: "Updated" }, "400": { description: "Bad request" }, "403": { description: "Forbidden" }, "404": { description: "Not found" } }
         }
       },
       "/modules/{id}/lessons": {
