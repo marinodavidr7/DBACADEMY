@@ -242,7 +242,7 @@ export function registerMuseApi(app: Express) {
       const level = normalizeText(req.query.level || '');
       const category = normalizeText(req.query.category || '');
       let courses = await getCourses();
-      courses = courses.filter((c) => c.published === true);
+      // Muse API (X-API-Key auth): return all courses, including unpublished. Public storefront keeps its own filter.
       if (level) courses = courses.filter((c) => normalizeText(c.level) === level);
       if (category) courses = courses.filter((c) => normalizeText(c.category).includes(category));
       if (q) courses = courses.filter((c) => [c.title, c.subtitle, c.description, c.category, c.level, ...(Array.isArray(c.technologies)?c.technologies:[])].some((v) => normalizeText(v).includes(q)));
@@ -258,7 +258,7 @@ export function registerMuseApi(app: Express) {
     try {
       if (!isSupabaseAdminConfigured()) return sendError(res, 503, 'SERVICE_UNAVAILABLE', 'Database is not configured.');
       const courses = await getCourses();
-      const course = courses.find((c) => String(c.id) === String(req.params.id) && c.published === true);
+      const course = courses.find((c) => String(c.id) === String(req.params.id));
       if (!course) return sendError(res, 404, 'NOT_FOUND', 'Course not found.');
       return res.json({ data: pickCourse(course) });
     } catch (e: any) {
@@ -271,7 +271,7 @@ export function registerMuseApi(app: Express) {
       if (!isSupabaseAdminConfigured()) return sendError(res, 503, 'SERVICE_UNAVAILABLE', 'Database is not configured.');
       const { limit, offset } = parsePagination(req);
       const courses = await getCourses();
-      const course = courses.find((c) => String(c.id) === String(req.params.id) && c.published === true);
+      const course = courses.find((c) => String(c.id) === String(req.params.id));
       if (!course) return sendError(res, 404, 'NOT_FOUND', 'Course not found.');
       const modules = Array.isArray(course.modules) ? course.modules : [];
       const total = modules.length;
@@ -287,7 +287,7 @@ export function registerMuseApi(app: Express) {
       if (!isSupabaseAdminConfigured()) return sendError(res, 503, 'SERVICE_UNAVAILABLE', 'Database is not configured.');
       const { limit, offset } = parsePagination(req);
       const courses = await getCourses();
-      const found = findModuleAndCourse(courses.filter((c) => c.published === true), String(req.params.id));
+      const found = findModuleAndCourse(courses, String(req.params.id));
       if (!found) return sendError(res, 404, 'NOT_FOUND', 'Module not found.');
       const lessons = Array.isArray(found.module?.lessons) ? found.module.lessons : [];
       const total = lessons.length;
@@ -302,7 +302,7 @@ export function registerMuseApi(app: Express) {
     try {
       if (!isSupabaseAdminConfigured()) return sendError(res, 503, 'SERVICE_UNAVAILABLE', 'Database is not configured.');
       const courses = await getCourses();
-      const found = findLesson(courses.filter((c) => c.published === true), String(req.params.id));
+      const found = findLesson(courses, String(req.params.id));
       if (!found) return sendError(res, 404, 'NOT_FOUND', 'Lesson not found.');
       return res.json({ data: { ...pickLesson(found.lesson, found.lessonIndex, String(found.module?.id)), course_id: found.course.id, course_title: found.course.title, module_title: found.module?.title ?? null } });
     } catch (e: any) {
@@ -316,7 +316,7 @@ export function registerMuseApi(app: Express) {
       const q = normalizeText(req.query.q || '');
       if (!q) return sendError(res, 400, 'BAD_REQUEST', 'Query parameter q is required.');
       const { limit, offset } = parsePagination(req);
-      const courses = (await getCourses()).filter((c) => c.published === true);
+      const courses = await getCourses(); // Muse API: include unpublished for authenticated key holders
       const results: JsonObj[] = [];
 
       for (const c of courses) {
