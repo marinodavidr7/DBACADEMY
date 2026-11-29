@@ -1,0 +1,2 @@
+modulo,leccion_id,tipo,pregunta,opcion_a,opcion_b,opcion_c,opcion_d,respuesta_correcta,explicacion,puntos,estado_contenido
+4,les-excel-4-12,seleccion_multiple,"Ejemplo: ¿Qué devuelve =SI(B6>=70;\"Aprobado\";\"Revisar\") si B6=85?","Revisar","Aprobado","85","ERROR","B","La condición B6>=70 es verdadera; SI devuelve ""Aprobado"".",1,Impartido/Confirmado (override)

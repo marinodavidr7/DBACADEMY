@@ -1,0 +1,1202 @@
+{
+  "id": "crs_mx0l8sm4_81ae",
+  "title": "Cursos de AppSheet en Español",
+  "subtitle": "Aprende a crear Apps sin código. Desarrolla aplicaciones sin necesidad de programar y transforma tus ideas en soluciones digitales.",
+  "description": "Aprende a crear Apps sin código. Desarrolla aplicaciones sin necesidad de programar y transforma tus ideas en soluciones digitales. — Programa de formación técnica en tiempo real.",
+  "category": "Productividad",
+  "level": "beginner",
+  "price_cents": 60000,
+  "currency": "DOP",
+  "published": false,
+  "modules_count": 5,
+  "total_lessons": 30,
+  "modules": [
+    {
+      "id": "mod-app-b1",
+      "title": "Nivel 1 · Básico — B1. Introducción a AppSheet y arquitectura No-Code",
+      "lessons": [
+        {
+          "id": "les-app-b1-c1",
+          "type": "text",
+          "title": "1. Objetivos de aprendizaje",
+          "status": "draft",
+          "content": "<h2>B1. Introducción a AppSheet y arquitectura No-Code</h2>\n<p><strong>Nivel:</strong> Nivel 1 · Básico · <strong>Duración estimada:</strong> 4 horas</p>\n<p><strong>Impacto en productividad:</strong> Elimina la captura duplicada en papel o chats de mensajería y sienta las bases para digitalizar un proceso comercial en menos de una jornada.</p><h3>Objetivos de aprendizaje</h3><ul><li>Diferenciar la arquitectura No-Code de AppSheet frente a hojas de cálculo compartidas y desarrollo tradicional.</li><li>Conectar una cuenta de Google Workspace con AppSheet y generar una primera aplicación funcional desde Google Sheets.</li><li>Configurar la estructura básica de navegación del editor (Data, Views, Actions, Security, Settings).</li><li>Publicar y probar un prototipo operativo en el emulador web y en la app móvil de AppSheet.</li></ul>\n",
+          "summary": "Elimina la captura duplicada en papel o chats de mensajería y sienta las bases para digitalizar un proceso comercial en menos de una jornada.",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b1-c2",
+          "type": "text",
+          "title": "2. Contenido temático",
+          "status": "draft",
+          "content": "<h3>Contenido temático desglosado</h3><ol><li>Qué es AppSheet, cómo sincroniza datos en la nube y modelo cliente-servidor offline-first.</li><li>Mapa del editor de AppSheet: Data, Views, Actions, Automation, Security y Manage.</li><li>Del proceso en papel/WhatsApp al flujo digital: identificación de entidades y eventos.</li><li>Ciclo de creación: preparar hoja en Google Sheets → Create app → inspeccionar columnas → probar en dispositivo.</li><li>Configuración inicial de permisos en Google Drive y modo Prototype vs. Deployed.</li><li>Seguridad inicial: control de acceso por cuenta Google (Require user sign-in).</li></ol>\n",
+          "summary": "",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b1-c3",
+          "type": "text",
+          "title": "3. Teoría y fundamentos",
+          "status": "draft",
+          "content": "<h3>Teoría y fundamentos del módulo</h3><p>AppSheet es una plataforma No-Code de Google Cloud diseñada para que personal administrativo y operativo cree aplicaciones móviles y web conectadas a sus propias hojas de cálculo o bases de datos, sin escribir código tradicional. A diferencia de compartir un archivo de Google Sheets donde cualquier persona puede alterar fórmulas o sobrescribir filas ajenas, AppSheet actúa como una capa segura de formularios, reglas e interfaz sobre tus datos.</p><h4>¿Para qué sirve AppSheet?</h4><p>Digitaliza procesos que hoy viven en papel, WhatsApp o Excel dispersos: órdenes de servicio, inventarios, aprobaciones, inspecciones en campo, entregas y solicitudes internas.</p><h4>Arquitectura Offline-First</h4><p>Al abrir la app, el dispositivo descarga una copia autorizada de los datos. Si un operario pierde señal en bodega o carretera, puede seguir registrando formularios y fotos; cuando vuelve la conexión, AppSheet sincroniza automáticamente con la nube.</p><h4>Modo Prototype vs. Deployed</h4><p>Toda aplicación nueva nace en modo Prototype (gratuita para pruebas con un pequeño grupo de prueba). Cuando pasa a producción para toda la empresa se cambia a Deployed tras superar el Deployment Check.</p><h4>Idea clave</h4><p>AppSheet no reemplaza a Google Sheets como almacén inicial: lo convierte en el motor de una aplicación multiusuario ordenada, validada y utilizable desde el teléfono.</p>\n",
+          "summary": "",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b1-c4",
+          "type": "text",
+          "title": "4. Práctica guiada",
+          "status": "draft",
+          "content": "<h3>Práctica guiada paso a paso: Directorio de Prospectos y Visitas Comerciales</h3>\n<h4>Tabla Prospectos</h4><table><thead><tr><th>Columna</th><th>Tipo</th><th>Configuración</th></tr></thead><tbody><tr><td>ID_Prospecto</td><td>Text</td><td>Key = TRUE, Initial Value = UNIQUEID()</td></tr><tr><td>Empresa</td><td>Name</td><td>Label = TRUE, Required = TRUE</td></tr><tr><td>Contacto</td><td>Text</td><td>Required = TRUE</td></tr><tr><td>Telefono</td><td>Phone</td><td>Call/SMS habilitado</td></tr><tr><td>Email</td><td>Email</td><td>Validación nativa de correo</td></tr><tr><td>Estado</td><td>Enum</td><td>Valores: Nuevo, Contactado, Cotizado, Cerrado</td></tr><tr><td>Fecha_Registro</td><td>Date</td><td>Initial Value = TODAY(), Editable = FALSE</td></tr></tbody></table>\n<ol><li><strong>Preparar la hoja de cálculo en Google Drive</strong><p>Crear una carpeta &quot;AppSheet_Curso&quot; en Google Drive y dentro un archivo Google Sheets llamado &quot;CRM_Basico_PYME&quot; con una pestaña nombrada exactamente &quot;Prospectos&quot; y encabezados en la fila 1 sin espacios ni tildes.</p></li><li><strong>Generar la aplicación desde AppSheet</strong><p>Ingresar a appsheet.com, seleccionar Create → App → Start with existing data → Google Sheets y elegir &quot;CRM_Basico_PYME&quot;.</p></li><li><strong>Configurar clave primaria y etiqueta visible</strong><p>Ir a Data → Prospectos → Columns. Marcar ID_Prospecto como Key y ocultar su visibilidad (Show = FALSE). Marcar Empresa como Label.</p><pre><code>UNIQUEID()</code></pre><p><em>Pegar en Initial Value de la columna ID_Prospecto.</em></p></li><li><strong>Asignar fecha automática de alta</strong><p>En la columna Fecha_Registro, configurar Type = Date, Editable = FALSE y establecer el valor inicial automático.</p><pre><code>TODAY()</code></pre><p><em>Pegar en Initial Value de Fecha_Registro.</em></p></li><li><strong>Probar sincronización en móvil y vista previa</strong><p>Agregar 2 prospectos desde el emulador de AppSheet, pulsar Save, verificar el icono de sincronización y confirmar que las nuevas filas aparecen en Google Sheets.</p></li></ol>\n",
+          "summary": "",
+          "materials": [
+            {
+              "id": "mat-mod-app-b1-B1_Prospectos-csv",
+              "name": "B1_Prospectos.csv",
+              "url": "/recursos/appsheet/B1_Prospectos.csv",
+              "type": "spreadsheet",
+              "sizeByte": 0,
+              "uploadedAt": "2026-11-28T00:00:00Z"
+            }
+          ],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b1-c5",
+          "type": "text",
+          "title": "5. Caso real y entregable",
+          "status": "draft",
+          "content": "<h3>Caso real de uso empresarial (PYME comercial)</h3>\n<ul>\n<li><strong>Perfil:</strong> Distribuidora regional de insumos de oficina con 4 vendedores y 1 coordinador comercial.</li>\n<li><strong>Problema de negocio:</strong> Los vendedores envían fotos de tarjetas de presentación por WhatsApp y anotan seguimientos en libretas; el 35% de los prospectos no recibe cotización a tiempo.</li>\n<li><strong>Solución con AppSheet:</strong> App móvil conectada a una hoja central &quot;Prospectos&quot; con registro en 30 segundos, botón directo de llamada desde el teléfono y fecha automática de captura.</li>\n<li><strong>Elementos clave:</strong> Tabla Prospectos, Initial Value UNIQUEID() y TODAY(), Require user sign-in activado</li>\n<li><strong>Beneficio esperado:</strong> Reducción de 4 horas semanales en consolidación manual y 100% de trazabilidad sobre cuándo y quién captó cada oportunidad.</li>\n</ul>\n<h3>Entregable del módulo</h3><p>Enlace de instalación de la app &quot;CRM_Basico_PYME&quot; en modo Prototype con al menos 5 registros de prueba sincronizados con Google Sheets.</p>\n",
+          "summary": "",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b1-c6",
+          "type": "text",
+          "title": "6. Errores, buenas prácticas y evaluación",
+          "status": "draft",
+          "content": "<h3>Errores frecuentes y buenas prácticas</h3>\n<table><thead><tr><th>Error frecuente</th><th>Buena práctica</th></tr></thead><tbody><tr><td>Usar &quot;_RowNumber&quot; como clave primaria (Key) de la tabla.</td><td>Usar siempre una columna ID dedicada con UNIQUEID() para evitar corrupción de referencias si alguien ordena o borra filas en Sheets.</td></tr><tr><td>Dejar celdas combinadas, filas de totales o títulos decorativos encima de los encabezados en Google Sheets.</td><td>Reservar la fila 1 exclusivamente para nombres de columna limpios y la fila 2 en adelante para registros puros.</td></tr><tr><td>Compartir el Google Sheet con permisos de edición pública a toda la empresa.</td><td>Mantener el archivo restringido en Drive; en AppSheet usar modo &quot;As app creator&quot; solo cuando se controle el acceso desde la app.</td></tr></tbody></table>\n<h3>Criterios de evaluación del módulo</h3><ul><li>La tabla Prospectos tiene ID_Prospecto como Key con UNIQUEID() y sin usar _RowNumber.</li><li>La columna Empresa está marcada como Label y Fecha_Registro usa TODAY().</li><li>La aplicación sincroniza nuevos registros desde el emulador hacia Google Sheets sin errores.</li><li>Require user sign-in está habilitado en Security → Require Sign-In.</li></ul>",
+          "summary": "",
+          "materials": [
+            {
+              "id": "mat-mod-app-b1-rubrica",
+              "name": "rubricas_checklists.md",
+              "url": "/recursos/appsheet/rubricas_checklists.md",
+              "type": "doc",
+              "sizeByte": 0,
+              "uploadedAt": "2026-11-28T00:00:00Z"
+            }
+          ],
+          "durationMinutes": 40
+        }
+      ],
+      "questions": [
+        {
+          "id": "q_mod-app-b1_1",
+          "prompt": "¿Cuál es la función recomendada para generar una clave primaria única en AppSheet?",
+          "options": [
+            {
+              "id": "opt_mod-app-b1_1_a",
+              "text": "_RowNumber"
+            },
+            {
+              "id": "opt_mod-app-b1_1_b",
+              "text": "UNIQUEID()"
+            },
+            {
+              "id": "opt_mod-app-b1_1_c",
+              "text": "TODAY()"
+            },
+            {
+              "id": "opt_mod-app-b1_1_d",
+              "text": "RANDBETWEEN()"
+            }
+          ],
+          "multiple": false,
+          "explanation": "UNIQUEID() genera un identificador único; _RowNumber puede romper referencias si se ordenan/eliminan filas.",
+          "correctIndexes": [
+            1
+          ]
+        },
+        {
+          "id": "q_mod-app-b1_2",
+          "prompt": "¿Qué columna debe marcarse como Label en la práctica de Prospectos?",
+          "options": [
+            {
+              "id": "opt_mod-app-b1_2_a",
+              "text": "ID_Prospecto"
+            },
+            {
+              "id": "opt_mod-app-b1_2_b",
+              "text": "Empresa"
+            },
+            {
+              "id": "opt_mod-app-b1_2_c",
+              "text": "Fecha_Registro"
+            },
+            {
+              "id": "opt_mod-app-b1_2_d",
+              "text": "Estado"
+            }
+          ],
+          "multiple": false,
+          "explanation": "Empresa se marca como Label para que sea el nombre visible del registro.",
+          "correctIndexes": [
+            1
+          ]
+        },
+        {
+          "id": "q_mod-app-b1_3",
+          "prompt": "¿Qué valor inicial corresponde a Fecha_Registro para capturar la fecha de alta automática?",
+          "options": [
+            {
+              "id": "opt_mod-app-b1_3_a",
+              "text": "NOW()"
+            },
+            {
+              "id": "opt_mod-app-b1_3_b",
+              "text": "UNIQUEID()"
+            },
+            {
+              "id": "opt_mod-app-b1_3_c",
+              "text": "TODAY()"
+            },
+            {
+              "id": "opt_mod-app-b1_3_d",
+              "text": "HERE()"
+            }
+          ],
+          "multiple": false,
+          "explanation": "TODAY() devuelve la fecha actual; en la práctica se configura como Initial Value y Editable=FALSE.",
+          "correctIndexes": [
+            2
+          ]
+        },
+        {
+          "id": "q_mod-app-b1_4",
+          "prompt": "¿Qué opción de seguridad inicial se debe habilitar para controlar acceso por cuenta Google?",
+          "options": [
+            {
+              "id": "opt_mod-app-b1_4_a",
+              "text": "Allow anonymous users"
+            },
+            {
+              "id": "opt_mod-app-b1_4_b",
+              "text": "Require user sign-in"
+            },
+            {
+              "id": "opt_mod-app-b1_4_c",
+              "text": "Disable authentication"
+            },
+            {
+              "id": "opt_mod-app-b1_4_d",
+              "text": "Public edit mode"
+            }
+          ],
+          "multiple": false,
+          "explanation": "Require user sign-in exige cuenta Google para acceder a la app.",
+          "correctIndexes": [
+            1
+          ]
+        },
+        {
+          "id": "q_mod-app-b1_5",
+          "prompt": "Antes de conectar AppSheet, ¿cómo debe estar la hoja de Google Sheets?",
+          "options": [
+            {
+              "id": "opt_mod-app-b1_5_a",
+              "text": "Con celdas combinadas y totales al final"
+            },
+            {
+              "id": "opt_mod-app-b1_5_b",
+              "text": "Con fila 1 como encabezados limpios y filas siguientes como registros"
+            },
+            {
+              "id": "opt_mod-app-b1_5_c",
+              "text": "Con varias tablas mezcladas en la misma pestaña"
+            },
+            {
+              "id": "opt_mod-app-b1_5_d",
+              "text": "Con títulos decorativos en las primeras filas"
+            }
+          ],
+          "multiple": false,
+          "explanation": "La fila 1 debe contener encabezados únicos; desde la fila 2, registros puros.",
+          "correctIndexes": [
+            1
+          ]
+        }
+      ],
+      "quizEnabled": true,
+      "quizOptions": [
+        "_RowNumber",
+        "UNIQUEID()",
+        "TODAY()",
+        "RANDBETWEEN()"
+      ],
+      "quizQuestion": "¿Cuál es la función recomendada para generar una clave primaria única en AppSheet?",
+      "durationMinutes": 240,
+      "quizCorrectIndex": 1
+    },
+    {
+      "id": "mod-app-b2",
+      "title": "Nivel 1 · Básico — B2. Google Sheets como base de datos relacional",
+      "lessons": [
+        {
+          "id": "les-app-b2-c1",
+          "type": "text",
+          "title": "1. Objetivos de aprendizaje",
+          "status": "draft",
+          "content": "<h2>B2. Google Sheets como base de datos relacional</h2>\n<p><strong>Nivel:</strong> Nivel 1 · Básico · <strong>Duración estimada:</strong> 4 horas</p>\n<p><strong>Impacto en productividad:</strong> Previene bloqueos de sincronización y errores de fórmulas en hojas compartidas, reduciendo incidencias de soporte por datos corruptos.</p><h3>Objetivos de aprendizaje</h3><ul><li>Aplicar reglas de normalización tabular en Google Sheets para evitar datos repetidos y columnas calculadas frágiles.</li><li>Configurar propiedades de tabla en AppSheet (Adds, Updates, Deletes, Read-Only) según la naturaleza del catálogo.</li><li>Diferenciar cuándo usar fórmulas de Google Sheets (Spreadsheet Formula) frente a columnas calculadas en AppSheet.</li><li>Estructurar carpetas en Google Drive para almacenamiento ordenado de archivos e imágenes generados por la app.</li></ul>\n",
+          "summary": "Previene bloqueos de sincronización y errores de fórmulas en hojas compartidas, reduciendo incidencias de soporte por datos corruptos.",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b2-c2",
+          "type": "text",
+          "title": "2. Contenido temático",
+          "status": "draft",
+          "content": "<h3>Contenido temático desglosado</h3><ol><li>Anatomía de una tabla bien formada: encabezados únicos, atomicidad de celdas y prohibición de celdas combinadas.</li><li>Normalización práctica (1FN y 2FN): separar catálogos maestros de registros transaccionales.</li><li>Regenerate Schema: qué pasa cuando agregas, renombras o reordenas columnas en Google Sheets.</li><li>Modos de acceso por tabla: Updates, Adds, Deletes y Read-Only para catálogos.</li><li>Riesgos de ARRAYFORMULA y formatos condicionales pesados dentro de Google Sheets.</li><li>Seguridad de origen: propiedad del archivo, historial de versiones y carpeta Default app folder.</li></ol>\n",
+          "summary": "",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b2-c3",
+          "type": "text",
+          "title": "3. Teoría y fundamentos",
+          "status": "draft",
+          "content": "<h3>Teoría y fundamentos del módulo</h3><p>Una hoja de cálculo pensada para lectura humana (con títulos decorativos, celdas combinadas, colores por fila y totales al final) rompe cualquier aplicación No-Code. Para que Google Sheets funcione como una base de datos relacional confiable para AppSheet, cada pestaña debe comportarse como una tabla pura.</p><h4>Normalización práctica</h4><p>Consiste en separar datos maestros que cambian poco (Clientes, Proveedores, Productos) de los registros diarios o transacciones (Órdenes de Compra, Movimientos). Así nunca repites direcciones o teléfonos en cada compra.</p><h4>Regenerate Schema</h4><p>AppSheet memoriza la estructura exacta de las columnas al conectar la hoja. Si agregas, borras o renombras un encabezado en Google Sheets, debes pulsar Regenerate Schema para que la app vuelva a leer la estructura sin desalinearse.</p><h4>Permisos a nivel de tabla (Adds / Updates / Deletes)</h4><p>No todas las tablas deben permitir borrar. Los catálogos maestros suelen configurarse sin Delete (desactivándose con una columna Activo = FALSE) para no dejar huérfanas las transacciones históricas.</p><h4>Idea clave</h4><p>Fila 1 exclusivamente para encabezados únicos sin celdas combinadas; fila 2 en adelante exclusivamente para registros; cero filas de &quot;TOTAL&quot; dentro de la tabla.</p>\n",
+          "summary": "",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b2-c4",
+          "type": "text",
+          "title": "4. Práctica guiada",
+          "status": "draft",
+          "content": "<h3>Práctica guiada paso a paso: Catálogo de Proveedores y Órdenes de Compra</h3>\n<h4>Tabla Proveedores</h4><table><thead><tr><th>Columna</th><th>Tipo</th><th>Configuración</th></tr></thead><tbody><tr><td>ID_Proveedor</td><td>Text</td><td>Key = TRUE, Initial Value = UNIQUEID()</td></tr><tr><td>Razon_Social</td><td>Text</td><td>Label = TRUE, Required = TRUE</td></tr><tr><td>RNC_RFC</td><td>Text</td><td>Identificación fiscal</td></tr><tr><td>Categoria</td><td>Enum</td><td>Materia Prima, Empaques, Servicios, TI</td></tr><tr><td>Plazo_Pago_Dias</td><td>Number</td><td>Initial Value = 30</td></tr><tr><td>Activo</td><td>Yes/No</td><td>Initial Value = TRUE</td></tr></tbody></table><h4>Tabla OrdenesCompra</h4><table><thead><tr><th>Columna</th><th>Tipo</th><th>Configuración</th></tr></thead><tbody><tr><td>ID_OC</td><td>Text</td><td>Key = TRUE, Initial Value = UNIQUEID()</td></tr><tr><td>Numero_OC</td><td>Text</td><td>Initial Value = &quot;OC-&quot; &amp; TEXT(NOW(),&quot;yyyyMMddHHmm&quot;)</td></tr><tr><td>Fecha</td><td>Date</td><td>Initial Value = TODAY()</td></tr><tr><td>Proveedor_Nombre</td><td>Text</td><td>Preparación previa a Ref</td></tr><tr><td>Monto_Total</td><td>Price</td><td>Currency symbol = $</td></tr><tr><td>Estado</td><td>Enum</td><td>Borrador, Aprobada, Recibida, Cancelada</td></tr></tbody></table>\n<ol><li><strong>Crear el libro &quot;Compras_BD&quot; con dos pestañas limpias</strong><p>Crear las pestañas Proveedores y OrdenesCompra en el mismo Google Sheet. Evitar usar colores de relleno excesivos o fórmulas de suma al final de las columnas.</p></li><li><strong>Cargar ambas tablas en AppSheet</strong><p>En Data → Add New Data, importar Proveedores y luego OrdenesCompra. Verificar que AppSheet detectó correctamente la fila 1 como encabezado.</p></li><li><strong>Configurar permisos diferenciados por tabla</strong><p>En Proveedores → Table Settings → Are updates allowed?, permitir Adds y Updates, pero desactivar Deletes para proteger el histórico de compras.</p></li><li><strong>Ejecutar Regenerate Schema tras un cambio controlado</strong><p>Agregar la columna &quot;Email_Contacto&quot; al final de la pestaña Proveedores en Google Sheets y pulsar &quot;Regenerate Schema&quot; en AppSheet para sincronizar la estructura sin romper datos.</p></li><li><strong>Definir ruta de archivos en Google Drive</strong><p>Ir a Settings → Information → Default app folder y verificar la ruta &quot;/appsheet/data/Compras_BD&quot; para que futuros comprobantes no queden dispersos en la raíz de Drive.</p></li></ol>\n",
+          "summary": "",
+          "materials": [
+            {
+              "id": "mat-mod-app-b2-B2_Proveedores-csv",
+              "name": "B2_Proveedores.csv",
+              "url": "/recursos/appsheet/B2_Proveedores.csv",
+              "type": "spreadsheet",
+              "sizeByte": 0,
+              "uploadedAt": "2026-11-28T00:00:00Z"
+            },
+            {
+              "id": "mat-mod-app-b2-B2_OrdenesCompra-csv",
+              "name": "B2_OrdenesCompra.csv",
+              "url": "/recursos/appsheet/B2_OrdenesCompra.csv",
+              "type": "spreadsheet",
+              "sizeByte": 0,
+              "uploadedAt": "2026-11-28T00:00:00Z"
+            }
+          ],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b2-c5",
+          "type": "text",
+          "title": "5. Caso real y entregable",
+          "status": "draft",
+          "content": "<h3>Caso real de uso empresarial (Compras y proveedores)</h3>\n<ul>\n<li><strong>Perfil:</strong> Empresa importadora de alimentos con 65 proveedores recurrentes y 140 órdenes de compra al mes.</li>\n<li><strong>Problema de negocio:</strong> Las órdenes se registraban en un Excel único donde cada analista copiaba y pegaba el nombre del proveedor distinto (&quot;Alimentos SA&quot;, &quot;Alimentos S.A.&quot;), impidiendo consolidar el gasto anual.</li>\n<li><strong>Solución con AppSheet:</strong> Separación en tabla maestra de Proveedores (sin permiso de borrado) y tabla transaccional de OrdenesCompra alojadas en Google Sheets limpio.</li>\n<li><strong>Elementos clave:</strong> Tablas Proveedores y OrdenesCompra, Are updates allowed = Adds/Updates, Regenerate Schema</li>\n<li><strong>Beneficio esperado:</strong> Eliminación de proveedores duplicados y ahorro de 6 horas mensuales en conciliación de cuentas por pagar.</li>\n</ul>\n<h3>Entregable del módulo</h3><p>Archivo Google Sheets normalizado con 2 pestañas y app conectada con permisos de borrado bloqueados en el catálogo maestro.</p>\n",
+          "summary": "",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b2-c6",
+          "type": "text",
+          "title": "6. Errores, buenas prácticas y evaluación",
+          "status": "draft",
+          "content": "<h3>Errores frecuentes y buenas prácticas</h3>\n<table><thead><tr><th>Error frecuente</th><th>Buena práctica</th></tr></thead><tbody><tr><td>Renombrar encabezados en Google Sheets sin ejecutar Regenerate Schema en AppSheet.</td><td>Cada vez que agregues, elimines o renombres una columna en Sheets, ejecuta inmediatamente Regenerate Schema en Data → Columns.</td></tr><tr><td>Insertar filas de &quot;TOTAL GENERAL&quot; al final de la tabla en Google Sheets.</td><td>Los totales se calculan en AppSheet o en una pestaña separada de reportes mediante QUERY(), nunca dentro de la tabla fuente.</td></tr><tr><td>Permitir Delete físico en catálogos maestros como Proveedores o Clientes.</td><td>Deshabilitar Deletes y usar una columna booleana [Activo] (Yes/No) para desactivar registros sin perder historial.</td></tr></tbody></table>\n<h3>Criterios de evaluación del módulo</h3><ul><li>Las dos tablas carecen de celdas combinadas, filas de totales o columnas vacías intermedias.</li><li>La tabla Proveedores tiene desactivada la operación Delete.</li><li>Se ejecutó Regenerate Schema correctamente y Email_Contacto aparece tipada como Email.</li><li>Numero_OC genera un código legible único usando Initial Value.</li></ul>",
+          "summary": "",
+          "materials": [
+            {
+              "id": "mat-mod-app-b2-rubrica",
+              "name": "rubricas_checklists.md",
+              "url": "/recursos/appsheet/rubricas_checklists.md",
+              "type": "doc",
+              "sizeByte": 0,
+              "uploadedAt": "2026-11-28T00:00:00Z"
+            }
+          ],
+          "durationMinutes": 40
+        }
+      ],
+      "questions": [
+        {
+          "id": "q_mod-app-b2_1",
+          "prompt": "¿Qué acción debes ejecutar en AppSheet después de renombrar o agregar una columna en Google Sheets?",
+          "options": [
+            {
+              "id": "opt_mod-app-b2_1_a",
+              "text": "Deploy app"
+            },
+            {
+              "id": "opt_mod-app-b2_1_b",
+              "text": "Regenerate Schema"
+            },
+            {
+              "id": "opt_mod-app-b2_1_c",
+              "text": "Reset database"
+            },
+            {
+              "id": "opt_mod-app-b2_1_d",
+              "text": "Clear cache only"
+            }
+          ],
+          "multiple": false,
+          "explanation": "Regenerate Schema hace que AppSheet relea la estructura de columnas.",
+          "correctIndexes": [
+            1
+          ]
+        },
+        {
+          "id": "q_mod-app-b2_2",
+          "prompt": "En un catálogo maestro como Proveedores, ¿qué práctica es recomendada?",
+          "options": [
+            {
+              "id": "opt_mod-app-b2_2_a",
+              "text": "Permitir Deletes físicos siempre"
+            },
+            {
+              "id": "opt_mod-app-b2_2_b",
+              "text": "Desactivar Deletes y usar columna Activo (Yes/No)"
+            },
+            {
+              "id": "opt_mod-app-b2_2_c",
+              "text": "Borrar filas directamente en Sheets sin control"
+            },
+            {
+              "id": "opt_mod-app-b2_2_d",
+              "text": "Usar _RowNumber como Key"
+            }
+          ],
+          "multiple": false,
+          "explanation": "Desactivar Deletes protege el historial; Activo=FALSE desactiva sin romper referencias.",
+          "correctIndexes": [
+            1
+          ]
+        },
+        {
+          "id": "q_mod-app-b2_3",
+          "prompt": "¿Dónde NO deben colocarse filas de TOTAL GENERAL?",
+          "options": [
+            {
+              "id": "opt_mod-app-b2_3_a",
+              "text": "En una pestaña de reportes"
+            },
+            {
+              "id": "opt_mod-app-b2_3_b",
+              "text": "En un dashboard de AppSheet"
+            },
+            {
+              "id": "opt_mod-app-b2_3_c",
+              "text": "Dentro de la tabla fuente de datos"
+            },
+            {
+              "id": "opt_mod-app-b2_3_d",
+              "text": "En una consulta separada"
+            }
+          ],
+          "multiple": false,
+          "explanation": "Las tablas fuente deben contener solo registros; totales van en reportes/vistas aparte.",
+          "correctIndexes": [
+            2
+          ]
+        },
+        {
+          "id": "q_mod-app-b2_4",
+          "prompt": "¿Qué separa la normalización práctica en este módulo?",
+          "options": [
+            {
+              "id": "opt_mod-app-b2_4_a",
+              "text": "Vistas y bots"
+            },
+            {
+              "id": "opt_mod-app-b2_4_b",
+              "text": "Catálogos maestros y registros transaccionales"
+            },
+            {
+              "id": "opt_mod-app-b2_4_c",
+              "text": "Imágenes y firmas"
+            },
+            {
+              "id": "opt_mod-app-b2_4_d",
+              "text": "Usuarios y roles"
+            }
+          ],
+          "multiple": false,
+          "explanation": "Se separan datos maestros (Proveedores) de transacciones (OrdenesCompra).",
+          "correctIndexes": [
+            1
+          ]
+        },
+        {
+          "id": "q_mod-app-b2_5",
+          "prompt": "¿Cuál es la ruta de carpeta por defecto que se revisa para archivos de la app?",
+          "options": [
+            {
+              "id": "opt_mod-app-b2_5_a",
+              "text": "/My Drive/root"
+            },
+            {
+              "id": "opt_mod-app-b2_5_b",
+              "text": "/appsheet/data/Compras_BD"
+            },
+            {
+              "id": "opt_mod-app-b2_5_c",
+              "text": "/Downloads/AppSheet"
+            },
+            {
+              "id": "opt_mod-app-b2_5_d",
+              "text": "/Shared drives/public"
+            }
+          ],
+          "multiple": false,
+          "explanation": "El módulo indica verificar Default app folder en /appsheet/data/Compras_BD.",
+          "correctIndexes": [
+            1
+          ]
+        }
+      ],
+      "quizEnabled": true,
+      "quizOptions": [
+        "Deploy app",
+        "Regenerate Schema",
+        "Reset database",
+        "Clear cache only"
+      ],
+      "quizQuestion": "¿Qué acción debes ejecutar en AppSheet después de renombrar o agregar una columna en Google Sheets?",
+      "durationMinutes": 240,
+      "quizCorrectIndex": 1
+    },
+    {
+      "id": "mod-app-b3",
+      "title": "Nivel 1 · Básico — B3. Tipos de columnas, claves primarias y modelado inicial",
+      "lessons": [
+        {
+          "id": "les-app-b3-c1",
+          "type": "text",
+          "title": "1. Objetivos de aprendizaje",
+          "status": "draft",
+          "content": "<h2>B3. Tipos de columnas, claves primarias y modelado inicial</h2>\n<p><strong>Nivel:</strong> Nivel 1 · Básico · <strong>Duración estimada:</strong> 4 horas</p>\n<p><strong>Impacto en productividad:</strong> Reduce en más de un 60% los errores de digitación en campo al obligar formatos exactos mediante controles nativos móviles.</p><h3>Objetivos de aprendizaje</h3><ul><li>Seleccionar el tipo de columna exacto en AppSheet (Enum, EnumList, DateTime, Image, Signature, LatLong, Price, Percent).</li><li>Configurar propiedades esenciales de columna: Key, Label, Initial Value, Required, Editable y Searchable.</li><li>Diferenciar App Formula (valor recalculado dinámicamente) frente a Initial Value (valor sugerido al crear).</li><li>Incorporar captura multimedia móvil (fotos, firmas y geolocalización) dentro de formularios operativos.</li></ul>\n",
+          "summary": "Reduce en más de un 60% los errores de digitación en campo al obligar formatos exactos mediante controles nativos móviles.",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b3-c2",
+          "type": "text",
+          "title": "2. Contenido temático",
+          "status": "draft",
+          "content": "<h3>Contenido temático desglosado</h3><ol><li>Catálogo completo de tipos de datos en AppSheet y cómo cambian el teclado o widget en móvil.</li><li>Enum vs. EnumList: botones, desplegables y valores permitidos.</li><li>Claves primarias (UNIQUEID() vs. claves compuestas) y selección estratégica del Label (texto + imagen).</li><li>Propiedades de comportamiento: Show?, Editable?, Require?, Search?, Scan? (lectura de QR/código de barras).</li><li>Initial Value vs. App Formula: impacto en edición manual y cuándo recalcula cada una.</li><li>Columnas especiales: Signature, Image, File, LatLong (HERE()) y ChangeTimestamp.</li></ol>\n",
+          "summary": "",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b3-c3",
+          "type": "text",
+          "title": "3. Teoría y fundamentos",
+          "status": "draft",
+          "content": "<h3>Teoría y fundamentos del módulo</h3><p>El tipado estricto de columnas es la diferencia entre una base de datos llena de texto inconsistente y un formulario rápido que guía al operario. En AppSheet, elegir el tipo correcto (Enum, Date, Image, Signature, LatLong) define automáticamente el teclado del móvil, los widgets de captura y las validaciones nativas.</p><h4>Key (Clave Primaria) vs. Label (Etiqueta)</h4><p>La Key identifica de forma única e invisible a cada fila (recomendado: UNIQUEID() en texto). El Label es lo que el humano lee en pantalla (por ejemplo, el nombre del cliente o la placa del vehículo junto a una foto).</p><h4>Initial Value vs. App Formula</h4><p>Initial Value calcula un valor sugerido solo al crear la fila (ideal para fechas de alta TODAY() o IDs UNIQUEID()). App Formula recalcula el valor cada vez que la fila se edita y vuelve la columna de solo lectura.</p><h4>Tipos móviles nativos (Scan, Image, Signature, ChangeTimestamp)</h4><p>Permiten usar la cámara del teléfono para leer códigos QR/barras, capturar evidencia fotográfica, recoger firma en pantalla y sellar automáticamente la hora exacta en que cambia un estado.</p><h4>Idea clave</h4><p>Nunca uses _RowNumber como clave primaria: si alguien ordena o elimina una fila en Google Sheets, toda referencia a esa fila quedará apuntando al registro equivocado.</p>\n",
+          "summary": "",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b3-c4",
+          "type": "text",
+          "title": "4. Práctica guiada",
+          "status": "draft",
+          "content": "<h3>Práctica guiada paso a paso: Control de Tickets de Soporte Técnico en Sitio</h3>\n<h4>Tabla TicketsSoporte</h4><table><thead><tr><th>Columna</th><th>Tipo</th><th>Configuración</th></tr></thead><tbody><tr><td>ID_Ticket</td><td>Text</td><td>Key = TRUE, Initial Value = UNIQUEID()</td></tr><tr><td>Codigo_Activo</td><td>Text</td><td>Scan = TRUE (escáner QR/barras)</td></tr><tr><td>Fecha_Apertura</td><td>DateTime</td><td>Initial Value = NOW(), Editable = FALSE</td></tr><tr><td>Tipo_Falla</td><td>Enum</td><td>Input mode = Buttons (Hardware, Software, Red, Eléctrico)</td></tr><tr><td>Severidad</td><td>Enum</td><td>Baja, Media, Alta, Crítica</td></tr><tr><td>Accesorios_Revisados</td><td>EnumList</td><td>Cargador, Cable Red, Batería, Pantalla</td></tr><tr><td>Foto_Evidencia</td><td>Image</td><td>Captura desde cámara móvil</td></tr><tr><td>Ubicacion_GPS</td><td>LatLong</td><td>Initial Value = HERE()</td></tr><tr><td>Firma_Usuario</td><td>Signature</td><td>Validación de recepción conforme</td></tr><tr><td>Estado</td><td>Enum</td><td>Abierto, En proceso, Resuelto</td></tr><tr><td>Fecha_Cierre</td><td>ChangeTimestamp</td><td>Columns = Estado, Values = Resuelto</td></tr></tbody></table>\n<ol><li><strong>Configurar el esquema de TicketsSoporte</strong><p>Crear la pestaña TicketsSoporte en Google Sheets, importarla a AppSheet y asignar los tipos exactos listados en el esquema.</p></li><li><strong>Habilitar botones táctiles y escáner QR</strong><p>En Tipo_Falla, seleccionar Type = Enum, Input mode = Buttons y activar Allow other values = FALSE. En Codigo_Activo activar la casilla Scan? para lectura con cámara.</p></li><li><strong>Configurar captura automática de ubicación y fecha</strong><p>Establecer Initial Value en Fecha_Apertura y en Ubicacion_GPS para registrar coordenadas al abrir el ticket.</p><pre><code>HERE()</code></pre><p><em>Pegar en Initial Value de Ubicacion_GPS (tipo LatLong).</em></p></li><li><strong>Automatizar la marca de tiempo de cierre sin bots</strong><p>Cambiar el tipo de Fecha_Cierre a ChangeTimestamp, abrir sus detalles y definir Columns = Estado y Values = &quot;Resuelto&quot;.</p></li><li><strong>Establecer etiqueta compuesta de tabla (Label)</strong><p>Marcar Codigo_Activo como Label textual y Foto_Evidencia como Image Label para identificar visualmente cada ticket.</p></li></ol>\n",
+          "summary": "",
+          "materials": [
+            {
+              "id": "mat-mod-app-b3-B3_TicketsSoporte-csv",
+              "name": "B3_TicketsSoporte.csv",
+              "url": "/recursos/appsheet/B3_TicketsSoporte.csv",
+              "type": "spreadsheet",
+              "sizeByte": 0,
+              "uploadedAt": "2026-11-28T00:00:00Z"
+            }
+          ],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b3-c5",
+          "type": "text",
+          "title": "5. Caso real y entregable",
+          "status": "draft",
+          "content": "<h3>Caso real de uso empresarial (Soporte técnico)</h3>\n<ul>\n<li><strong>Perfil:</strong> Área de TI interna que atiende 180 equipos de cómputo e impresoras distribuidos en 3 edificios.</li>\n<li><strong>Problema de negocio:</strong> Los técnicos anotaban series de equipos a mano con errores de caracteres, no adjuntaban evidencia de daños previos y era imposible saber la hora exacta en que se cerró cada caso.</li>\n<li><strong>Solución con AppSheet:</strong> Formulario móvil con escaneo de código de barras del activo, selección de falla por botones, foto obligatoria, firma del solicitante y ChangeTimestamp automático al marcar Resuelto.</li>\n<li><strong>Elementos clave:</strong> Scan? en Codigo_Activo, Enum Buttons + EnumList, ChangeTimestamp en Fecha_Cierre</li>\n<li><strong>Beneficio esperado:</strong> Reducción del 75% en errores de identificación de activos y registro exacto de tiempos de resolución sin intervención manual.</li>\n</ul>\n<h3>Entregable del módulo</h3><p>Tabla TicketsSoporte completamente tipada con al menos 3 tickets creados, uno de ellos cerrado mostrando el Fecha_Cierre registrado por ChangeTimestamp.</p>\n",
+          "summary": "",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b3-c6",
+          "type": "text",
+          "title": "6. Errores, buenas prácticas y evaluación",
+          "status": "draft",
+          "content": "<h3>Errores frecuentes y buenas prácticas</h3>\n<table><thead><tr><th>Error frecuente</th><th>Buena práctica</th></tr></thead><tbody><tr><td>Poner TODAY() en App Formula en lugar de Initial Value para una fecha de registro.</td><td>App Formula recalcula cada vez que se edita la fila, alterando la fecha histórica; usar siempre Initial Value con Editable = FALSE.</td></tr><tr><td>Dejar columnas tipo Text libre para estados o categorías.</td><td>Usar Enum o EnumList para estandarizar datos y habilitar futuros filtros y gráficos confiables.</td></tr><tr><td>Marcar como Required campos que solo existen al cerrar un proceso (ej. Firma_Usuario al abrir el ticket).</td><td>Mantener obligatorios únicamente los datos mínimos iniciales; en Nivel 2 se condicionará Required_If según el estado.</td></tr></tbody></table>\n<h3>Criterios de evaluación del módulo</h3><ul><li>Codigo_Activo tiene Scan? habilitado y ID_Ticket usa UNIQUEID().</li><li>Tipo_Falla usa Enum en modo Buttons y Accesorios_Revisados usa EnumList.</li><li>Ubicacion_GPS captura coordenadas mediante HERE() al crear registro.</li><li>Fecha_Cierre (ChangeTimestamp) se llena automáticamente únicamente cuando Estado cambia a &quot;Resuelto&quot;.</li></ul>",
+          "summary": "",
+          "materials": [
+            {
+              "id": "mat-mod-app-b3-rubrica",
+              "name": "rubricas_checklists.md",
+              "url": "/recursos/appsheet/rubricas_checklists.md",
+              "type": "doc",
+              "sizeByte": 0,
+              "uploadedAt": "2026-11-28T00:00:00Z"
+            }
+          ],
+          "durationMinutes": 40
+        }
+      ],
+      "questions": [
+        {
+          "id": "q_mod-app-b3_1",
+          "prompt": "¿Qué propiedad hace que una columna se use como identificador único de fila?",
+          "options": [
+            {
+              "id": "opt_mod-app-b3_1_a",
+              "text": "Label"
+            },
+            {
+              "id": "opt_mod-app-b3_1_b",
+              "text": "Required"
+            },
+            {
+              "id": "opt_mod-app-b3_1_c",
+              "text": "Key"
+            },
+            {
+              "id": "opt_mod-app-b3_1_d",
+              "text": "Searchable"
+            }
+          ],
+          "multiple": false,
+          "explanation": "Key identifica de forma única la fila; se recomienda UNIQUEID().",
+          "correctIndexes": [
+            2
+          ]
+        },
+        {
+          "id": "q_mod-app-b3_2",
+          "prompt": "¿Cuándo recalcula App Formula?",
+          "options": [
+            {
+              "id": "opt_mod-app-b3_2_a",
+              "text": "Solo al crear la fila"
+            },
+            {
+              "id": "opt_mod-app-b3_2_b",
+              "text": "Nunca"
+            },
+            {
+              "id": "opt_mod-app-b3_2_c",
+              "text": "Cada vez que la fila se edita/sincroniza según cálculo"
+            },
+            {
+              "id": "opt_mod-app-b3_2_d",
+              "text": "Solo cuando el usuario pulsa sync"
+            }
+          ],
+          "multiple": false,
+          "explanation": "App Formula recalcula dinámicamente; Initial Value solo sugiere al crear.",
+          "correctIndexes": [
+            2
+          ]
+        },
+        {
+          "id": "q_mod-app-b3_3",
+          "prompt": "¿Qué tipo de columna permite capturar ubicación GPS al crear un registro?",
+          "options": [
+            {
+              "id": "opt_mod-app-b3_3_a",
+              "text": "Text"
+            },
+            {
+              "id": "opt_mod-app-b3_3_b",
+              "text": "LatLong con HERE()"
+            },
+            {
+              "id": "opt_mod-app-b3_3_c",
+              "text": "Number"
+            },
+            {
+              "id": "opt_mod-app-b3_3_d",
+              "text": "Address"
+            }
+          ],
+          "multiple": false,
+          "explanation": "LatLong almacena coordenadas; HERE() captura la ubicación actual.",
+          "correctIndexes": [
+            1
+          ]
+        },
+        {
+          "id": "q_mod-app-b3_4",
+          "prompt": "¿Qué tipo registra automáticamente la hora cuando cambia un estado a un valor específico?",
+          "options": [
+            {
+              "id": "opt_mod-app-b3_4_a",
+              "text": "DateTime"
+            },
+            {
+              "id": "opt_mod-app-b3_4_b",
+              "text": "ChangeTimestamp"
+            },
+            {
+              "id": "opt_mod-app-b3_4_c",
+              "text": "Time"
+            },
+            {
+              "id": "opt_mod-app-b3_4_d",
+              "text": "Date"
+            }
+          ],
+          "multiple": false,
+          "explanation": "ChangeTimestamp registra la marca de tiempo cuando cambian columnas/valores configurados.",
+          "correctIndexes": [
+            1
+          ]
+        },
+        {
+          "id": "q_mod-app-b3_5",
+          "prompt": "¿Por qué no se debe usar _RowNumber como clave primaria?",
+          "options": [
+            {
+              "id": "opt_mod-app-b3_5_a",
+              "text": "Porque es muy largo"
+            },
+            {
+              "id": "opt_mod-app-b3_5_b",
+              "text": "Porque si se ordenan/eliminan filas en Sheets, las referencias pueden apuntar al registro equivocado"
+            },
+            {
+              "id": "opt_mod-app-b3_5_c",
+              "text": "Porque AppSheet no lo acepta"
+            },
+            {
+              "id": "opt_mod-app-b3_5_d",
+              "text": "Porque solo funciona en SQL"
+            }
+          ],
+          "multiple": false,
+          "explanation": "_RowNumber depende de la posición física; no es un identificador estable.",
+          "correctIndexes": [
+            1
+          ]
+        }
+      ],
+      "quizEnabled": true,
+      "quizOptions": [
+        "Label",
+        "Required",
+        "Key",
+        "Searchable"
+      ],
+      "quizQuestion": "¿Qué propiedad hace que una columna se use como identificador único de fila?",
+      "durationMinutes": 240,
+      "quizCorrectIndex": 2
+    },
+    {
+      "id": "mod-app-b4",
+      "title": "Nivel 1 · Básico — B4. Relaciones Ref, columnas virtuales y Slices",
+      "lessons": [
+        {
+          "id": "les-app-b4-c1",
+          "type": "text",
+          "title": "1. Objetivos de aprendizaje",
+          "status": "draft",
+          "content": "<h2>B4. Relaciones Ref, columnas virtuales y Slices</h2>\n<p><strong>Nivel:</strong> Nivel 1 · Básico · <strong>Duración estimada:</strong> 4 horas</p>\n<p><strong>Impacto en productividad:</strong> Convierte tablas aisladas en un sistema conectado donde consultar el historial completo de un cliente o proyecto toma un solo toque.</p><h3>Objetivos de aprendizaje</h3><ul><li>Crear relaciones maestro-detalle (1 a N) mediante columnas de tipo Ref y activar Is a part of cuando corresponda.</li><li>Utilizar expresiones de desreferenciación ([Columna_Ref].[Campo]) para traer datos del padre sin duplicarlos en Sheets.</li><li>Construir columnas virtuales (Virtual Columns) para cálculos dinámicos y agregaciones inline.</li><li>Diseñar Slices para segmentar filas y columnas según criterios operativos y preparar vistas enfocadas.</li></ul>\n",
+          "summary": "Convierte tablas aisladas en un sistema conectado donde consultar el historial completo de un cliente o proyecto toma un solo toque.",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b4-c2",
+          "type": "text",
+          "title": "2. Contenido temático",
+          "status": "draft",
+          "content": "<h3>Contenido temático desglosado</h3><ol><li>Modelo Padre-Hijo en AppSheet: cómo funciona el tipo Ref y qué guarda realmente en Google Sheets (el ID, no el nombre).</li><li>Propiedad &quot;Is a part of?&quot;: creación en cascada dentro del mismo formulario y borrado en cascada.</li><li>Listas automáticas [Related ...] generadas por AppSheet al crear una relación Ref.</li><li>Dereference expressions: sintaxis [Cliente_ID].[Tarifa_Hora] para evitar copiar datos maestros.</li><li>Virtual Columns vs. Columnas físicas: cuándo conviene cada una y su impacto en sincronización.</li><li>Slices: Row filter condition, selección de columnas visibles y permisos propios del Slice.</li></ol>\n",
+          "summary": "",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b4-c3",
+          "type": "text",
+          "title": "3. Teoría y fundamentos",
+          "status": "draft",
+          "content": "<h3>Teoría y fundamentos del módulo</h3><p>Las empresas no operan con tablas aisladas: un cliente tiene múltiples proyectos, un proyecto acumula decenas de partes de horas y una orden de compra agrupa varias líneas de detalle. En AppSheet, las relaciones entre tablas permiten navegar de lo general al detalle y calcular totales sin duplicar información.</p><h4>Relación Ref y columnas [Related ...]</h4><p>Cuando una columna apunta como Ref a otra tabla, AppSheet guarda internamente la Key del padre, muestra su Label al usuario y genera automáticamente una lista inversa [Related ...] en el registro padre.</p><h4>Desreferenciación ([Columna_Ref].[Campo_Padre])</h4><p>Permite leer en la tabla hija cualquier dato del padre (como su tarifa, email o categoría) sin escribir fórmulas lentas y sin copiar ese dato manualmente en Google Sheets.</p><h4>Virtual Columns vs. Slices</h4><p>Una Virtual Column calcula datos al vuelo en la app sin ocupar columnas reales en Google Sheets. Un Slice es un subconjunto filtrado de filas y columnas de una tabla (por ejemplo, solo proyectos activos) que alimenta vistas enfocadas.</p><h4>Idea clave</h4><p>Activa &quot;Is a part of?&quot; únicamente cuando las filas hijas no tengan sentido sin su padre (como los ítems de una factura), permitiendo crearlos y eliminarlos en cascada.</p>\n",
+          "summary": "",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b4-c4",
+          "type": "text",
+          "title": "4. Práctica guiada",
+          "status": "draft",
+          "content": "<h3>Práctica guiada paso a paso: Control de Proyectos y Registro de Horas Facturables</h3>\n<h4>Tabla Clientes</h4><table><thead><tr><th>Columna</th><th>Tipo</th><th>Configuración</th></tr></thead><tbody><tr><td>ID_Cliente</td><td>Text</td><td>Key = TRUE, Initial Value = UNIQUEID()</td></tr><tr><td>Nombre_Empresa</td><td>Text</td><td>Label = TRUE</td></tr><tr><td>Tarifa_Hora</td><td>Price</td><td>Ej. $85.00</td></tr></tbody></table><h4>Tabla Proyectos</h4><table><thead><tr><th>Columna</th><th>Tipo</th><th>Configuración</th></tr></thead><tbody><tr><td>ID_Proyecto</td><td>Text</td><td>Key = TRUE, Initial Value = UNIQUEID()</td></tr><tr><td>Cliente</td><td>Ref</td><td>Source table = Clientes</td></tr><tr><td>Nombre_Proyecto</td><td>Text</td><td>Label = TRUE</td></tr><tr><td>Estado</td><td>Enum</td><td>Activo, Pausado, Finalizado</td></tr><tr><td>Total_Horas</td><td>Decimal (Virtual)</td><td>Suma de horas registradas</td></tr></tbody></table><h4>Tabla PartesHoras</h4><table><thead><tr><th>Columna</th><th>Tipo</th><th>Configuración</th></tr></thead><tbody><tr><td>ID_Parte</td><td>Text</td><td>Key = TRUE, Initial Value = UNIQUEID()</td></tr><tr><td>Proyecto</td><td>Ref</td><td>Source table = Proyectos, Is a part of = TRUE</td></tr><tr><td>Fecha</td><td>Date</td><td>Initial Value = TODAY()</td></tr><tr><td>Consultor</td><td>Email</td><td>Initial Value = USEREMAIL()</td></tr><tr><td>Horas</td><td>Decimal</td><td>Required = TRUE</td></tr><tr><td>Tarifa_Aplicada</td><td>Price (Virtual)</td><td>Desreferencia desde Cliente</td></tr><tr><td>Monto_Facturable</td><td>Price (Virtual)</td><td>[Horas] * [Tarifa_Aplicada]</td></tr></tbody></table>\n<ol><li><strong>Relacionar Proyectos con Clientes y PartesHoras con Proyectos</strong><p>Configurar la columna Cliente en Proyectos como Ref → Clientes, y la columna Proyecto en PartesHoras como Ref → Proyectos marcando &quot;Is a part of? = TRUE&quot;.</p></li><li><strong>Crear desreferenciación encadenada en PartesHoras</strong><p>Agregar una Virtual Column llamada Tarifa_Aplicada en PartesHoras para leer la tarifa definida en el cliente del proyecto.</p><pre><code>[Proyecto].[Cliente].[Tarifa_Hora]</code></pre><p><em>Pegar en App Formula de la columna virtual Tarifa_Aplicada.</em></p></li><li><strong>Calcular total de horas en la tabla Proyectos</strong><p>Crear la Virtual Column Total_Horas en Proyectos aprovechando la lista automática [Related PartesHorass] generada por AppSheet.</p><pre><code>SUM([Related PartesHorass][Horas])</code></pre><p><em>Pegar en App Formula de Total_Horas en Proyectos (ajustar al nombre exacto de la columna Related).</em></p></li><li><strong>Crear un Slice operativo de proyectos activos</strong><p>Ir a Data → Slices → Add New Slice. Nombrarlo &quot;Proyectos_Activos&quot;, tabla origen Proyectos, y filtrar únicamente proyectos en curso.</p><pre><code>[Estado] = &quot;Activo&quot;</code></pre><p><em>Pegar en Row filter condition del Slice Proyectos_Activos.</em></p></li></ol>\n",
+          "summary": "",
+          "materials": [
+            {
+              "id": "mat-mod-app-b4-B4_Clientes-csv",
+              "name": "B4_Clientes.csv",
+              "url": "/recursos/appsheet/B4_Clientes.csv",
+              "type": "spreadsheet",
+              "sizeByte": 0,
+              "uploadedAt": "2026-11-28T00:00:00Z"
+            },
+            {
+              "id": "mat-mod-app-b4-B4_Proyectos-csv",
+              "name": "B4_Proyectos.csv",
+              "url": "/recursos/appsheet/B4_Proyectos.csv",
+              "type": "spreadsheet",
+              "sizeByte": 0,
+              "uploadedAt": "2026-11-28T00:00:00Z"
+            },
+            {
+              "id": "mat-mod-app-b4-B4_PartesHoras-csv",
+              "name": "B4_PartesHoras.csv",
+              "url": "/recursos/appsheet/B4_PartesHoras.csv",
+              "type": "spreadsheet",
+              "sizeByte": 0,
+              "uploadedAt": "2026-11-28T00:00:00Z"
+            }
+          ],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b4-c5",
+          "type": "text",
+          "title": "5. Caso real y entregable",
+          "status": "draft",
+          "content": "<h3>Caso real de uso empresarial (Servicios profesionales)</h3>\n<ul>\n<li><strong>Perfil:</strong> Firma boutique de consultoría contable y legal con 12 consultores que facturan por hora a múltiples clientes.</li>\n<li><strong>Problema de negocio:</strong> Cada consultor enviaba su hoja Excel mensual con horas trabajadas; administración tardaba 3 días cruzando tarifas por cliente para poder emitir las facturas.</li>\n<li><strong>Solución con AppSheet:</strong> App relacional Clientes → Proyectos → PartesHoras donde la tarifa se hereda automáticamente vía desreferenciación y cada proyecto muestra en vivo sus horas acumuladas.</li>\n<li><strong>Elementos clave:</strong> Relaciones Ref en cadena, SUM([Related ...][Horas]), Slice Proyectos_Activos</li>\n<li><strong>Beneficio esperado:</strong> Reducción del cierre de facturación mensual de 3 días a 20 minutos y eliminación de errores de tarifa aplicada.</li>\n</ul>\n<h3>Entregable del módulo</h3><p>App con 3 tablas enlazadas por Ref, al menos 2 columnas virtuales funcionales y un Slice &quot;Proyectos_Activos&quot; visible en el editor.</p>\n",
+          "summary": "",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b4-c6",
+          "type": "text",
+          "title": "6. Errores, buenas prácticas y evaluación",
+          "status": "draft",
+          "content": "<h3>Errores frecuentes y buenas prácticas</h3>\n<table><thead><tr><th>Error frecuente</th><th>Buena práctica</th></tr></thead><tbody><tr><td>Guardar el nombre del cliente como texto en la columna Ref en lugar de su ID.</td><td>Las columnas Ref siempre almacenan la Key del registro padre; el nombre humano se muestra automáticamente gracias al Label.</td></tr><tr><td>Activar &quot;Is a part of?&quot; en tablas que deben sobrevivir aunque se borre el padre (ej. Clientes → Facturas).</td><td>Usar &quot;Is a part of?&quot; solo para líneas de detalle dependientes (ej. PartesHoras de un Proyecto o ítems de una Orden).</td></tr><tr><td>Crear 15 Slices cuando solo cambia el orden visual de la tabla.</td><td>Usar Group By y Sort By en las vistas; reservar Slices para subconjuntos reales de filas o reducción de columnas sensibles.</td></tr></tbody></table>\n<h3>Criterios de evaluación del módulo</h3><ul><li>Al abrir un Proyecto en vista Detail se muestra automáticamente la tabla inline de PartesHoras.</li><li>La expresión [Proyecto].[Cliente].[Tarifa_Hora] devuelve correctamente el precio del cliente.</li><li>Total_Horas en Proyectos suma dinámicamente las horas de sus partes asociados.</li><li>El Slice Proyectos_Activos excluye proyectos con Estado &quot;Finalizado&quot; o &quot;Pausado&quot;.</li></ul>",
+          "summary": "",
+          "materials": [
+            {
+              "id": "mat-mod-app-b4-rubrica",
+              "name": "rubricas_checklists.md",
+              "url": "/recursos/appsheet/rubricas_checklists.md",
+              "type": "doc",
+              "sizeByte": 0,
+              "uploadedAt": "2026-11-28T00:00:00Z"
+            }
+          ],
+          "durationMinutes": 40
+        }
+      ],
+      "questions": [
+        {
+          "id": "q_mod-app-b4_1",
+          "prompt": "¿Qué guarda realmente una columna tipo Ref en Google Sheets?",
+          "options": [
+            {
+              "id": "opt_mod-app-b4_1_a",
+              "text": "El nombre visible del registro"
+            },
+            {
+              "id": "opt_mod-app-b4_1_b",
+              "text": "La Key del registro padre"
+            },
+            {
+              "id": "opt_mod-app-b4_1_c",
+              "text": "Toda la fila padre"
+            },
+            {
+              "id": "opt_mod-app-b4_1_d",
+              "text": "La URL de la app"
+            }
+          ],
+          "multiple": false,
+          "explanation": "Ref almacena la Key del padre; muestra el Label al usuario.",
+          "correctIndexes": [
+            1
+          ]
+        },
+        {
+          "id": "q_mod-app-b4_2",
+          "prompt": "¿Qué propiedad permite crear/eliminar filas hijas en cascada junto al padre?",
+          "options": [
+            {
+              "id": "opt_mod-app-b4_2_a",
+              "text": "Is a part of?"
+            },
+            {
+              "id": "opt_mod-app-b4_2_b",
+              "text": "Required?"
+            },
+            {
+              "id": "opt_mod-app-b4_2_c",
+              "text": "Searchable?"
+            },
+            {
+              "id": "opt_mod-app-b4_2_d",
+              "text": "Show?"
+            }
+          ],
+          "multiple": false,
+          "explanation": "Is a part of? se usa cuando las hijas dependen del padre (detalle de factura, partes de horas).",
+          "correctIndexes": [
+            0
+          ]
+        },
+        {
+          "id": "q_mod-app-b4_3",
+          "prompt": "¿Qué expresión trae la tarifa del cliente desde PartesHoras pasando por Proyecto?",
+          "options": [
+            {
+              "id": "opt_mod-app-b4_3_a",
+              "text": "[Cliente].[Tarifa_Hora]"
+            },
+            {
+              "id": "opt_mod-app-b4_3_b",
+              "text": "[Proyecto].[Cliente].[Tarifa_Hora]"
+            },
+            {
+              "id": "opt_mod-app-b4_3_c",
+              "text": "SUM([Tarifa_Hora])"
+            },
+            {
+              "id": "opt_mod-app-b4_3_d",
+              "text": "LOOKUP(Tarifa_Hora)"
+            }
+          ],
+          "multiple": false,
+          "explanation": "Desreferenciación encadenada: PartesHoras → Proyecto → Cliente → Tarifa_Hora.",
+          "correctIndexes": [
+            1
+          ]
+        },
+        {
+          "id": "q_mod-app-b4_4",
+          "prompt": "¿Qué genera AppSheet automáticamente al crear una relación Ref?",
+          "options": [
+            {
+              "id": "opt_mod-app-b4_4_a",
+              "text": "Un bot de email"
+            },
+            {
+              "id": "opt_mod-app-b4_4_b",
+              "text": "Una columna [Related ...] en la tabla padre"
+            },
+            {
+              "id": "opt_mod-app-b4_4_c",
+              "text": "Una tabla nueva en SQL"
+            },
+            {
+              "id": "opt_mod-app-b4_4_d",
+              "text": "Un dashboard externo"
+            }
+          ],
+          "multiple": false,
+          "explanation": "Se crea una lista inversa [Related ...] para navegar hijos desde el padre.",
+          "correctIndexes": [
+            1
+          ]
+        },
+        {
+          "id": "q_mod-app-b4_5",
+          "prompt": "¿Para qué sirve un Slice?",
+          "options": [
+            {
+              "id": "opt_mod-app-b4_5_a",
+              "text": "Para borrar datos duplicados"
+            },
+            {
+              "id": "opt_mod-app-b4_5_b",
+              "text": "Para filtrar un subconjunto de filas/columnas y alimentar vistas enfocadas"
+            },
+            {
+              "id": "opt_mod-app-b4_5_c",
+              "text": "Para cambiar la Key de la tabla"
+            },
+            {
+              "id": "opt_mod-app-b4_5_d",
+              "text": "Para exportar a PDF"
+            }
+          ],
+          "multiple": false,
+          "explanation": "Slice es un subconjunto filtrado de una tabla, útil para vistas como Proyectos_Activos.",
+          "correctIndexes": [
+            1
+          ]
+        }
+      ],
+      "quizEnabled": true,
+      "quizOptions": [
+        "El nombre visible del registro",
+        "La Key del registro padre",
+        "Toda la fila padre",
+        "La URL de la app"
+      ],
+      "quizQuestion": "¿Qué guarda realmente una columna tipo Ref en Google Sheets?",
+      "durationMinutes": 240,
+      "quizCorrectIndex": 1
+    },
+    {
+      "id": "mod-app-b5",
+      "title": "Nivel 1 · Básico — B5. Interfaz, formularios, acciones básicas y mini-proyecto",
+      "lessons": [
+        {
+          "id": "les-app-b5-c1",
+          "type": "text",
+          "title": "1. Objetivos de aprendizaje",
+          "status": "draft",
+          "content": "<h2>B5. Interfaz, formularios, acciones básicas y mini-proyecto</h2>\n<p><strong>Nivel:</strong> Nivel 1 · Básico · <strong>Duración estimada:</strong> 4 horas</p>\n<p><strong>Impacto en productividad:</strong> Garantiza que personal operativo no técnico adopte la herramienta desde el primer día mediante pantallas claras, acciones de un toque y alertas visuales.</p><h3>Objetivos de aprendizaje</h3><ul><li>Seleccionar y configurar las vistas principales de AppSheet (Deck, Table, Card, Detail, Form, Calendar) según la tarea del usuario.</li><li>Diseñar formularios limpios con encabezados de sección (Show columns), orden de campos y guardado rápido.</li><li>Implementar acciones básicas de navegación y modificación de datos en un toque (Set values of some columns).</li><li>Aplicar Format Rules para destacar prioridades y configurar el branding corporativo (logo, color primario, tema).</li></ul>\n",
+          "summary": "Garantiza que personal operativo no técnico adopte la herramienta desde el primer día mediante pantallas claras, acciones de un toque y alertas visuales.",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b5-c2",
+          "type": "text",
+          "title": "2. Contenido temático",
+          "status": "draft",
+          "content": "<h3>Contenido temático desglosado</h3><ol><li>Anatomía de vistas: Primary Navigation (máx. 5 pestañas), Menu Navigation y Ref Views (inline).</li><li>Deck vs. Table vs. Card: cuándo usar cada vista para máxima legibilidad en móvil y escritorio.</li><li>UX de formularios: columnas tipo Show (Page_Header, Section_Header) para formularios multipaso.</li><li>Actions (Behavior): Data: set the values of some columns, App: go to another view (LINKTOFILTEREDVIEW) y apariencia Prominent/Overlay/Inline.</li><li>Format Rules: iconos y colores condicionales sin saturar la pantalla.</li><li>Branding y despliegue: Theme (Light/Dark), color de marca, icono de app y Desktop Mode.</li></ol>\n",
+          "summary": "",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b5-c3",
+          "type": "text",
+          "title": "3. Teoría y fundamentos",
+          "status": "draft",
+          "content": "<h3>Teoría y fundamentos del módulo</h3><p>Una aplicación técnicamente bien modelada fracasa si el operario tarda más tiempo usándola que llenando el papel anterior. El diseño de interfaz (UX) en AppSheet consiste en reducir clics, mostrar la vista adecuada para cada tarea y ofrecer botones de acción directos.</p><h4>Vistas según objetivo (Deck, Table, Detail, Form, Calendar)</h4><p>Deck es ideal para listas operativas rápidas en móvil con 2-3 datos y botones de acción; Table es mejor para escritorio y comparación densa; Calendar ordena eventos con fecha de inicio y fin.</p><h4>Actions (Comportamiento en un toque)</h4><p>Evitan que el usuario abra el formulario de edición completo para tareas simples como aprobar una solicitud o marcar una entrega: un botón cambia el estado y valida condiciones con un solo toque.</p><h4>Format Rules y jerarquía visual</h4><p>Permiten asignar iconos y colores condicionales a estados críticos (por ejemplo, rojo para retrasos o verde para aprobados) sin convertir la pantalla en un arcoíris ilegible.</p><h4>Idea clave</h4><p>Mantén entre 3 y 5 vistas en la barra inferior principal (Primary Navigation) y oculta los botones de acción cuando su estado ya no aplique.</p>\n",
+          "summary": "",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b5-c4",
+          "type": "text",
+          "title": "4. Práctica guiada",
+          "status": "draft",
+          "content": "<h3>Práctica guiada paso a paso: Mini-Proyecto: Gestión de Solicitudes de Vacaciones y Permisos</h3>\n<h4>Tabla Empleados</h4><table><thead><tr><th>Columna</th><th>Tipo</th><th>Configuración</th></tr></thead><tbody><tr><td>ID_Empleado</td><td>Text</td><td>Key = TRUE, Initial Value = UNIQUEID()</td></tr><tr><td>Nombre</td><td>Name</td><td>Label = TRUE</td></tr><tr><td>Email</td><td>Email</td><td>Correo corporativo</td></tr><tr><td>Departamento</td><td>Enum</td><td>Operaciones, Ventas, Administración, TI</td></tr><tr><td>Dias_Disponibles</td><td>Number</td><td>Ej. 15</td></tr></tbody></table><h4>Tabla SolicitudesVacaciones</h4><table><thead><tr><th>Columna</th><th>Tipo</th><th>Configuración</th></tr></thead><tbody><tr><td>ID_Solicitud</td><td>Text</td><td>Key = TRUE, Initial Value = UNIQUEID()</td></tr><tr><td>Empleado</td><td>Ref</td><td>Source table = Empleados</td></tr><tr><td>Tipo</td><td>Enum</td><td>Vacaciones, Permiso Médico, Licencia Personal</td></tr><tr><td>Fecha_Inicio</td><td>Date</td><td>Required = TRUE</td></tr><tr><td>Fecha_Fin</td><td>Date</td><td>Required = TRUE</td></tr><tr><td>Dias_Solicitados</td><td>Number (Virtual)</td><td>HOUR([Fecha_Fin]-[Fecha_Inicio])/24 + 1</td></tr><tr><td>Estado</td><td>Enum</td><td>Initial Value = &quot;Pendiente&quot; (Pendiente, Aprobada, Rechazada)</td></tr><tr><td>Comentario_RRHH</td><td>LongText</td><td>Opcional</td></tr></tbody></table>\n<ol><li><strong>Crear la vista Deck &quot;Solicitudes Pendientes&quot; sobre un Slice</strong><p>Crear el Slice &quot;Solicitudes_Pendientes&quot; con condición [Estado] = &quot;Pendiente&quot;. Crear una vista Deck vinculada a ese Slice mostrando Empleado como Primary Header, Tipo como Secondary Header y Fecha_Inicio como Summary Column.</p></li><li><strong>Agregar vista Calendar para visualizar ausencias</strong><p>Crear un Slice &quot;Vacaciones_Aprobadas&quot; ([Estado] = &quot;Aprobada&quot;) y vincularlo a una vista tipo Calendar usando Fecha_Inicio como Start Date, Fecha_Fin como End Date y Empleado como Description.</p></li><li><strong>Crear acciones de aprobación y rechazo en un clic</strong><p>En Actions → Add New Action sobre SolicitudesVacaciones, crear &quot;Aprobar Solicitud&quot; (Data: set the values of some columns in this row → Estado = &quot;Aprobada&quot;) con Behavior Only if this condition is true.</p><pre><code>[Estado] = &quot;Pendiente&quot;</code></pre><p><em>Repetir para crear &quot;Rechazar Solicitud&quot; asignando Estado = &quot;Rechazada&quot;.</em></p></li><li><strong>Configurar Format Rules por estado</strong><p>En Views → Format Rules, crear regla &quot;Estado Pendiente&quot; (condición [Estado] = &quot;Pendiente&quot;, color ámbar e icono reloj) y &quot;Estado Aprobada&quot; (color verde e icono check) aplicadas a la columna Estado.</p></li><li><strong>Aplicar branding y orden de navegación</strong><p>En Settings → Theme &amp; Brand, cargar logotipo, definir color primario corporativo, activar Desktop Mode Preview y organizar 3 vistas principales en la barra inferior: Pendientes, Calendario y Empleados.</p></li></ol>\n",
+          "summary": "",
+          "materials": [
+            {
+              "id": "mat-mod-app-b5-B5_Empleados-csv",
+              "name": "B5_Empleados.csv",
+              "url": "/recursos/appsheet/B5_Empleados.csv",
+              "type": "spreadsheet",
+              "sizeByte": 0,
+              "uploadedAt": "2026-11-28T00:00:00Z"
+            },
+            {
+              "id": "mat-mod-app-b5-B5_SolicitudesVacaciones-csv",
+              "name": "B5_SolicitudesVacaciones.csv",
+              "url": "/recursos/appsheet/B5_SolicitudesVacaciones.csv",
+              "type": "spreadsheet",
+              "sizeByte": 0,
+              "uploadedAt": "2026-11-28T00:00:00Z"
+            }
+          ],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b5-c5",
+          "type": "text",
+          "title": "5. Caso real y entregable",
+          "status": "draft",
+          "content": "<h3>Caso real de uso empresarial (RRHH (vacaciones/nómina))</h3>\n<ul>\n<li><strong>Perfil:</strong> Empresa de servicios con 85 colaboradores entre oficina y planta que gestiona vacaciones por correo y formularios impresos.</li>\n<li><strong>Problema de negocio:</strong> Los supervisores aprobaban vacaciones sin ver si dos personas del mismo departamento coincidían en fechas, y RRHH perdía horas transcribiendo días para el corte de nómina.</li>\n<li><strong>Solución con AppSheet:</strong> App móvil/web con Slice de pendientes, acciones de Aprobar/Rechazar en un toque, calendario visual de ausencias aprobadas y cálculo automático de días solicitados.</li>\n<li><strong>Elementos clave:</strong> Vista Deck + Vista Calendar, Acciones Aprobar / Rechazar, Format Rules + Branding</li>\n<li><strong>Beneficio esperado:</strong> Aprobación en menos de 1 minuto desde el móvil, cero traslapes críticos por departamento y registro ordenado para cierre de nómina.</li>\n</ul>\n<h3>Entregable del módulo</h3><p>Mini-proyecto integrador de Nivel Básico (&quot;Gestión de Vacaciones RRHH&quot;) funcional con 2 tablas, 2 Slices, vista Deck, vista Calendar, 2 acciones de cambio de estado y reglas de formato.</p>\n",
+          "summary": "",
+          "materials": [],
+          "durationMinutes": 40
+        },
+        {
+          "id": "les-app-b5-c6",
+          "type": "text",
+          "title": "6. Errores, buenas prácticas y evaluación",
+          "status": "draft",
+          "content": "<h3>Errores frecuentes y buenas prácticas</h3>\n<table><thead><tr><th>Error frecuente</th><th>Buena práctica</th></tr></thead><tbody><tr><td>Poner 7 u 8 vistas en la barra de navegación inferior (Primary Navigation).</td><td>Mantener entre 3 y 5 vistas en Primary Navigation; mover catálogos secundarios al Menu Navigation lateral.</td></tr><tr><td>Mostrar botones de acción &quot;Aprobar&quot; en registros que ya fueron aprobados o rechazados.</td><td>Configurar siempre la condición &quot;Only if this condition is true&quot; en cada acción ([Estado] = &quot;Pendiente&quot;).</td></tr><tr><td>Usar Format Rules en todas las columnas y filas con colores chillones.</td><td>Aplicar formato condicional únicamente a la columna clave de estado o alerta para preservar la jerarquía visual.</td></tr></tbody></table>\n<h3>Criterios de evaluación del módulo</h3><ul><li>La barra principal tiene máximo 5 vistas claras y el Calendar muestra correctamente rangos Fecha_Inicio a Fecha_Fin.</li><li>Las acciones Aprobar y Rechazar cambian el Estado con un clic y desaparecen cuando Estado &lt;&gt; &quot;Pendiente&quot;.</li><li>La columna virtual Dias_Solicitados calcula correctamente los días calendario entre fechas.</li><li>Las Format Rules distinguen visualmente Pendiente, Aprobada y Rechazada sin dificultar la lectura.</li></ul>",
+          "summary": "",
+          "materials": [
+            {
+              "id": "mat-mod-app-b5-rubrica",
+              "name": "rubricas_checklists.md",
+              "url": "/recursos/appsheet/rubricas_checklists.md",
+              "type": "doc",
+              "sizeByte": 0,
+              "uploadedAt": "2026-11-28T00:00:00Z"
+            }
+          ],
+          "durationMinutes": 40
+        }
+      ],
+      "questions": [
+        {
+          "id": "q_mod-app-b5_1",
+          "prompt": "¿Cuántas vistas se recomienda mantener en la barra de navegación principal (Primary Navigation)?",
+          "options": [
+            {
+              "id": "opt_mod-app-b5_1_a",
+              "text": "1-2"
+            },
+            {
+              "id": "opt_mod-app-b5_1_b",
+              "text": "3-5"
+            },
+            {
+              "id": "opt_mod-app-b5_1_c",
+              "text": "7-8"
+            },
+            {
+              "id": "opt_mod-app-b5_1_d",
+              "text": "Todas las disponibles"
+            }
+          ],
+          "multiple": false,
+          "explanation": "Se recomienda entre 3 y 5 vistas para mantener UX clara.",
+          "correctIndexes": [
+            1
+          ]
+        },
+        {
+          "id": "q_mod-app-b5_2",
+          "prompt": "¿Qué condición debe tener la acción \"Aprobar Solicitud\"?",
+          "options": [
+            {
+              "id": "opt_mod-app-b5_2_a",
+              "text": "[Estado]=\"Aprobada\""
+            },
+            {
+              "id": "opt_mod-app-b5_2_b",
+              "text": "[Estado]=\"Pendiente\""
+            },
+            {
+              "id": "opt_mod-app-b5_2_c",
+              "text": "ISBLANK([Estado])"
+            },
+            {
+              "id": "opt_mod-app-b5_2_d",
+              "text": "TRUE siempre"
+            }
+          ],
+          "multiple": false,
+          "explanation": "Solo debe mostrarse/ejecutarse cuando la solicitud está Pendiente.",
+          "correctIndexes": [
+            1
+          ]
+        },
+        {
+          "id": "q_mod-app-b5_3",
+          "prompt": "¿Qué tipo de vista es adecuada para mostrar ausencias por rango de fechas?",
+          "options": [
+            {
+              "id": "opt_mod-app-b5_3_a",
+              "text": "Deck"
+            },
+            {
+              "id": "opt_mod-app-b5_3_b",
+              "text": "Calendar"
+            },
+            {
+              "id": "opt_mod-app-b5_3_c",
+              "text": "Form"
+            },
+            {
+              "id": "opt_mod-app-b5_3_d",
+              "text": "Pie chart"
+            }
+          ],
+          "multiple": false,
+          "explanation": "Calendar usa fecha inicio/fin para visualizar rangos de tiempo.",
+          "correctIndexes": [
+            1
+          ]
+        },
+        {
+          "id": "q_mod-app-b5_4",
+          "prompt": "¿Qué práctica evita saturar la interfaz con Format Rules?",
+          "options": [
+            {
+              "id": "opt_mod-app-b5_4_a",
+              "text": "Aplicar colores a todas las columnas"
+            },
+            {
+              "id": "opt_mod-app-b5_4_b",
+              "text": "Usar formato condicional solo en la columna clave de estado/alerta"
+            },
+            {
+              "id": "opt_mod-app-b5_4_c",
+              "text": "No usar Format Rules nunca"
+            },
+            {
+              "id": "opt_mod-app-b5_4_d",
+              "text": "Usar solo rojo en toda la app"
+            }
+          ],
+          "multiple": false,
+          "explanation": "Format Rules deben resaltar estados críticos sin dañar la jerarquía visual.",
+          "correctIndexes": [
+            1
+          ]
+        },
+        {
+          "id": "q_mod-app-b5_5",
+          "prompt": "¿Qué hace una acción tipo \"Data: set the values of some columns in this row\"?",
+          "options": [
+            {
+              "id": "opt_mod-app-b5_5_a",
+              "text": "Borra la fila"
+            },
+            {
+              "id": "opt_mod-app-b5_5_b",
+              "text": "Cambia valores específicos con un toque, sin abrir el formulario completo"
+            },
+            {
+              "id": "opt_mod-app-b5_5_c",
+              "text": "Exporta la tabla"
+            },
+            {
+              "id": "opt_mod-app-b5_5_d",
+              "text": "Crea una nueva app"
+            }
+          ],
+          "multiple": false,
+          "explanation": "Permite acciones rápidas como aprobar/rechazar cambiando Estado en un clic.",
+          "correctIndexes": [
+            1
+          ]
+        }
+      ],
+      "quizEnabled": true,
+      "quizOptions": [
+        "1-2",
+        "3-5",
+        "7-8",
+        "Todas las disponibles"
+      ],
+      "quizQuestion": "¿Cuántas vistas se recomienda mantener en la barra de navegación principal (Primary Navigation)?",
+      "durationMinutes": 240,
+      "quizCorrectIndex": 1
+    }
+  ]
+}

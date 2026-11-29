@@ -1,0 +1,11 @@
+orden,tipo,pregunta,escala_min,escala_max,opciones,obligatoria
+1,escala,"Del 1 al 10, ¿cómo calificarías tu experiencia general con el curso?",1,10,"",si
+2,escala,"Del 1 al 10, ¿qué tan claras fueron las explicaciones del instructor/contenido?",1,10,"",si
+3,escala,"Del 1 al 10, ¿qué tan útiles fueron las prácticas y ejercicios?",1,10,"",si
+4,escala,"Del 1 al 10, ¿qué tan útiles fueron los simuladores/laboratorios?",1,10,"",si
+5,escala,"Del 1 al 10, ¿el ritmo del curso fue adecuado para tu aprendizaje?",1,10,"",si
+6,escala,"Del 1 al 10, ¿qué tanto mejoró tu confianza para usar Excel?",1,10,"",si
+7,escala,"Del 1 al 10, ¿recomendarías este curso a otra persona?",1,10,"",si
+8,seleccion,"¿Tomarías otro curso en DB-ACADEMY?","","","Sí|Tal vez|No",si
+9,texto_abierto,"¿Qué tema o parte del curso te pareció más valiosa?","","","",no
+10,texto_abierto,"¿Qué mejorarías del curso?","","","",no

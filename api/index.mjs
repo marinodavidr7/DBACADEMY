@@ -128,20 +128,47 @@ function serverDocGet(table, id) {
   const pk = pkFor(table);
   return queryRows(table, { where: [[pk, "==", id]], limitN: 1 }).then((rows) => rowToSnapshot(rows[0] ?? null, table));
 }
+function extractMissingColumn(message) {
+  if (!message) return null;
+  const match = message.match(/Could not find the '([^']+)' column of '[^']+' in the schema cache/i);
+  return match?.[1] ?? null;
+}
+function sanitizeServerPayload(table, payload) {
+  if (table === "courses") {
+    delete payload.tags;
+  }
+  return payload;
+}
 async function serverDocSet(table, id, data) {
   const pk = pkFor(table);
-  const payload = cleanWrite(data);
+  const payload = sanitizeServerPayload(table, cleanWrite(data));
   payload[pk] = id;
   if (pk !== "id") delete payload.id;
-  const { error } = await getSupabaseServiceClient().from(table).upsert(payload, { onConflict: pk });
-  if (error) throw new Error(`Supabase server ${table}.set(${id}): ${error.message}`);
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const { error } = await getSupabaseServiceClient().from(table).upsert(payload, { onConflict: pk });
+    if (!error) return;
+    const missingCol = extractMissingColumn(error.message);
+    if (missingCol && missingCol !== pk && missingCol in payload) {
+      delete payload[missingCol];
+      continue;
+    }
+    throw new Error(`Supabase server ${table}.set(${id}): ${error.message}`);
+  }
 }
 async function serverDocUpdate(table, id, data) {
   const pk = pkFor(table);
-  const payload = cleanWrite(data);
+  const payload = sanitizeServerPayload(table, cleanWrite(data));
   if (pk !== "id") delete payload.id;
-  const { error } = await getSupabaseServiceClient().from(table).update(payload).eq(pk, id).select(pk);
-  if (error) throw new Error(`Supabase server ${table}.update(${id}): ${error.message}`);
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const { error } = await getSupabaseServiceClient().from(table).update(payload).eq(pk, id).select(pk);
+    if (!error) return;
+    const missingCol = extractMissingColumn(error.message);
+    if (missingCol && missingCol !== pk && missingCol in payload) {
+      delete payload[missingCol];
+      continue;
+    }
+    throw new Error(`Supabase server ${table}.update(${id}): ${error.message}`);
+  }
 }
 async function serverDocDelete(table, id) {
   const pk = pkFor(table);
@@ -272,6 +299,337 @@ var LEGAL_DOCUMENTS = [
   }
 ];
 var getLegalDocumentByFile = (file) => LEGAL_DOCUMENTS.find((doc) => doc.file.toLowerCase() === String(file || "").toLowerCase());
+
+// src/server/museApi.ts
+var RATE_LIMIT = 100;
+var RATE_WINDOW_MS = 6e4;
+var rateBuckets = /* @__PURE__ */ new Map();
+function sendError(res, status, code, message) {
+  return res.status(status).json({ error: { code, message } });
+}
+function getApiKeys() {
+  const raw = [
+    process.env.MUSE_API_KEYS,
+    process.env.MUSE_API_KEY,
+    process.env.MUSE_API_KEY_READ
+  ].filter(Boolean).join(",");
+  return raw.split(",").map((s) => s.trim()).filter(Boolean);
+}
+function museAuth(req, res, next) {
+  const provided = String(req.header("X-API-Key") || "").trim();
+  if (!provided) return sendError(res, 401, "UNAUTHORIZED", "Missing X-API-Key header.");
+  const keys = getApiKeys();
+  if (keys.length === 0) return sendError(res, 503, "SERVICE_UNAVAILABLE", "Muse API keys are not configured on the server.");
+  if (!keys.includes(provided)) return sendError(res, 401, "UNAUTHORIZED", "Invalid API key.");
+  const now = Date.now();
+  const bucket = rateBuckets.get(provided);
+  if (!bucket || now >= bucket.resetAt) {
+    rateBuckets.set(provided, { count: 1, resetAt: now + RATE_WINDOW_MS });
+  } else {
+    bucket.count += 1;
+    if (bucket.count > RATE_LIMIT) {
+      const retrySec = Math.max(1, Math.ceil((bucket.resetAt - now) / 1e3));
+      res.setHeader("Retry-After", String(retrySec));
+      return sendError(res, 429, "RATE_LIMITED", `Rate limit exceeded. Try again in ${retrySec}s.`);
+    }
+  }
+  return next();
+}
+function parsePagination(req) {
+  const limitRaw = Number(req.query.limit ?? 20);
+  const limit = Number.isFinite(limitRaw) ? Math.min(100, Math.max(1, Math.floor(limitRaw))) : 20;
+  let offset = 0;
+  const cursor = String(req.query.cursor ?? "").trim();
+  if (cursor) {
+    try {
+      const decoded = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8"));
+      if (Number.isFinite(decoded?.offset) && decoded.offset >= 0) offset = Math.floor(decoded.offset);
+    } catch {
+    }
+  }
+  return { limit, offset };
+}
+function nextCursor(offset, limit, total) {
+  const next = offset + limit;
+  if (next >= total) return null;
+  return Buffer.from(JSON.stringify({ offset: next }), "utf8").toString("base64url");
+}
+function pickCourse(c) {
+  return {
+    id: c.id,
+    title: c.title,
+    subtitle: c.subtitle ?? null,
+    description: c.description ?? null,
+    category: c.category ?? null,
+    level: c.level ?? null,
+    published: !!c.published,
+    price_cents: c.price_cents ?? c.priceCents ?? 0,
+    currency: c.currency ?? "DOP",
+    cover_image: c.cover_image ?? c.coverImage ?? null,
+    instructor_name: c.instructor_name ?? c.instructorName ?? null,
+    modules_count: c.modules_count ?? c.modulesCount ?? 0,
+    total_lessons: c.total_lessons ?? c.totalLessons ?? 0,
+    technologies: Array.isArray(c.technologies) ? c.technologies : [],
+    updated_at: c.updated_at ?? c.updatedAt ?? null
+  };
+}
+function pickModule(m, index) {
+  const lessons = Array.isArray(m?.lessons) ? m.lessons : [];
+  return {
+    id: m?.id ?? `module-${index + 1}`,
+    title: m?.title ?? `M\xF3dulo ${index + 1}`,
+    order: index + 1,
+    lessons_count: lessons.length,
+    duration_minutes: m?.durationMinutes ?? m?.duration_minutes ?? null
+  };
+}
+function pickLesson(l, index, moduleId) {
+  return {
+    id: l?.id ?? `lesson-${index + 1}`,
+    module_id: moduleId ?? null,
+    title: l?.title ?? `Lecci\xF3n ${index + 1}`,
+    order: index + 1,
+    type: l?.type ?? "text",
+    status: l?.status ?? "draft",
+    duration_minutes: l?.durationMinutes ?? l?.duration_minutes ?? null,
+    summary: l?.summary ?? null,
+    content: l?.content ?? null,
+    materials: Array.isArray(l?.materials) ? l.materials : []
+  };
+}
+function normalizeText(v) {
+  return String(v ?? "").toLowerCase();
+}
+async function getCourses() {
+  const sb = getSupabaseServiceClient();
+  const { data, error } = await sb.from("courses").select("*").order("created_at", { ascending: true });
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+function findModuleAndCourse(courses, moduleId) {
+  for (const c of courses) {
+    const modules = Array.isArray(c.modules) ? c.modules : [];
+    for (let i = 0; i < modules.length; i++) {
+      if (String(modules[i]?.id) === moduleId) return { course: c, module: modules[i], moduleIndex: i };
+    }
+  }
+  return null;
+}
+function findLesson(courses, lessonId) {
+  for (const c of courses) {
+    const modules = Array.isArray(c.modules) ? c.modules : [];
+    for (let mi = 0; mi < modules.length; mi++) {
+      const lessons = Array.isArray(modules[mi]?.lessons) ? modules[mi].lessons : [];
+      for (let li = 0; li < lessons.length; li++) {
+        if (String(lessons[li]?.id) === lessonId) {
+          return { course: c, module: modules[mi], moduleIndex: mi, lesson: lessons[li], lessonIndex: li };
+        }
+      }
+    }
+  }
+  return null;
+}
+function pickPublicProfile(p) {
+  return {
+    slug: p.slug,
+    full_name: p.full_name ?? null,
+    headline: p.headline ?? null,
+    bio: p.bio ?? null,
+    location: p.location ?? null,
+    website_url: p.website_url ?? null,
+    profile_image_url: p.profile_image_url ?? null,
+    cover_image_url: p.cover_image_url ?? null,
+    is_public: !!p.is_public,
+    status: p.status ?? null,
+    updated_at: p.updated_at ?? null
+  };
+}
+function pickCertification(c) {
+  return {
+    id: c.id,
+    title: c.title ?? null,
+    issuer: c.issuer ?? null,
+    issue_date: c.issue_date ?? null,
+    expiration_date: c.expiration_date ?? null,
+    credential_id: c.credential_id ?? null,
+    credential_url: c.credential_url ?? null,
+    image_url: c.image_url ?? null,
+    verification_status: c.verification_status ?? null
+  };
+}
+function registerMuseApi(app2) {
+  app2.use("/api/v1/courses", museAuth);
+  app2.use("/api/v1/modules", museAuth);
+  app2.use("/api/v1/lessons", museAuth);
+  app2.use("/api/v1/search", museAuth);
+  app2.use("/api/v1/students", museAuth);
+  app2.get("/api/v1/courses", async (req, res) => {
+    try {
+      if (!isSupabaseAdminConfigured()) return sendError(res, 503, "SERVICE_UNAVAILABLE", "Database is not configured.");
+      const { limit, offset } = parsePagination(req);
+      const q = normalizeText(req.query.q || req.query.topic || "");
+      const level = normalizeText(req.query.level || "");
+      const category = normalizeText(req.query.category || "");
+      let courses = await getCourses();
+      courses = courses.filter((c) => c.published === true);
+      if (level) courses = courses.filter((c) => normalizeText(c.level) === level);
+      if (category) courses = courses.filter((c) => normalizeText(c.category).includes(category));
+      if (q) courses = courses.filter((c) => [c.title, c.subtitle, c.description, c.category, c.level, ...Array.isArray(c.technologies) ? c.technologies : []].some((v) => normalizeText(v).includes(q)));
+      const total = courses.length;
+      const items = courses.slice(offset, offset + limit).map(pickCourse);
+      return res.json({ data: items, pagination: { limit, offset, total, next_cursor: nextCursor(offset, limit, total) } });
+    } catch (e) {
+      return sendError(res, 500, "INTERNAL_ERROR", e?.message || "Unexpected error.");
+    }
+  });
+  app2.get("/api/v1/courses/:id", async (req, res) => {
+    try {
+      if (!isSupabaseAdminConfigured()) return sendError(res, 503, "SERVICE_UNAVAILABLE", "Database is not configured.");
+      const courses = await getCourses();
+      const course = courses.find((c) => String(c.id) === String(req.params.id) && c.published === true);
+      if (!course) return sendError(res, 404, "NOT_FOUND", "Course not found.");
+      return res.json({ data: pickCourse(course) });
+    } catch (e) {
+      return sendError(res, 500, "INTERNAL_ERROR", e?.message || "Unexpected error.");
+    }
+  });
+  app2.get("/api/v1/courses/:id/modules", async (req, res) => {
+    try {
+      if (!isSupabaseAdminConfigured()) return sendError(res, 503, "SERVICE_UNAVAILABLE", "Database is not configured.");
+      const { limit, offset } = parsePagination(req);
+      const courses = await getCourses();
+      const course = courses.find((c) => String(c.id) === String(req.params.id) && c.published === true);
+      if (!course) return sendError(res, 404, "NOT_FOUND", "Course not found.");
+      const modules = Array.isArray(course.modules) ? course.modules : [];
+      const total = modules.length;
+      const items = modules.slice(offset, offset + limit).map((m, i) => pickModule(m, offset + i));
+      return res.json({ data: items, pagination: { limit, offset, total, next_cursor: nextCursor(offset, limit, total) } });
+    } catch (e) {
+      return sendError(res, 500, "INTERNAL_ERROR", e?.message || "Unexpected error.");
+    }
+  });
+  app2.get("/api/v1/modules/:id/lessons", async (req, res) => {
+    try {
+      if (!isSupabaseAdminConfigured()) return sendError(res, 503, "SERVICE_UNAVAILABLE", "Database is not configured.");
+      const { limit, offset } = parsePagination(req);
+      const courses = await getCourses();
+      const found = findModuleAndCourse(courses.filter((c) => c.published === true), String(req.params.id));
+      if (!found) return sendError(res, 404, "NOT_FOUND", "Module not found.");
+      const lessons = Array.isArray(found.module?.lessons) ? found.module.lessons : [];
+      const total = lessons.length;
+      const items = lessons.slice(offset, offset + limit).map((l, i) => pickLesson(l, offset + i, String(found.module?.id)));
+      return res.json({ data: items, pagination: { limit, offset, total, next_cursor: nextCursor(offset, limit, total) } });
+    } catch (e) {
+      return sendError(res, 500, "INTERNAL_ERROR", e?.message || "Unexpected error.");
+    }
+  });
+  app2.get("/api/v1/lessons/:id", async (req, res) => {
+    try {
+      if (!isSupabaseAdminConfigured()) return sendError(res, 503, "SERVICE_UNAVAILABLE", "Database is not configured.");
+      const courses = await getCourses();
+      const found = findLesson(courses.filter((c) => c.published === true), String(req.params.id));
+      if (!found) return sendError(res, 404, "NOT_FOUND", "Lesson not found.");
+      return res.json({ data: { ...pickLesson(found.lesson, found.lessonIndex, String(found.module?.id)), course_id: found.course.id, course_title: found.course.title, module_title: found.module?.title ?? null } });
+    } catch (e) {
+      return sendError(res, 500, "INTERNAL_ERROR", e?.message || "Unexpected error.");
+    }
+  });
+  app2.get("/api/v1/search", async (req, res) => {
+    try {
+      if (!isSupabaseAdminConfigured()) return sendError(res, 503, "SERVICE_UNAVAILABLE", "Database is not configured.");
+      const q = normalizeText(req.query.q || "");
+      if (!q) return sendError(res, 400, "BAD_REQUEST", "Query parameter q is required.");
+      const { limit, offset } = parsePagination(req);
+      const courses = (await getCourses()).filter((c) => c.published === true);
+      const results = [];
+      for (const c of courses) {
+        const courseHay = [c.title, c.subtitle, c.description, c.category, c.level, ...Array.isArray(c.technologies) ? c.technologies : []].map(normalizeText).join(" ");
+        if (courseHay.includes(q)) results.push({ type: "course", id: c.id, title: c.title, snippet: c.subtitle || c.description || null, course_id: c.id });
+        const modules = Array.isArray(c.modules) ? c.modules : [];
+        for (const m of modules) {
+          const lessons = Array.isArray(m?.lessons) ? m.lessons : [];
+          for (const l of lessons) {
+            const hay = [l?.title, l?.summary, l?.content].map(normalizeText).join(" ");
+            if (hay.includes(q)) results.push({ type: "lesson", id: l?.id, title: l?.title, snippet: l?.summary || null, course_id: c.id, course_title: c.title, module_id: m?.id, module_title: m?.title });
+          }
+        }
+      }
+      const sb = getSupabaseServiceClient();
+      const { data: profiles, error: pErr } = await sb.from("portfolio_profiles").select("*").eq("is_public", true);
+      if (!pErr && Array.isArray(profiles)) {
+        for (const p of profiles) {
+          const hay = [p.full_name, p.headline, p.bio, p.location, p.slug].map(normalizeText).join(" ");
+          if (hay.includes(q)) results.push({ type: "student", id: p.slug, title: p.full_name, snippet: p.headline || p.bio || null, slug: p.slug });
+        }
+      }
+      const total = results.length;
+      const items = results.slice(offset, offset + limit);
+      return res.json({ data: items, pagination: { limit, offset, total, next_cursor: nextCursor(offset, limit, total) } });
+    } catch (e) {
+      return sendError(res, 500, "INTERNAL_ERROR", e?.message || "Unexpected error.");
+    }
+  });
+  app2.get("/api/v1/students/:slug", async (req, res) => {
+    try {
+      if (!isSupabaseAdminConfigured()) return sendError(res, 503, "SERVICE_UNAVAILABLE", "Database is not configured.");
+      const sb = getSupabaseServiceClient();
+      const slug = String(req.params.slug || "").trim().toLowerCase();
+      const { data: profile, error } = await sb.from("portfolio_profiles").select("*").eq("slug", slug).eq("is_public", true).maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!profile) return sendError(res, 404, "NOT_FOUND", "Student not found.");
+      const { data: certs } = await sb.from("portfolio_certificates").select("*").eq("portfolio_id", profile.id).eq("is_visible", true).order("sort_order", { ascending: true });
+      return res.json({ data: { ...pickPublicProfile(profile), certifications: Array.isArray(certs) ? certs.map(pickCertification) : [] } });
+    } catch (e) {
+      return sendError(res, 500, "INTERNAL_ERROR", e?.message || "Unexpected error.");
+    }
+  });
+  app2.get("/api/v1/students/:slug/certifications", async (req, res) => {
+    try {
+      if (!isSupabaseAdminConfigured()) return sendError(res, 503, "SERVICE_UNAVAILABLE", "Database is not configured.");
+      const sb = getSupabaseServiceClient();
+      const slug = String(req.params.slug || "").trim().toLowerCase();
+      const { data: profile, error } = await sb.from("portfolio_profiles").select("id,slug,is_public").eq("slug", slug).eq("is_public", true).maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!profile) return sendError(res, 404, "NOT_FOUND", "Student not found.");
+      const { data: certs, error: cErr } = await sb.from("portfolio_certificates").select("*").eq("portfolio_id", profile.id).eq("is_visible", true).order("sort_order", { ascending: true });
+      if (cErr) throw new Error(cErr.message);
+      const { limit, offset } = parsePagination(req);
+      const list = Array.isArray(certs) ? certs : [];
+      const total = list.length;
+      return res.json({ data: list.slice(offset, offset + limit).map(pickCertification), pagination: { limit, offset, total, next_cursor: nextCursor(offset, limit, total) } });
+    } catch (e) {
+      return sendError(res, 500, "INTERNAL_ERROR", e?.message || "Unexpected error.");
+    }
+  });
+  app2.get("/api/v1/students/:slug/progress", async (req, res) => {
+    try {
+      if (!isSupabaseAdminConfigured()) return sendError(res, 503, "SERVICE_UNAVAILABLE", "Database is not configured.");
+      const courseId = String(req.query.course_id || "").trim();
+      if (!courseId) return sendError(res, 400, "BAD_REQUEST", "Query parameter course_id is required.");
+      const sb = getSupabaseServiceClient();
+      const slug = String(req.params.slug || "").trim().toLowerCase();
+      const { data: profile, error } = await sb.from("portfolio_profiles").select("id,slug,user_uid,is_public").eq("slug", slug).eq("is_public", true).maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!profile) return sendError(res, 404, "NOT_FOUND", "Student not found.");
+      const { data: enrollment, error: eErr } = await sb.from("enrollments").select("*").eq("student_id", profile.user_uid).eq("course_id", courseId).maybeSingle();
+      if (eErr) throw new Error(eErr.message);
+      if (!enrollment) return sendError(res, 404, "NOT_FOUND", "Enrollment/progress not found for this course.");
+      return res.json({ data: {
+        student_slug: profile.slug,
+        course_id: enrollment.course_id,
+        course_title: enrollment.course_title ?? null,
+        progress_percent: enrollment.progress_percent ?? 0,
+        completed_lessons_count: Array.isArray(enrollment.completed_lesson_ids) ? enrollment.completed_lesson_ids.length : 0,
+        completed_module_ids: Array.isArray(enrollment.completed_module_ids) ? enrollment.completed_module_ids : [],
+        status: enrollment.status ?? null,
+        enrolled_at: enrollment.enrolled_at ?? null,
+        updated_at: enrollment.updated_at ?? null
+      } });
+    } catch (e) {
+      return sendError(res, 500, "INTERNAL_ERROR", e?.message || "Unexpected error.");
+    }
+  });
+}
 
 // server.ts
 var __filename = fileURLToPath(import.meta.url);
@@ -663,6 +1021,7 @@ function convertCourseCentsToStoreCents(amountCents, courseCurrency, config) {
 function createApp() {
   const app2 = express();
   app2.disable("x-powered-by");
+  app2.set("trust proxy", 1);
   app2.use((_req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -696,33 +1055,153 @@ function createApp() {
       timestamp: (/* @__PURE__ */ new Date()).toISOString()
     });
   });
+  const museOpenApiSpec = (baseUrl) => ({
+    openapi: "3.1.0",
+    info: {
+      title: "DB Academy Muse Read API",
+      version: "1.0.0",
+      description: "Read-only REST API for Muse (Meta personal agent). Authentication via X-API-Key header. v1 provides read-only access to courses, modules, lessons, search, and public student profiles/progress/certifications."
+    },
+    servers: [{ url: `${baseUrl}/api/v1` }],
+    components: {
+      securitySchemes: {
+        ApiKeyAuth: { type: "apiKey", in: "header", name: "X-API-Key" }
+      },
+      schemas: {
+        Error: {
+          type: "object",
+          properties: {
+            error: {
+              type: "object",
+              properties: {
+                code: { type: "string" },
+                message: { type: "string" }
+              },
+              required: ["code", "message"]
+            }
+          },
+          required: ["error"]
+        },
+        Pagination: {
+          type: "object",
+          properties: {
+            limit: { type: "integer" },
+            offset: { type: "integer" },
+            total: { type: "integer" },
+            next_cursor: { type: ["string", "null"] }
+          }
+        }
+      }
+    },
+    security: [{ ApiKeyAuth: [] }],
+    paths: {
+      "/health": { get: { summary: "API health check", security: [] } },
+      "/courses": {
+        get: {
+          summary: "List courses",
+          parameters: [
+            { name: "q", in: "query", schema: { type: "string" }, description: "Search by topic/text" },
+            { name: "level", in: "query", schema: { type: "string" } },
+            { name: "category", in: "query", schema: { type: "string" } },
+            { name: "limit", in: "query", schema: { type: "integer", default: 20, maximum: 100 } },
+            { name: "cursor", in: "query", schema: { type: "string" } }
+          ],
+          responses: { "200": { description: "Course list" }, "401": { description: "Unauthorized", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } } }
+        }
+      },
+      "/courses/{id}": {
+        get: {
+          summary: "Get course detail",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          responses: { "200": { description: "Course detail" }, "404": { description: "Not found" } }
+        }
+      },
+      "/courses/{id}/modules": {
+        get: {
+          summary: "List course modules",
+          parameters: [
+            { name: "id", in: "path", required: true, schema: { type: "string" } },
+            { name: "limit", in: "query", schema: { type: "integer", default: 20, maximum: 100 } },
+            { name: "cursor", in: "query", schema: { type: "string" } }
+          ],
+          responses: { "200": { description: "Module list" }, "404": { description: "Not found" } }
+        }
+      },
+      "/modules/{id}/lessons": {
+        get: {
+          summary: "List module lessons",
+          parameters: [
+            { name: "id", in: "path", required: true, schema: { type: "string" } },
+            { name: "limit", in: "query", schema: { type: "integer", default: 20, maximum: 100 } },
+            { name: "cursor", in: "query", schema: { type: "string" } }
+          ],
+          responses: { "200": { description: "Lesson list" }, "404": { description: "Not found" } }
+        }
+      },
+      "/lessons/{id}": {
+        get: {
+          summary: "Get lesson content",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          responses: { "200": { description: "Lesson detail" }, "404": { description: "Not found" } }
+        }
+      },
+      "/search": {
+        get: {
+          summary: "Search courses, lessons, and public student profiles",
+          parameters: [
+            { name: "q", in: "query", required: true, schema: { type: "string" } },
+            { name: "limit", in: "query", schema: { type: "integer", default: 20, maximum: 100 } },
+            { name: "cursor", in: "query", schema: { type: "string" } }
+          ],
+          responses: { "200": { description: "Search results" }, "400": { description: "Bad request" } }
+        }
+      },
+      "/students/{slug}": {
+        get: {
+          summary: "Get public student profile",
+          parameters: [{ name: "slug", in: "path", required: true, schema: { type: "string" } }],
+          responses: { "200": { description: "Student profile" }, "404": { description: "Not found" } }
+        }
+      },
+      "/students/{slug}/certifications": {
+        get: {
+          summary: "List public student certifications",
+          parameters: [
+            { name: "slug", in: "path", required: true, schema: { type: "string" } },
+            { name: "limit", in: "query", schema: { type: "integer", default: 20, maximum: 100 } },
+            { name: "cursor", in: "query", schema: { type: "string" } }
+          ],
+          responses: { "200": { description: "Certifications" }, "404": { description: "Not found" } }
+        }
+      },
+      "/students/{slug}/progress": {
+        get: {
+          summary: "Get student progress in a course",
+          parameters: [
+            { name: "slug", in: "path", required: true, schema: { type: "string" } },
+            { name: "course_id", in: "query", required: true, schema: { type: "string" } }
+          ],
+          responses: { "200": { description: "Progress" }, "400": { description: "Missing course_id" }, "404": { description: "Not found" } }
+        }
+      }
+    }
+  });
   app2.get("/api/v1/openapi.json", (req, res) => {
     const baseUrl = `${req.protocol}://${req.get("host")}`;
-    res.json({
-      openapi: "3.0.3",
-      info: {
-        title: "C\xE1tedra Virtual Learning API",
-        version: "1.0.0",
-        description: "REST API for course sync, real-time progress webhooks, Lemon Squeezy & multi-gateway payment verification, and certificate validation."
-      },
-      servers: [{ url: `${baseUrl}/api/v1` }],
-      paths: {
-        "/health": { get: { summary: "API and WebSocket Gateway Health" } },
-        "/payments/checkout": { post: { summary: "Authorize PayPal course purchase" } },
-        "/payments/lemonsqueezy/status": { get: { summary: "Inspect Lemon Squeezy server configuration status" } },
-        "/payments/lemonsqueezy/checkout": { post: { summary: "Create hosted Lemon Squeezy checkout session (app.lemonsqueezy.com)" } },
-        "/payments/lemonsqueezy/webhook": { post: { summary: "Receive HMAC-SHA256 signed Lemon Squeezy order webhooks" } },
-        "/payments/lemonsqueezy/verify": { get: { summary: "Verify Lemon Squeezy order completion for authenticated student" } },
-        "/payments/stripe/status": { get: { summary: "Inspect Stripe server configuration status" } },
-        "/payments/stripe/checkout": { post: { summary: "Create hosted Stripe Checkout session in DOP with Invoicing & Tax" } },
-        "/payments/stripe/webhook": { post: { summary: "Receive signed Stripe Checkout webhooks" } },
-        "/payments/stripe/verify": { get: { summary: "Verify Stripe Checkout session completion for authenticated student" } },
-        "/webhooks/register": { post: { summary: "Register API key hash and webhook endpoint" } },
-        "/webhooks/test": { post: { summary: "Dispatch signed HMAC-SHA256 webhook event" } },
-        "/cloud-storage/sync": { post: { summary: "Upload client-encrypted E2EE backup manifest" } }
-      }
-    });
+    res.json(museOpenApiSpec(baseUrl));
   });
+  app2.get("/api/v1/docs", (req, res) => {
+    const baseUrl = `${req.protocol}://${req.get("host")}`;
+    const specUrl = `${baseUrl}/api/v1/openapi.json`;
+    res.type("html").send(`<!doctype html>
+<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>DB Academy API Docs</title>
+<link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" /></head>
+<body><div id="swagger-ui"></div>
+<script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+<script>window.ui = SwaggerUIBundle({ url: ${JSON.stringify(specUrl)}, dom_id: '#swagger-ui', presets: [SwaggerUIBundle.presets.apis], layout: 'BaseLayout' });</script>
+</body></html>`);
+  });
+  registerMuseApi(app2);
   app2.get("/api/v1/payments/lemonsqueezy/status", (_req, res) => {
     const cfg = getLemonSqueezyConfig();
     res.json({

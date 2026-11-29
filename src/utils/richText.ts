@@ -7,7 +7,7 @@ const ALLOWED_TAGS = [
   'ul', 'ol', 'li',
   'blockquote', 'pre', 'code',
   'a', 'img',
-  'span', 'div',
+  'span', 'div', 'section', 'article', 'header', 'footer',
   'table', 'thead', 'tbody', 'tr', 'th', 'td',
   'hr', 'sub', 'sup',
   'iframe',
@@ -20,14 +20,18 @@ const ALLOWED_ATTR = [
   'allow', 'allowfullscreen', 'frameborder', 'sandbox',
 ];
 
-// Allow only safe inline style properties (colors, alignment, sizes)
+// Allow only safe inline style properties (colors, alignment, sizes, layout)
 const ALLOWED_STYLE_PROPS = new Set([
   'color', 'background-color', 'background', 'text-align', 'font-size',
-  'font-weight', 'font-style', 'text-decoration', 'text-decoration-line',
+  'font-weight', 'font-style', 'font-family', 'text-decoration', 'text-decoration-line',
   'margin', 'margin-left', 'margin-right', 'margin-top', 'margin-bottom',
   'padding', 'padding-left', 'padding-right', 'padding-top', 'padding-bottom',
-  'line-height', 'border', 'border-radius', 'width', 'max-width', 'height',
-  'display', 'list-style-type',
+  'line-height', 'border', 'border-top', 'border-bottom', 'border-left', 'border-right',
+  'border-radius', 'width', 'max-width', 'min-width', 'height', 'min-height', 'max-height',
+  'display', 'flex', 'flex-direction', 'flex-wrap', 'justify-content', 'align-items', 'align-self',
+  'gap', 'grid-template-columns', 'grid-column', 'grid-row',
+  'overflow', 'overflow-x', 'overflow-y', 'object-fit', 'aspect-ratio', 'box-sizing',
+  'list-style-type', 'position', 'top', 'right', 'bottom', 'left', 'z-index',
 ]);
 
 export function isSafeIframeSrc(src: string): boolean {
@@ -135,6 +139,7 @@ export const NOCODE_WORKFLOW_TOKEN = '[[simulador:flujo-agentes-nocode]]';
 export const ADVANCED_PROMPTS_SIM_TOKEN = '[[simulador:prompts-avanzados-ia]]';
 export const REAL_WORLD_AGENT_SIM_TOKEN = '[[simulador:agentes-mundo-real]]';
 export const CAPSTONE_ARCHITECT_SIM_TOKEN = '[[simulador:proyecto-final-ia]]';
+export const AI_AGENT_SIM_TOKEN = '[[simulador:ia-agente]]';
 
 export function isComparisonSimulatorSource(value: string): boolean {
   const raw = value || '';
@@ -176,6 +181,21 @@ export function isCapstoneArchitectSource(value: string): boolean {
   return /dba-sim-proyecto-final-ia|\[\[?simulador:proyecto-final-ia\]\]?/i.test(raw);
 }
 
+export type AIAgentSimMode = 'chat' | 'flow';
+
+export function isAIAgentSimulatorSource(value: string): boolean {
+  const raw = value || '';
+  return /dba-sim-ia-agente|\[\[?simulador:ia-agente(?::(?:chat|flow))?\]\]?/i.test(raw);
+}
+
+export function getAIAgentSimulatorMode(value: string): AIAgentSimMode | undefined {
+  const raw = value || '';
+  const m = raw.match(/\[\[?simulador:ia-agente(?::(chat|flow))?\]\]?/i);
+  if (!m) return undefined;
+  const mode = m[1]?.toLowerCase();
+  return mode === 'chat' || mode === 'flow' ? mode : undefined;
+}
+
 export function replaceSimulatorEmbedsWithPortals(sanitizedHtml: string): string {
   if (!sanitizedHtml) return '';
   const portalMarkup = '<div class="dba-sim-portal dba-sim-operadores-comparacion"></div>';
@@ -186,6 +206,7 @@ export function replaceSimulatorEmbedsWithPortals(sanitizedHtml: string): string
   const advancedPromptsPortalMarkup = '<div class="dba-sim-portal dba-sim-prompts-avanzados-ia"></div>';
   const realWorldPortalMarkup = '<div class="dba-sim-portal dba-sim-agentes-mundo-real"></div>';
   const capstonePortalMarkup = '<div class="dba-sim-portal dba-sim-proyecto-final-ia"></div>';
+  const aiAgentPortalMarkup = '<div class="dba-sim-portal dba-sim-ia-agente"></div>';
   return sanitizedHtml
     // Wrapped iframe in embed block
     .replace(
@@ -237,7 +258,12 @@ export function replaceSimulatorEmbedsWithPortals(sanitizedHtml: string): string
       /<p\b[^>]*>\s*\[\[?simulador:proyecto-final-ia\]\]?\s*<\/p>/gi,
       capstonePortalMarkup
     )
-    .replace(/\[\[?simulador:proyecto-final-ia\]\]?/gi, capstonePortalMarkup);
+    .replace(/\[\[?simulador:proyecto-final-ia\]\]?/gi, capstonePortalMarkup)
+    .replace(
+      /<p\b[^>]*>\s*\[\[?simulador:ia-agente(?::(?:chat|flow))?\]\]?\s*<\/p>/gi,
+      aiAgentPortalMarkup
+    )
+    .replace(/\[\[?simulador:ia-agente(?::(?:chat|flow))?\]\]?/gi, aiAgentPortalMarkup);
 }
 
 /** Render lesson content: HTML is sanitized; legacy Markdown is converted then returned. */
@@ -268,7 +294,8 @@ export function hasMeaningfulContent(content: string): boolean {
     isNoCodeWorkflowSource(raw) ||
     isAdvancedPromptsLabSource(raw) ||
     isRealWorldAgentSource(raw) ||
-    isCapstoneArchitectSource(raw)
+    isCapstoneArchitectSource(raw) ||
+    isAIAgentSimulatorSource(raw)
   ) {
     return true;
   }

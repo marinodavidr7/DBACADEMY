@@ -46,6 +46,31 @@ export interface LessonAssignmentConfig {
   allowedFileTypes?: string | string[]; // e.g. '.xlsx,.pdf,.docx,.zip' or ['.xlsx', '.pdf']
 }
 
+export interface TheoryCardDefinition {
+  term: string;
+  definition: string;
+}
+
+export interface TheoryCardExample {
+  title?: string;
+  content: string;
+}
+
+export interface TheoryCardData {
+  id: string;
+  title: string;
+  content: string;
+  keyDefinitions?: TheoryCardDefinition[];
+  examples?: TheoryCardExample[];
+}
+
+export interface FlashcardData {
+  id: string;
+  front: string;
+  back: string;
+  category?: string;
+}
+
 export interface CourseLesson {
   id: string;
   title: string;
@@ -61,6 +86,8 @@ export interface CourseLesson {
   status?: 'draft' | 'published';
   tags?: string[];
   assignmentConfig?: LessonAssignmentConfig;
+  theoryCards?: TheoryCardData[];
+  flashcards?: FlashcardData[];
 }
 
 export interface CourseQuizOption {

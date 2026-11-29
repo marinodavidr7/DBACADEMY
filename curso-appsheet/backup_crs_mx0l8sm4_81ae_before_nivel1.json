@@ -1,0 +1,78 @@
+[
+  {
+    "id": "crs_mx0l8sm4_81ae",
+    "title": "Cursos de AppSheet en Español",
+    "subtitle": "Aprende a crear Apps sin código. Desarrolla aplicaciones sin necesidad de programar y transforma tus ideas en soluciones digitales.",
+    "description": "Aprende a crear Apps sin código. Desarrolla aplicaciones sin necesidad de programar y transforma tus ideas en soluciones digitales. — Programa de formación técnica en tiempo real.",
+    "category": "Productividad",
+    "level": "beginner",
+    "price_cents": 60000,
+    "currency": "DOP",
+    "cover_image": "https://play-lh.googleusercontent.com/Lic2QkTWSxhk4vEJmJ56lAtNfT4lZXtDnK075ezwAti8Rh2lyEPLge8NRo6ypC3S8NJ1icZeI0hPrYtxmyaU=w526-h296-rw",
+    "instructor_id": "vLvLFD1ZekSI7LUBtdIBkzTfybH2",
+    "instructor_name": "Equipo DB Academy",
+    "published": false,
+    "modules_count": 1,
+    "total_lessons": 2,
+    "prerequisites": [],
+    "technologies": [],
+    "modules": [
+      {
+        "id": "mod_mx0l77eg_7e27ex",
+        "title": "Módulo 1",
+        "lessons": [
+          {
+            "id": "les_mx0l77eg_whgjnn",
+            "type": "text",
+            "title": "B1. Introducción a AppSheet y arquitectura No-Code",
+            "status": "draft",
+            "content": "<h2>01.&nbsp;Objetivos&nbsp;de&nbsp;aprendizaje</h2><ol><li>1.Diferenciar&nbsp;la&nbsp;arquitectura&nbsp;No-Code&nbsp;de&nbsp;AppSheet&nbsp;frente&nbsp;a&nbsp;hojas&nbsp;de&nbsp;cálculo&nbsp;compartidas&nbsp;y&nbsp;desarrollo&nbsp;tradicional.</li><li>2.Conectar&nbsp;una&nbsp;cuenta&nbsp;de&nbsp;Google&nbsp;Workspace&nbsp;con&nbsp;AppSheet&nbsp;y&nbsp;generar&nbsp;una&nbsp;primera&nbsp;aplicación&nbsp;funcional&nbsp;desde&nbsp;Google&nbsp;Sheets.</li><li>3.Configurar&nbsp;la&nbsp;estructura&nbsp;básica&nbsp;de&nbsp;navegación&nbsp;del&nbsp;editor&nbsp;(Data,&nbsp;Views,&nbsp;Actions,&nbsp;Security,&nbsp;Settings).</li><li>4.Publicar&nbsp;y&nbsp;probar&nbsp;un&nbsp;prototipo&nbsp;operativo&nbsp;en&nbsp;el&nbsp;emulador&nbsp;web&nbsp;y&nbsp;en&nbsp;la&nbsp;app&nbsp;móvil&nbsp;de&nbsp;AppSheet.</li></ol><p></p><h3>02.&nbsp;Contenido&nbsp;temático&nbsp;desglosado</h3><ol><li>Qué&nbsp;es&nbsp;AppSheet,&nbsp;cómo&nbsp;sincroniza&nbsp;datos&nbsp;en&nbsp;la&nbsp;nube&nbsp;y&nbsp;modelo&nbsp;cliente-servidor&nbsp;offline-first.</li><li>Mapa&nbsp;del&nbsp;editor&nbsp;de&nbsp;AppSheet:&nbsp;Data,&nbsp;Views,&nbsp;Actions,&nbsp;Automation,&nbsp;Security&nbsp;y&nbsp;Manage.</li><li>Del&nbsp;proceso&nbsp;en&nbsp;papel/WhatsApp&nbsp;al&nbsp;flujo&nbsp;digital:&nbsp;identificación&nbsp;de&nbsp;entidades&nbsp;y&nbsp;eventos.</li><li>Ciclo&nbsp;de&nbsp;creación:&nbsp;preparar&nbsp;hoja&nbsp;en&nbsp;Google&nbsp;Sheets&nbsp;→&nbsp;Create&nbsp;app&nbsp;→&nbsp;inspeccionar&nbsp;columnas&nbsp;→&nbsp;probar&nbsp;en&nbsp;dispositivo.</li><li>Configuración&nbsp;inicial&nbsp;de&nbsp;permisos&nbsp;en&nbsp;Google&nbsp;Drive&nbsp;y&nbsp;modo&nbsp;Prototype&nbsp;vs.&nbsp;Deployed.</li><li>Seguridad&nbsp;inicial:&nbsp;control&nbsp;de&nbsp;acceso&nbsp;por&nbsp;cuenta&nbsp;Google&nbsp;(Require&nbsp;user&nbsp;sign-in).</li></ol><p></p><h3>03.&nbsp;Teoría&nbsp;y&nbsp;fundamentos&nbsp;del&nbsp;módulo</h3><p>AppSheet&nbsp;es&nbsp;una&nbsp;plataforma&nbsp;No-Code&nbsp;de&nbsp;Google&nbsp;Cloud&nbsp;diseñada&nbsp;para&nbsp;que&nbsp;personal&nbsp;administrativo&nbsp;y&nbsp;operativo&nbsp;cree&nbsp;aplicaciones&nbsp;móviles&nbsp;y&nbsp;web&nbsp;conectadas&nbsp;a&nbsp;sus&nbsp;propias&nbsp;hojas&nbsp;de&nbsp;cálculo&nbsp;o&nbsp;bases&nbsp;de&nbsp;datos,&nbsp;sin&nbsp;escribir&nbsp;código&nbsp;tradicional.&nbsp;A&nbsp;diferencia&nbsp;de&nbsp;compartir&nbsp;un&nbsp;archivo&nbsp;de&nbsp;Google&nbsp;Sheets&nbsp;donde&nbsp;cualquier&nbsp;persona&nbsp;puede&nbsp;alterar&nbsp;fórmulas&nbsp;o&nbsp;sobrescribir&nbsp;filas&nbsp;ajenas,&nbsp;AppSheet&nbsp;actúa&nbsp;como&nbsp;una&nbsp;capa&nbsp;segura&nbsp;de&nbsp;formularios,&nbsp;reglas&nbsp;e&nbsp;interfaz&nbsp;sobre&nbsp;tus&nbsp;datos.</p><p></p><h4>¿Para&nbsp;qué&nbsp;sirve&nbsp;AppSheet?</h4><p>Digitaliza&nbsp;procesos&nbsp;que&nbsp;hoy&nbsp;viven&nbsp;en&nbsp;papel,&nbsp;WhatsApp&nbsp;o&nbsp;Excel&nbsp;dispersos:&nbsp;órdenes&nbsp;de&nbsp;servicio,&nbsp;inventarios,&nbsp;aprobaciones,&nbsp;inspecciones&nbsp;en&nbsp;campo,&nbsp;entregas&nbsp;y&nbsp;solicitudes&nbsp;internas.</p><p></p><h4>Arquitectura&nbsp;Offline-First</h4><p>Al&nbsp;abrir&nbsp;la&nbsp;app,&nbsp;el&nbsp;dispositivo&nbsp;descarga&nbsp;una&nbsp;copia&nbsp;autorizada&nbsp;de&nbsp;los&nbsp;datos.&nbsp;Si&nbsp;un&nbsp;operario&nbsp;pierde&nbsp;señal&nbsp;en&nbsp;bodega&nbsp;o&nbsp;carretera,&nbsp;puede&nbsp;seguir&nbsp;registrando&nbsp;formularios&nbsp;y&nbsp;fotos;&nbsp;cuando&nbsp;vuelve&nbsp;la&nbsp;conexión,&nbsp;AppSheet&nbsp;sincroniza&nbsp;automáticamente&nbsp;con&nbsp;la&nbsp;nube.</p><p></p><h4>Modo&nbsp;Prototype&nbsp;vs.&nbsp;Deployed</h4><p>Toda&nbsp;aplicación&nbsp;nueva&nbsp;nace&nbsp;en&nbsp;modo&nbsp;Prototype&nbsp;(gratuita&nbsp;para&nbsp;pruebas&nbsp;con&nbsp;un&nbsp;pequeño&nbsp;grupo&nbsp;de&nbsp;prueba).&nbsp;Cuando&nbsp;pasa&nbsp;a&nbsp;producción&nbsp;para&nbsp;toda&nbsp;la&nbsp;empresa&nbsp;se&nbsp;cambia&nbsp;a&nbsp;Deployed&nbsp;tras&nbsp;superar&nbsp;el&nbsp;Deployment&nbsp;Check.</p>",
+            "summary": "Impacto en productividad: Elimina la captura duplicada en papel o chats de mensajería y sienta las bases para digitalizar un proceso comercial en menos de una jornada.",
+            "materials": [],
+            "durationMinutes": 15
+          },
+          {
+            "id": "les_mx0vbqmr_aebusm",
+            "type": "text",
+            "title": "Ejemplos reales de aplicaciones en AppSheet y lugares donde implementarlas",
+            "status": "draft",
+            "content": "",
+            "summary": "Antes de crear tu primera app, observa cómo luce AppSheet funcionando en mostradores comerciales, restaurantes y equipos en campo.",
+            "materials": [],
+            "durationMinutes": 15
+          }
+        ],
+        "questions": [
+          {
+            "id": "q_mx0l77eg_6e5bg5",
+            "prompt": "",
+            "options": [
+              {
+                "id": "opt_mx0l77eg_fwscl6",
+                "text": ""
+              },
+              {
+                "id": "opt_mx0l77eg_yd88cm",
+                "text": ""
+              }
+            ],
+            "multiple": false,
+            "explanation": "",
+            "correctIndexes": []
+          }
+        ],
+        "quizEnabled": true,
+        "quizOptions": [
+          "",
+          "",
+          ""
+        ],
+        "quizQuestion": "",
+        "durationMinutes": 30,
+        "quizCorrectIndex": 0
+      }
+    ],
+    "created_at": "2026-11-28T15:51:49.67+00:00",
+    "updated_at": "2026-11-28T21:26:27.152+00:00"
+  }
+]

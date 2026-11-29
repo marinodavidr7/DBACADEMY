@@ -1,0 +1,2 @@
+ID_Solicitud,Empleado,Tipo,Fecha_Inicio,Fecha_Fin,Estado,Comentario_RRHH
+(UNIQUEID),(ID_Empleado),Vacaciones,2026-12-01,2026-12-05,Pendiente,

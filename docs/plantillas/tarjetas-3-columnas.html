@@ -1,0 +1,131 @@
+<!--
+  Plantilla: Sección intro + 3 tarjetas iguales (para contenido de cursos)
+  Uso: copia este bloque en el contenido HTML de la lección y reemplaza los placeholders.
+  Personaliza: [TEXTO_INTRO], [CATEGORIA_*], [TITULO_*], [DESCRIPCION_*], [IMAGEN_*], [ALT_*], [CLAVE_*], [DATO_*].
+-->
+<section class="dba-cards3" style="font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; color:#0f172a;">
+  <style>
+    .dba-cards3 { width: 100%; max-width: 100%; box-sizing: border-box; }
+    .dba-cards3__intro { margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: #475569; }
+    .dba-cards3__grid { display: grid; grid-template-columns: 1fr; gap: 24px; width: 100%; align-items: stretch; }
+    @media (min-width: 768px) { .dba-cards3__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .dba-cards3__card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+      height: 100%;
+      min-height: 100%;
+      box-shadow: none;
+      box-sizing: border-box;
+    }
+    .dba-cards3__media {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #f8fafc;
+      padding: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dba-cards3__media img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .dba-cards3__body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .dba-cards3__category {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: #0369a1;
+      background: transparent;
+    }
+    .dba-cards3__title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #0f172a;
+    }
+    .dba-cards3__desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #475569;
+    }
+    .dba-cards3__footer {
+      margin-top: auto;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+      padding: 10px 14px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #334155;
+    }
+    .dba-cards3__footer strong { color: #0f172a; font-weight: 700; }
+  </style>
+
+  <p class="dba-cards3__intro">[TEXTO_INTRO: Breve párrafo introductorio que contextualiza las tres tarjetas.]</p>
+
+  <div class="dba-cards3__grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:24px;width:100%;align-items:stretch;">
+    <!-- Tarjeta 1 -->
+    <article class="dba-cards3__card">
+      <div>
+        <div class="dba-cards3__media">
+          <img src="[IMAGEN_1_URL]" alt="[ALT_1]" loading="lazy" />
+        </div>
+        <div class="dba-cards3__body">
+          <p class="dba-cards3__category">[CATEGORIA_1]</p>
+          <h3 class="dba-cards3__title">[TITULO_1]</h3>
+          <p class="dba-cards3__desc">[DESCRIPCION_1]</p>
+        </div>
+      </div>
+      <div class="dba-cards3__footer"><strong>[CLAVE_1]:</strong> [DATO_1]</div>
+    </article>
+
+    <!-- Tarjeta 2 -->
+    <article class="dba-cards3__card">
+      <div>
+        <div class="dba-cards3__media">
+          <img src="[IMAGEN_2_URL]" alt="[ALT_2]" loading="lazy" />
+        </div>
+        <div class="dba-cards3__body">
+          <p class="dba-cards3__category">[CATEGORIA_2]</p>
+          <h3 class="dba-cards3__title">[TITULO_2]</h3>
+          <p class="dba-cards3__desc">[DESCRIPCION_2]</p>
+        </div>
+      </div>
+      <div class="dba-cards3__footer"><strong>[CLAVE_2]:</strong> [DATO_2]</div>
+    </article>
+
+    <!-- Tarjeta 3 -->
+    <article class="dba-cards3__card">
+      <div>
+        <div class="dba-cards3__media">
+          <img src="[IMAGEN_3_URL]" alt="[ALT_3]" loading="lazy" />
+        </div>
+        <div class="dba-cards3__body">
+          <p class="dba-cards3__category">[CATEGORIA_3]</p>
+          <h3 class="dba-cards3__title">[TITULO_3]</h3>
+          <p class="dba-cards3__desc">[DESCRIPCION_3]</p>
+        </div>
+      </div>
+      <div class="dba-cards3__footer"><strong>[CLAVE_3]:</strong> [DATO_3]</div>
+    </article>
+  </div>
+</section>

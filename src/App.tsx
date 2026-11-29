@@ -322,7 +322,10 @@ const AppShell: React.FC = () => {
             setSelectedCourseId(courseId);
             handleSelectNav('course-detail');
           }}
-          onOpenLearning={() => handleSelectNav('learning')}
+          onOpenLearning={() => {
+            setSelectedCourseId(null);
+            handleSelectNav('learning');
+          }}
           onSignIn={async () => {
             await signInWithGoogle();
           }}

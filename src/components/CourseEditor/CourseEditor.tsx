@@ -1653,6 +1653,15 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
                 {labels.actions.retry}
               </button>
             )}
+            <span
+              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                input.published
+                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60'
+                  : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'
+              }`}
+            >
+              Curso: {input.published ? labels.index.published : labels.index.draft}
+            </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button

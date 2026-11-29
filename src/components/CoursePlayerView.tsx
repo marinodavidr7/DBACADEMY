@@ -64,6 +64,8 @@ import { CourseProgressBar } from './ui/CourseProgressBar';
 import { AssignmentSubmitPanel } from './AssignmentSubmitPanel';
 import { GradesPanel } from './GradesPanel';
 import { FormattedTheoryContent } from './FormattedTheoryContent';
+import { TheoryCard } from './TheoryCard';
+import { FlashcardDeck } from './InteractiveFlashcard';
 import {
   isAdvancedPromptsLabSource,
   isAgentPromptLabSource,
@@ -73,6 +75,8 @@ import {
   isHtmlContent,
   isNoCodeWorkflowSource,
   isRealWorldAgentSource,
+  isAIAgentSimulatorSource,
+  getAIAgentSimulatorMode,
   isSiChallengeSimulatorSource,
   sanitizeHtml,
 } from '../utils/richText';
@@ -113,6 +117,10 @@ const RealWorldAgentSimulator = lazyWithRetry(() =>
 
 const CapstoneAgentArchitectSimulator = lazyWithRetry(() =>
   import('./CapstoneAgentArchitectSimulator').then((m) => ({ default: m.CapstoneAgentArchitectSimulator }))
+);
+
+const AIAgentSimulator = lazyWithRetry(() =>
+  import('./AIAgentSimulator').then((m) => ({ default: m.AIAgentSimulator }))
 );
 
 const AI_AGENTS_MODULE_SIMULATOR_META: Record<
@@ -167,7 +175,6 @@ const AI_AGENTS_MODULE_SIMULATOR_META: Record<
     simKey: 'capstone',
   },
 };
-
 const ExcelTopicSimulator = lazyWithRetry(() =>
   import('./ExcelTopicSimulator').then((m) => ({ default: m.ExcelTopicSimulator }))
 );
@@ -417,8 +424,8 @@ export const CoursePlayerView: React.FC = () => {
       const found = courses.find((c) => c.id === selectedCourseId);
       if (found) return found;
     }
-    return enrolledCourses[0] || courses[0] || null;
-  }, [courses, enrolledCourses, selectedCourseId]);
+    return null;
+  }, [courses, selectedCourseId]);
 
   const activeEnrollment = useMemo(() => {
     if (!activeCourse) return null;
@@ -1051,7 +1058,7 @@ export const CoursePlayerView: React.FC = () => {
     );
   }
 
-  if (enrolledCourses.length === 0 || !activeCourse || !activeEnrollment || !currentLesson) {
+  if (enrolledCourses.length === 0) {
     return (
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-8 text-center max-w-xl mx-auto my-8">
         <BookOpen className="w-10 h-10 text-slate-400 mx-auto" />
@@ -1066,6 +1073,68 @@ export const CoursePlayerView: React.FC = () => {
         >
           {t('exploreCatalog')}
         </button>
+      </div>
+    );
+  }
+
+  if (!activeCourse) {
+    return (
+      <div className="space-y-5 w-full max-w-[1600px] mx-auto">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">{t('myCoursesTitle')}</h2>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Selecciona un curso para continuar tu aprendizaje.</p>
+          </div>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+            {enrolledCourses.length} {enrolledCourses.length === 1 ? 'curso inscrito' : 'cursos inscritos'}
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+          {enrolledCourses.map((course) => {
+            const enr = enrollments.find((e) => e.courseId === course.id);
+            const progress = Math.max(0, Math.min(100, Math.round(enr?.progressPercent || 0)));
+            return (
+              <button
+                key={course.id}
+                type="button"
+                onClick={() => setSelectedCourseId(course.id)}
+                className="text-left rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] overflow-hidden hover:border-blue-400 dark:hover:border-blue-500 transition-colors"
+              >
+                <div className="aspect-video bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  {course.coverImage ? (
+                    <img src={course.coverImage} alt={course.title} className="w-full h-full object-cover" loading="lazy" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-slate-400"><BookOpen className="w-8 h-8" /></div>
+                  )}
+                </div>
+                <div className="p-4 space-y-2">
+                  <p className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wide">{course.category}</p>
+                  <h3 className="font-semibold text-slate-900 dark:text-slate-100 line-clamp-2">{course.title}</h3>
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                      <span>Progreso</span>
+                      <span className="font-mono">{progress}%</span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                      <div className="h-full bg-blue-600 dark:bg-blue-500" style={{ width: `${progress}%` }} />
+                    </div>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  if (!activeEnrollment || !currentLesson) {
+    return (
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-8 text-center max-w-xl mx-auto my-8">
+        <BookOpen className="w-10 h-10 text-slate-400 mx-auto" />
+        <h2 className="mt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">No se pudo cargar la lección</h2>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Selecciona otro curso o recarga la página.</p>
+        <button type="button" onClick={() => setSelectedCourseId(null)} className="mt-5 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 transition-colors min-h-[44px]">Volver a mis cursos</button>
       </div>
     );
   }
@@ -1787,6 +1856,7 @@ export const CoursePlayerView: React.FC = () => {
                       const hasInlineAdvancedPromptsSim = isAdvancedPromptsLabSource(content);
                       const hasInlineRealWorldSim = isRealWorldAgentSource(content);
                       const hasInlineCapstoneSim = isCapstoneArchitectSource(content);
+                      const hasInlineAIAgentSim = isAIAgentSimulatorSource(content);
                       const isSiChallengeLesson =
                         currentLesson.id === 'm1-l1' ||
                         /repaso\s+de\s+si/i.test(currentLesson.title || '');
@@ -1817,6 +1887,7 @@ export const CoursePlayerView: React.FC = () => {
                         hasInlineAdvancedPromptsSim ||
                         hasInlineRealWorldSim ||
                         hasInlineCapstoneSim ||
+                        hasInlineAIAgentSim ||
                         shouldShowAgentLabFallback ||
                         shouldShowWorkflowFallback ||
                         shouldShowAdvancedPromptsFallback ||
@@ -1825,6 +1896,15 @@ export const CoursePlayerView: React.FC = () => {
                       const shouldShowExpandableModuleSim = Boolean(
                         isAiAgentsCourse && activeAiModuleMeta && !hasAnyInlineAiSim
                       );
+                      const shouldShowAIAgentFallback =
+                        isAiAgentsCourse &&
+                        !hasInlineAIAgentSim &&
+                        !shouldShowAgentLabFallback &&
+                        !shouldShowWorkflowFallback &&
+                        !shouldShowAdvancedPromptsFallback &&
+                        !shouldShowRealWorldFallback &&
+                        !shouldShowCapstoneFallback &&
+                        !shouldShowExpandableModuleSim;
                       const shouldShowTagSimulator =
                         !isSiChallengeLesson &&
                         (hasRequiresSimulatorTag || isComparisonLesson) &&
@@ -1835,6 +1915,7 @@ export const CoursePlayerView: React.FC = () => {
                         !shouldShowTagSimulator &&
                         !shouldShowSiChallenge3D &&
                         !shouldShowExcelChallengeSim &&
+                        !shouldShowAIAgentFallback &&
                         !shouldShowAgentLabFallback &&
                         !shouldShowWorkflowFallback &&
                         !shouldShowAdvancedPromptsFallback &&
@@ -1880,6 +1961,8 @@ export const CoursePlayerView: React.FC = () => {
                               content={content}
                               className="dba-rich-content text-slate-700 dark:text-slate-200 leading-relaxed text-sm max-w-none"
                               onInteract={handleSimulatorInteract}
+                              lessonId={currentLesson.id}
+                              moduleId={currentLesson.module.id}
                             />
                           ) : (
                             (() => {
@@ -1891,7 +1974,7 @@ export const CoursePlayerView: React.FC = () => {
                               if (mainVimeoId) renderedContentVideoIds.add(`vim:${mainVimeoId}`);
 
                               const rawSegments = content
-                                .split(/(\[\[?simulador:operadores-comparacion\]\]?|\[\[?simulador:desafio-si\]\]?|\[\[?simulador:(?:retos-si|excel-challenge)\]\]?|\[\[?simulador:agente-prompt-lab\]\]?|\[\[?simulador:flujo-agentes-nocode\]\]?|\[\[?simulador:prompts-avanzados-ia\]\]?|\[\[?simulador:agentes-mundo-real\]\]?|\[\[?simulador:proyecto-final-ia\]\]?|<iframe\b[^>]*>[\s\S]*?<\/iframe>|!\[[^\]]*\]\([^)\s]+\))/gi)
+                                .split(/(\[\[?simulador:operadores-comparacion\]\]?|\[\[?simulador:desafio-si\]\]?|\[\[?simulador:(?:retos-si|excel-challenge)\]\]?|\[\[?simulador:agente-prompt-lab\]\]?|\[\[?simulador:flujo-agentes-nocode\]\]?|\[\[?simulador:prompts-avanzados-ia\]\]?|\[\[?simulador:agentes-mundo-real\]\]?|\[\[?simulador:proyecto-final-ia\]\]?|\[\[?simulador:ia-agente(?::(?:chat|flow))?\]\]?|<iframe\b[^>]*>[\s\S]*?<\/iframe>|!\[[^\]]*\]\([^)\s]+\))/gi)
                                 .filter(Boolean);
 
                               if (rawSegments.length === 0) return null;
@@ -1999,6 +2082,25 @@ export const CoursePlayerView: React.FC = () => {
                                           }
                                         >
                                           <CapstoneAgentArchitectSimulator
+                                            onInteract={handleSimulatorInteract}
+                                            className="my-3"
+                                          />
+                                        </React.Suspense>
+                                      );
+                                    }
+                                    if (isAIAgentSimulatorSource(trimmedSegment)) {
+                                      const forcedMode = getAIAgentSimulatorMode(trimmedSegment);
+                                      return (
+                                        <React.Suspense
+                                          key={`md-ia-agent-${segIdx}`}
+                                          fallback={
+                                            <div className="h-[420px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+                                          }
+                                        >
+                                          <AIAgentSimulator
+                                            lessonId={currentLesson.id}
+                                            moduleId={currentLesson.module.id}
+                                            mode={forcedMode}
                                             onInteract={handleSimulatorInteract}
                                             className="my-3"
                                           />
@@ -2160,6 +2262,20 @@ export const CoursePlayerView: React.FC = () => {
                             </React.Suspense>
                           )}
 
+                          {shouldShowAIAgentFallback && (
+                            <React.Suspense
+                              fallback={
+                                <div className="h-[460px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 animate-pulse" />
+                              }
+                            >
+                              <AIAgentSimulator
+                                lessonId={currentLesson.id}
+                                moduleId={currentLesson.module.id}
+                                onInteract={handleSimulatorInteract}
+                              />
+                            </React.Suspense>
+                          )}
+
                           {shouldShowAgentLabFallback && (
                             <React.Suspense
                               fallback={
@@ -2208,6 +2324,27 @@ export const CoursePlayerView: React.FC = () => {
                             >
                               <CapstoneAgentArchitectSimulator onInteract={handleSimulatorInteract} />
                             </React.Suspense>
+                          )}
+
+                          {Array.isArray(currentLesson.theoryCards) && currentLesson.theoryCards.length > 0 && (
+                            <section className="space-y-4" aria-label="Contenido teórico">
+                              <div className="flex items-center gap-2">
+                                <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+                                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Teoría de la lección</span>
+                                <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+                              </div>
+                              {currentLesson.theoryCards.map((card, idx) => (
+                                <TheoryCard key={card.id || `theory-${idx}`} card={card} index={idx} />
+                              ))}
+                            </section>
+                          )}
+
+                          {Array.isArray(currentLesson.flashcards) && currentLesson.flashcards.length > 0 && (
+                            <FlashcardDeck
+                              cards={currentLesson.flashcards}
+                              title="Tarjetas de repaso"
+                              className="my-1"
+                            />
                           )}
 
                           {shouldShowExpandableModuleSim && activeAiModuleMeta && (

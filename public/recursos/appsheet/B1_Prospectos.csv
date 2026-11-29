@@ -1,0 +1,2 @@
+ID_Prospecto,Empresa,Contacto,Telefono,Email,Estado,Fecha_Registro
+(UNIQUEID),Empresa Ejemplo,Nombre Contacto,809-000-0000,correo@ejemplo.com,Nuevo,(TODAY)

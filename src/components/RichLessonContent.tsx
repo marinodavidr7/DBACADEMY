@@ -32,10 +32,16 @@ const CapstoneAgentArchitectSimulator = lazyWithRetry(() =>
   import('./CapstoneAgentArchitectSimulator').then((m) => ({ default: m.CapstoneAgentArchitectSimulator }))
 );
 
+const AIAgentSimulator = lazyWithRetry(() =>
+  import('./AIAgentSimulator').then((m) => ({ default: m.AIAgentSimulator }))
+);
+
 interface RichLessonContentProps {
   content: string;
   className?: string;
   onInteract?: () => void;
+  lessonId?: string;
+  moduleId?: string;
 }
 
 /**
@@ -46,6 +52,8 @@ export const RichLessonContent: React.FC<RichLessonContentProps> = ({
   content,
   className = '',
   onInteract,
+  lessonId,
+  moduleId,
 }) => {
   const htmlHostRef = useRef<HTMLDivElement | null>(null);
   const [portalTargets, setPortalTargets] = useState<HTMLElement[]>([]);
@@ -56,6 +64,7 @@ export const RichLessonContent: React.FC<RichLessonContentProps> = ({
   const [advancedPromptsTargets, setAdvancedPromptsTargets] = useState<HTMLElement[]>([]);
   const [realWorldTargets, setRealWorldTargets] = useState<HTMLElement[]>([]);
   const [capstoneTargets, setCapstoneTargets] = useState<HTMLElement[]>([]);
+  const [aiAgentTargets, setAiAgentTargets] = useState<HTMLElement[]>([]);
 
   const processedHtml = useMemo(() => {
     const rendered = renderLessonContent(content);
@@ -73,6 +82,7 @@ export const RichLessonContent: React.FC<RichLessonContentProps> = ({
       setAdvancedPromptsTargets([]);
       setRealWorldTargets([]);
       setCapstoneTargets([]);
+      setAiAgentTargets([]);
       return;
     }
     host.innerHTML = processedHtml;
@@ -100,6 +110,9 @@ export const RichLessonContent: React.FC<RichLessonContentProps> = ({
     setCapstoneTargets(
       Array.from(host.querySelectorAll<HTMLElement>('.dba-sim-proyecto-final-ia'))
     );
+    setAiAgentTargets(
+      Array.from(host.querySelectorAll<HTMLElement>('.dba-sim-ia-agente'))
+    );
 
     return () => {
       setPortalTargets([]);
@@ -110,6 +123,7 @@ export const RichLessonContent: React.FC<RichLessonContentProps> = ({
       setAdvancedPromptsTargets([]);
       setRealWorldTargets([]);
       setCapstoneTargets([]);
+      setAiAgentTargets([]);
       if (htmlHostRef.current) {
         htmlHostRef.current.innerHTML = '';
       }
@@ -184,6 +198,14 @@ export const RichLessonContent: React.FC<RichLessonContentProps> = ({
         createPortal(
           <React.Suspense key={`capstone-portal-${idx}`} fallback={fallbackBox}>
             <CapstoneAgentArchitectSimulator onInteract={onInteract} />
+          </React.Suspense>,
+          target
+        )
+      )}
+      {aiAgentTargets.map((target, idx) =>
+        createPortal(
+          <React.Suspense key={`ai-agent-portal-${idx}`} fallback={fallbackBox}>
+            <AIAgentSimulator lessonId={lessonId} moduleId={moduleId} onInteract={onInteract} />
           </React.Suspense>,
           target
         )

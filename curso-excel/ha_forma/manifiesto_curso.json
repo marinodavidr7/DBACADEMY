@@ -1,0 +1,50 @@
+{
+  "plataforma_objetivo": "HA FORMA",
+  "estado": "Paquete creado - pendiente validación en plataforma real",
+  "regla": "No se inventan capacidades de HA FORMA; adaptar antes de publicar",
+  "curso": {
+    "nombre": "Excel Básico: La Pantalla, Datos, Fórmulas y Funciones Esenciales",
+    "institucion": "DB-ACADEMY",
+    "alcance_modulos": [
+      "M0",
+      "M1",
+      "M2",
+      "M3",
+      "M4"
+    ],
+    "certificado": "Al finalizar curso + encuesta final de satisfacción",
+    "encuesta_final": "encuesta_final.csv"
+  },
+  "modulos": [
+    {
+      "id": "M0",
+      "orden": 1,
+      "titulo": "Fundamentos previos",
+      "estado": "Finalizado (Fundador, override 2026-11-28)"
+    },
+    {
+      "id": "M1",
+      "orden": 2,
+      "titulo": "La pantalla de Excel",
+      "estado": "Finalizado (Fundador, override 2026-11-28)"
+    },
+    {
+      "id": "M2",
+      "orden": 3,
+      "titulo": "Datos y formato",
+      "estado": "Finalizado (Fundador, override 2026-11-28)"
+    },
+    {
+      "id": "M3",
+      "orden": 4,
+      "titulo": "Fórmulas y referencias",
+      "estado": "Finalizado (Fundador, override 2026-11-28)"
+    },
+    {
+      "id": "M4",
+      "orden": 5,
+      "titulo": "Funciones matemáticas y estadísticas básicas",
+      "estado": "Finalizado (Fundador, override 2026-11-28)"
+    }
+  ]
+}

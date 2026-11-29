@@ -1,0 +1,2 @@
+ID_Ticket,Codigo_Activo,Fecha_Apertura,Tipo_Falla,Severidad,Accesorios_Revisados,Foto_Evidencia,Ubicacion_GPS,Firma_Usuario,Estado,Fecha_Cierre
+(UNIQUEID),ACT-001,(NOW),Hardware,Media,"Cargador, Pantalla",,(HERE),,Abierto,

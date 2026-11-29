@@ -1,13 +1,15 @@
-import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import {
   Code2,
   Eye,
   Image as ImageIcon,
+  List,
   Loader2,
   PencilLine,
   Plus,
+  Trash2,
   UploadCloud,
   Video,
   X,
@@ -186,6 +188,51 @@ const DBA_DIAGRAM_PRESETS = [
   { label: 'Estructura Completa (Grid)', alt: 'Infografía unificada: Estructura completa de Columnas, Filas y Celda B3 en Excel', url: '/assets/images/excel_estructura_grid_completa_1795447779102.jpg' },
 ];
 
+const THREE_CARDS_TEMPLATE_HTML = `<section class="dba-tpl-cards3" style="width:100%;max-width:100%;box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;">
+  <p class="dba-tpl-cards3__intro" style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#475569;">[TEXTO_INTRO: Breve párrafo introductorio que contextualiza las tres tarjetas.]</p>
+  <div class="dba-tpl-cards3__grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:24px;width:100%;align-items:stretch;">
+    <article class="dba-tpl-cards3__card" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-width:0;height:100%;min-height:100%;box-sizing:border-box;">
+      <div>
+        <div class="dba-tpl-cards3__media" style="width:100%;aspect-ratio:4/3;background:#f8fafc;padding:8px;border-bottom:1px solid #e2e8f0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+          <img src="https://placehold.co/800x600/f8fafc/94a3b8?text=Imagen+1" alt="[ALT_1]" loading="lazy" style="width:100%;height:100%;object-fit:contain;display:block;margin:0;border-radius:0;" />
+        </div>
+        <div class="dba-tpl-cards3__body" style="padding:20px;display:flex;flex-direction:column;gap:8px;flex:1;">
+          <p class="dba-tpl-cards3__category" style="margin:0;font-size:12px;font-weight:500;line-height:1.4;color:#0369a1;background:transparent;">[CATEGORIA_1]</p>
+          <h3 class="dba-tpl-cards3__title" style="margin:0;font-size:16px;font-weight:700;line-height:1.35;color:#0f172a;">[TITULO_1]</h3>
+          <p class="dba-tpl-cards3__desc" style="margin:0;font-size:13px;line-height:1.5;color:#475569;">[DESCRIPCION_1]</p>
+        </div>
+      </div>
+      <div class="dba-tpl-cards3__footer" style="margin-top:auto;border-top:1px solid #e2e8f0;background:#f8fafc;padding:10px 14px;font-size:12px;line-height:1.4;color:#334155;"><strong style="color:#0f172a;font-weight:700;">[CLAVE_1]:</strong> [DATO_1]</div>
+    </article>
+    <article class="dba-tpl-cards3__card" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-width:0;height:100%;min-height:100%;box-sizing:border-box;">
+      <div>
+        <div class="dba-tpl-cards3__media" style="width:100%;aspect-ratio:4/3;background:#f8fafc;padding:8px;border-bottom:1px solid #e2e8f0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+          <img src="https://placehold.co/800x600/f8fafc/94a3b8?text=Imagen+2" alt="[ALT_2]" loading="lazy" style="width:100%;height:100%;object-fit:contain;display:block;margin:0;border-radius:0;" />
+        </div>
+        <div class="dba-tpl-cards3__body" style="padding:20px;display:flex;flex-direction:column;gap:8px;flex:1;">
+          <p class="dba-tpl-cards3__category" style="margin:0;font-size:12px;font-weight:500;line-height:1.4;color:#0369a1;background:transparent;">[CATEGORIA_2]</p>
+          <h3 class="dba-tpl-cards3__title" style="margin:0;font-size:16px;font-weight:700;line-height:1.35;color:#0f172a;">[TITULO_2]</h3>
+          <p class="dba-tpl-cards3__desc" style="margin:0;font-size:13px;line-height:1.5;color:#475569;">[DESCRIPCION_2]</p>
+        </div>
+      </div>
+      <div class="dba-tpl-cards3__footer" style="margin-top:auto;border-top:1px solid #e2e8f0;background:#f8fafc;padding:10px 14px;font-size:12px;line-height:1.4;color:#334155;"><strong style="color:#0f172a;font-weight:700;">[CLAVE_2]:</strong> [DATO_2]</div>
+    </article>
+    <article class="dba-tpl-cards3__card" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-width:0;height:100%;min-height:100%;box-sizing:border-box;">
+      <div>
+        <div class="dba-tpl-cards3__media" style="width:100%;aspect-ratio:4/3;background:#f8fafc;padding:8px;border-bottom:1px solid #e2e8f0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+          <img src="https://placehold.co/800x600/f8fafc/94a3b8?text=Imagen+3" alt="[ALT_3]" loading="lazy" style="width:100%;height:100%;object-fit:contain;display:block;margin:0;border-radius:0;" />
+        </div>
+        <div class="dba-tpl-cards3__body" style="padding:20px;display:flex;flex-direction:column;gap:8px;flex:1;">
+          <p class="dba-tpl-cards3__category" style="margin:0;font-size:12px;font-weight:500;line-height:1.4;color:#0369a1;background:transparent;">[CATEGORIA_3]</p>
+          <h3 class="dba-tpl-cards3__title" style="margin:0;font-size:16px;font-weight:700;line-height:1.35;color:#0f172a;">[TITULO_3]</h3>
+          <p class="dba-tpl-cards3__desc" style="margin:0;font-size:13px;line-height:1.5;color:#475569;">[DESCRIPCION_3]</p>
+        </div>
+      </div>
+      <div class="dba-tpl-cards3__footer" style="margin-top:auto;border-top:1px solid #e2e8f0;background:#f8fafc;padding:10px 14px;font-size:12px;line-height:1.4;color:#334155;"><strong style="color:#0f172a;font-weight:700;">[CLAVE_3]:</strong> [DATO_3]</div>
+    </article>
+  </div>
+</section>`;
+
 interface MarkdownEditorProps {
   id: string;
   label: string;
@@ -229,6 +276,10 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
   const [showImagePanel, setShowImagePanel] = useState(false);
   const [showVideoPanel, setShowVideoPanel] = useState(false);
   const [showEmbedPanel, setShowEmbedPanel] = useState(false);
+  const [showMediaPanel, setShowMediaPanel] = useState(false);
+  const [editingMediaKey, setEditingMediaKey] = useState<string | null>(null);
+  const [editingMediaSrc, setEditingMediaSrc] = useState('');
+  const [editingMediaAlt, setEditingMediaAlt] = useState('');
   const [imgUrl, setImgUrl] = useState('');
   const [imgAlt, setImgAlt] = useState('');
   const [youtubeUrl, setYoutubeUrl] = useState('');
@@ -237,6 +288,9 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
   const [imagePanelError, setImagePanelError] = useState<string | null>(null);
   const [videoPanelError, setVideoPanelError] = useState<string | null>(null);
   const [embedPanelError, setEmbedPanelError] = useState<string | null>(null);
+  const [selectedMedia, setSelectedMedia] = useState<{ top: number; left: number; width: number } | null>(null);
+  const selectedMediaElRef = useRef<HTMLElement | null>(null);
+  const quillWrapRef = useRef<HTMLDivElement | null>(null);
 
   ensureCustomQuillBlots();
 
@@ -351,13 +405,47 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
     }
   };
 
+  const getVideoEmbedSrc = (rawUrl: string): string | null => {
+    try {
+      const u = new URL(rawUrl);
+      const host = u.hostname.replace(/^www\./, '').toLowerCase();
+      const withParams = (base: string, params: Record<string, string>) => {
+        const url = new URL(base);
+        Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+        return url.toString();
+      };
+      if (host === 'youtu.be') {
+        const id = u.pathname.split('/').filter(Boolean)[0];
+        return id ? withParams(`https://www.youtube-nocookie.com/embed/${id}`, { rel: '0', modestbranding: '1', iv_load_policy: '3', playsinline: '1', controls: '1' }) : null;
+      }
+      if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+        const parts = u.pathname.split('/').filter(Boolean);
+        const v = u.searchParams.get('v') || ((parts[0] === 'embed' || parts[0] === 'shorts' || parts[0] === 'live') ? parts[1] : null);
+        return v ? withParams(`https://www.youtube-nocookie.com/embed/${v}`, { rel: '0', modestbranding: '1', iv_load_policy: '3', playsinline: '1', controls: '1' }) : null;
+      }
+      if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+        const parts = u.pathname.split('/').filter(Boolean);
+        const id = host === 'player.vimeo.com' ? parts[1] : parts[0];
+        return id && /^\d+$/.test(id) ? withParams(`https://player.vimeo.com/video/${id}`, { dnt: '1', title: '0', byline: '0', portrait: '0' }) : null;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  };
+
   const handleInsertYoutubeUrl = () => {
     const trimmed = youtubeUrl.trim();
     if (!/^https?:\/\/\S+/i.test(trimmed)) {
       setVideoPanelError('Introduce una URL válida (ej. https://www.youtube.com/watch?v=...).');
       return;
     }
-    insertHtmlAtCursor(`<p><a href="${trimmed.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer">${trimmed}</a></p><p><br></p>`);
+    const embedSrc = getVideoEmbedSrc(trimmed);
+    const safeUrl = trimmed.replace(/"/g, '&quot;');
+    const html = embedSrc
+      ? `<div class="dba-embed-block dba-video-guard"><iframe src="${embedSrc}" width="100%" height="420" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="Video"></iframe><div class="dba-video-guard__overlay" aria-hidden="true"></div></div><p><br></p>`
+      : `<p><a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${trimmed}</a></p><p><br></p>`;
+    insertHtmlAtCursor(html);
     setYoutubeUrl('');
     setVideoPanelError(null);
     setShowVideoPanel(false);
@@ -373,6 +461,85 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
   const handleInsertSimulatorToken = useCallback(() => {
     handleInsertNamedToken(COMPARISON_SIM_TOKEN);
   }, [handleInsertNamedToken]);
+
+  const handleInsertThreeCardsTemplate = useCallback(() => {
+    const sanitized = sanitizeHtml(THREE_CARDS_TEMPLATE_HTML);
+    if (!sanitized.trim()) return;
+    const next = value ? `${value}\n${sanitized}<p><br></p>` : `${sanitized}<p><br></p>`;
+    onChange(sanitizeHtml(next));
+    setEmbedCode('');
+    setEmbedPanelError(null);
+    setShowEmbedPanel(false);
+    setTab('edit');
+  }, [onChange, value]);
+
+  const clearSelectedMedia = useCallback(() => {
+    selectedMediaElRef.current = null;
+    setSelectedMedia(null);
+  }, []);
+
+  const handleQuillWrapClick = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
+    const wrap = quillWrapRef.current;
+    if (!wrap) return;
+    const target = event.target as HTMLElement | null;
+    if (!target) return;
+    if (target.closest('[data-dba-media-delete]')) return;
+    const deletable = target.closest('img, iframe, .dba-embed-block, .dba-video-guard') as HTMLElement | null;
+    if (!deletable || !wrap.contains(deletable)) {
+      clearSelectedMedia();
+      return;
+    }
+    const wrapRect = wrap.getBoundingClientRect();
+    const rect = deletable.getBoundingClientRect();
+    selectedMediaElRef.current = deletable;
+    setSelectedMedia({
+      top: Math.max(8, rect.top - wrapRect.top + 8),
+      left: Math.min(Math.max(8, rect.right - wrapRect.left - 44), Math.max(8, wrap.clientWidth - 44)),
+      width: rect.width,
+    });
+  }, [clearSelectedMedia]);
+
+  const handleDeleteSelectedMedia = useCallback(() => {
+    const el = selectedMediaElRef.current;
+    const quill = quillRef.current?.getEditor();
+    if (!el) return;
+    if (quill?.root.contains(el)) {
+      const blot = (ReactQuill.Quill as any).find(el, true);
+      if (blot && typeof blot.remove === 'function') {
+        blot.remove();
+      } else {
+        el.remove();
+      }
+      quill.update('user');
+      onChange(sanitizeHtml(quill.root.innerHTML));
+    } else {
+      el.remove();
+      const current = quill?.root.innerHTML || value || '';
+      onChange(sanitizeHtml(current));
+    }
+    clearSelectedMedia();
+  }, [clearSelectedMedia, onChange, value]);
+
+  const handleInsertLineAfterSelectedMedia = useCallback(() => {
+    const el = selectedMediaElRef.current;
+    const quill = quillRef.current?.getEditor();
+    if (!el || !quill) return;
+    try {
+      const blot = (ReactQuill.Quill as any).find(el, true);
+      const index = blot ? quill.getIndex(blot) + (blot.length ? blot.length() : 1) : quill.getLength() - 1;
+      quill.insertText(index, '\n', 'user');
+      quill.setSelection(index + 1, 0, 'silent');
+      onChange(sanitizeHtml(quill.root.innerHTML));
+    } catch {
+      const next = `${quill.root.innerHTML}<p><br></p>`;
+      onChange(sanitizeHtml(next));
+    }
+    clearSelectedMedia();
+  }, [clearSelectedMedia, onChange]);
+
+  useEffect(() => {
+    if (tab !== 'edit') clearSelectedMedia();
+  }, [tab, clearSelectedMedia]);
 
   const handleInsertEmbedCode = () => {
     const trimmed = embedCode.trim();
@@ -425,6 +592,69 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
     setShowEmbedPanel(false);
   };
 
+  type MediaItem = { key: string; kind: 'image' | 'video'; src: string; alt?: string; index: number };
+
+  const mediaItems = useMemo<MediaItem[]>(() => {
+    if (typeof window === 'undefined' || !value) return [];
+    const doc = new DOMParser().parseFromString(value, 'text/html');
+    const items: MediaItem[] = [];
+    doc.querySelectorAll('img').forEach((img, i) => {
+      const src = img.getAttribute('src') || '';
+      if (!src) return;
+      items.push({ key: `img-${i}-${src}`, kind: 'image', src, alt: img.getAttribute('alt') || '', index: i });
+    });
+    doc.querySelectorAll('iframe').forEach((iframe, i) => {
+      const src = iframe.getAttribute('src') || '';
+      if (!src) return;
+      items.push({ key: `vid-${i}-${src}`, kind: 'video', src, index: i });
+    });
+    return items;
+  }, [value]);
+
+  const startEditMediaItem = useCallback((item: MediaItem) => {
+    setEditingMediaKey(item.key);
+    setEditingMediaSrc(item.src);
+    setEditingMediaAlt(item.alt || '');
+  }, []);
+
+  const cancelEditMediaItem = useCallback(() => {
+    setEditingMediaKey(null);
+    setEditingMediaSrc('');
+    setEditingMediaAlt('');
+  }, []);
+
+  const removeMediaItem = useCallback((item: MediaItem) => {
+    if (typeof window === 'undefined') return;
+    const doc = new DOMParser().parseFromString(value || '', 'text/html');
+    const nodes = Array.from(doc.querySelectorAll(item.kind === 'image' ? 'img' : 'iframe'));
+    const node = nodes[item.index];
+    if (!node) return;
+    const wrapper = node.closest('.dba-embed-block, .dba-video-guard');
+    (wrapper || node).remove();
+    onChange(sanitizeHtml(doc.body.innerHTML));
+    clearSelectedMedia();
+    if (editingMediaKey === item.key) cancelEditMediaItem();
+  }, [cancelEditMediaItem, clearSelectedMedia, editingMediaKey, onChange, value]);
+
+  const saveEditMediaItem = useCallback((item: MediaItem) => {
+    if (typeof window === 'undefined') return;
+    const trimmed = editingMediaSrc.trim();
+    if (!trimmed) return;
+    const doc = new DOMParser().parseFromString(value || '', 'text/html');
+    const nodes = Array.from(doc.querySelectorAll(item.kind === 'image' ? 'img' : 'iframe'));
+    const node = nodes[item.index] as HTMLElement | undefined;
+    if (!node) return;
+    if (item.kind === 'image') {
+      node.setAttribute('src', trimmed);
+      node.setAttribute('alt', editingMediaAlt.trim());
+    } else {
+      const embedSrc = getVideoEmbedSrc(trimmed) || trimmed;
+      node.setAttribute('src', embedSrc);
+    }
+    onChange(sanitizeHtml(doc.body.innerHTML));
+    cancelEditMediaItem();
+  }, [cancelEditMediaItem, editingMediaAlt, editingMediaSrc, getVideoEmbedSrc, onChange, value]);
+
   const modules = useMemo(() => ({
     toolbar: [
       [{ header: [1, 2, 3, false] }],
@@ -471,6 +701,29 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
             return true;
           },
         },
+        enterAfterEmbed: {
+          key: 'Enter',
+          handler(this: any, range: { index: number; length: number }) {
+            const quill = this.quill;
+            if (!quill || range.length > 0) return true;
+            const [leaf] = quill.getLeaf(range.index);
+            const blotName = leaf?.statics?.blotName;
+            if (blotName === 'embedIframe') {
+              quill.insertText(range.index + 1, '\n', 'user');
+              quill.setSelection(range.index + 2, 0, 'silent');
+              return false;
+            }
+            if (range.index > 0) {
+              const [prev] = quill.getLeaf(range.index - 1);
+              if (prev?.statics?.blotName === 'embedIframe') {
+                quill.insertText(range.index, '\n', 'user');
+                quill.setSelection(range.index + 1, 0, 'silent');
+                return false;
+              }
+            }
+            return true;
+          },
+        },
       },
     },
   }), []);
@@ -500,7 +753,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
               aria-expanded={showImagePanel}
               className={`inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors ${showImagePanel ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-cyan-300' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
               title="Insertar imagen"
-              onClick={() => { setShowVideoPanel(false); setShowEmbedPanel(false); setShowImagePanel((p) => !p); }}
+              onClick={() => { setShowVideoPanel(false); setShowEmbedPanel(false); setShowMediaPanel(false); setShowImagePanel((p) => !p); }}
             >
               <ImageIcon className="h-4 w-4" />
               <span>Imagen</span>
@@ -510,7 +763,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
               aria-expanded={showVideoPanel}
               className={`inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors ${showVideoPanel ? 'bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
               title="Insertar enlace de video"
-              onClick={() => { setShowImagePanel(false); setShowEmbedPanel(false); setShowVideoPanel((p) => !p); }}
+              onClick={() => { setShowImagePanel(false); setShowEmbedPanel(false); setShowMediaPanel(false); setShowVideoPanel((p) => !p); }}
             >
               <Video className="h-4 w-4 text-red-500" />
               <span>Video</span>
@@ -520,10 +773,20 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
               aria-expanded={showEmbedPanel}
               className={`inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors ${showEmbedPanel ? 'bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
               title="Insertar código HTML/Embed (iframe, simulador 3D, etc.)"
-              onClick={() => { setShowImagePanel(false); setShowVideoPanel(false); setShowEmbedPanel((p) => !p); }}
+              onClick={() => { setShowImagePanel(false); setShowVideoPanel(false); setShowMediaPanel(false); setShowEmbedPanel((p) => !p); }}
             >
               <Code2 className="h-4 w-4" />
               <span>Embed/HTML</span>
+            </button>
+            <button
+              type="button"
+              aria-expanded={showMediaPanel}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors ${showMediaPanel ? 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+              title="Ver imágenes y videos insertados"
+              onClick={() => { setShowImagePanel(false); setShowVideoPanel(false); setShowEmbedPanel(false); setShowMediaPanel((p) => !p); }}
+            >
+              <List className="h-4 w-4" />
+              <span>Medios ({mediaItems.length})</span>
             </button>
           </div>
 
@@ -586,12 +849,68 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
             />
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" disabled={!embedCode.trim()} onClick={handleInsertEmbedCode} className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-lg bg-violet-600 hover:bg-violet-700 disabled:opacity-40 px-3 py-1.5 text-xs font-semibold text-white transition-colors"><Plus className="h-3.5 w-3.5" /><span>Insertar embed</span></button>
+              <button type="button" onClick={handleInsertThreeCardsTemplate} className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-lg border border-sky-300 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/50 px-3 py-1.5 text-xs font-semibold text-sky-800 dark:text-sky-200 transition-colors"><Plus className="h-3.5 w-3.5" /><span>Plantilla: 3 tarjetas</span></button>
               <button type="button" onClick={() => handleInsertNamedToken(NOCODE_WORKFLOW_TOKEN)} className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 px-3 py-1.5 text-xs font-semibold text-amber-800 dark:text-amber-200 transition-colors"><Plus className="h-3.5 w-3.5" /><span>Simulador: Make / n8n</span></button>
               <button type="button" onClick={() => handleInsertNamedToken(ADVANCED_PROMPTS_SIM_TOKEN)} className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-200 transition-colors"><Plus className="h-3.5 w-3.5" /><span>Playground: ChatGPT / Gemini</span></button>
               <button type="button" onClick={handleInsertSimulatorToken} className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300 transition-colors"><Plus className="h-3.5 w-3.5" /><span>Simulador: Comparación (Excel)</span></button>
               <button type="button" onClick={() => setShowEmbedPanel(false)} className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 transition-colors">Cancelar</button>
               <span className="text-[11px] text-slate-500 dark:text-slate-400">Solo HTTPS. Scripts bloqueados por seguridad.</span>
             </div>
+          </div>
+        )}
+
+        {showMediaPanel && (
+          <div className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 p-3 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-100">
+                <List className="h-3.5 w-3.5 text-slate-600 dark:text-slate-300" />
+                <span>Imágenes y videos insertados ({mediaItems.length})</span>
+              </div>
+              <button type="button" onClick={() => setShowMediaPanel(false)} aria-label="Cerrar panel de medios" className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800"><X className="h-3.5 w-3.5" /></button>
+            </div>
+            {mediaItems.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400">No hay imágenes ni videos/embeds en esta lección.</p>
+            ) : (
+              <div className="space-y-2 max-h-64 overflow-auto pr-1">
+                {mediaItems.map((item) => {
+                  const isEditing = editingMediaKey === item.key;
+                  return (
+                  <div key={item.key} className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2">
+                    <div className="flex items-center gap-3">
+                      <div className="h-12 w-16 shrink-0 overflow-hidden rounded-md border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                        {item.kind === 'image' ? (
+                          <img src={item.src} alt={item.alt || 'Imagen'} className="h-full w-full object-cover" loading="lazy" />
+                        ) : (
+                          <Video className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">{item.kind === 'image' ? 'Imagen' : 'Video/Embed'}</p>
+                        <p className="truncate text-[11px] text-slate-500 dark:text-slate-400" title={item.src}>{item.alt || item.src}</p>
+                      </div>
+                      {!isEditing && (
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button type="button" onClick={() => startEditMediaItem(item)} className="inline-flex h-8 items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 px-2 text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"><PencilLine className="h-3.5 w-3.5" /><span>Editar</span></button>
+                          <button type="button" onClick={() => removeMediaItem(item)} className="inline-flex h-8 items-center gap-1 rounded-md border border-red-200 dark:border-red-900/60 px-2 text-[11px] font-medium text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30"><Trash2 className="h-3.5 w-3.5" /><span>Eliminar</span></button>
+                        </div>
+                      )}
+                    </div>
+                    {isEditing && (
+                      <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_auto] items-end border-t border-slate-200 dark:border-slate-700 pt-2">
+                        <div className="grid gap-2">
+                          <input type="text" value={editingMediaSrc} onChange={(e) => setEditingMediaSrc(e.target.value)} placeholder={item.kind === 'image' ? 'URL de imagen' : 'URL de video/embed'} className="min-h-[36px] rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-100" />
+                          {item.kind === 'image' && <input type="text" value={editingMediaAlt} onChange={(e) => setEditingMediaAlt(e.target.value)} placeholder="Texto alternativo (alt)" className="min-h-[36px] rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-100" />}
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button type="button" onClick={() => saveEditMediaItem(item)} className="inline-flex h-8 items-center rounded-md bg-blue-600 px-2.5 text-[11px] font-semibold text-white hover:bg-blue-700">Guardar</button>
+                          <button type="button" onClick={cancelEditMediaItem} className="inline-flex h-8 items-center rounded-md border border-slate-200 dark:border-slate-700 px-2.5 text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Cancelar</button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );})}
+              </div>
+            )}
           </div>
         )}
 
@@ -631,22 +950,55 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
         )}
 
         {tab === 'edit' ? (
-          <div className="dba-quill-wrap">
+          <div
+            ref={quillWrapRef}
+            className="dba-quill-wrap relative"
+            onClick={handleQuillWrapClick}
+            onKeyDown={() => { if (selectedMedia) clearSelectedMedia(); }}
+          >
             <ReactQuill
               ref={quillRef}
               id={id}
               theme="snow"
               value={value || ''}
               onChange={(content) => {
-                // Quill returns '<p><br></p>' for empty
                 const isEmpty = content === '<p><br></p>' || content === '<p></p>' || !content;
                 onChange(isEmpty ? '' : sanitizeHtml(content));
+                if (selectedMediaElRef.current && !quillRef.current?.getEditor().root.contains(selectedMediaElRef.current)) {
+                  clearSelectedMedia();
+                }
               }}
               modules={modules}
               formats={formats}
               placeholder={placeholder}
               readOnly={!canEdit}
             />
+            {selectedMedia && canEdit && (
+              <div
+                data-dba-media-delete="true"
+                className="absolute z-20 flex items-center gap-1"
+                style={{ top: selectedMedia.top, left: Math.max(8, selectedMedia.left - 110) }}
+              >
+                <button
+                  type="button"
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInsertLineAfterSelectedMedia(); }}
+                  className="inline-flex items-center gap-1 rounded-md bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-white shadow-lg hover:bg-slate-700"
+                  title="Insertar línea debajo"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Línea</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleDeleteSelectedMedia(); }}
+                  className="inline-flex items-center gap-1 rounded-md bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-lg hover:bg-red-700"
+                  title="Eliminar elemento seleccionado"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Eliminar</span>
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <div className="px-4 py-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200 min-h-[180px]">

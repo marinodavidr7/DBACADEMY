@@ -175,16 +175,30 @@ export const InteractiveExcelLab: React.FC<InteractiveExcelLabProps> = ({
               feedback: `La fórmula devolvió el error ${String(computedValue)}. Revisa la sintaxis.`,
             };
           }
-          const expectedNum = Number(ce.expectedResult.replace(',', '.'));
+          const expectedRaw = ce.expectedResult.trim();
           const actualNum = toNumeric(computedValue);
-          if (Number.isFinite(expectedNum) && ce.expectedResult.trim() !== '' && actualNum !== null) {
-            if (Math.abs(actualNum - expectedNum) <= 0.02) {
+          // Range checks for random/volatile exercises
+          const rangeMatch = expectedRaw.match(/^Decimal >=\s*([\d.,-]+)\s*y <\s*([\d.,-]+)$/i);
+          const intRangeMatch = expectedRaw.match(/^Entero entre\s*([\d.,-]+)\s*y\s*([\d.,-]+)$/i);
+          if (rangeMatch && actualNum !== null) {
+            const lo = Number(rangeMatch[1].replace(',', '.'));
+            const hi = Number(rangeMatch[2].replace(',', '.'));
+            if (actualNum >= lo && actualNum < hi) return { ok: true, feedback: `¡Excelente! Resultado válido: ${String(computedValue)}.` };
+          } else if (intRangeMatch && actualNum !== null) {
+            const lo = Number(intRangeMatch[1].replace(',', '.'));
+            const hi = Number(intRangeMatch[2].replace(',', '.'));
+            if (Number.isInteger(actualNum) && actualNum >= lo && actualNum <= hi) return { ok: true, feedback: `¡Excelente! Resultado válido: ${String(computedValue)}.` };
+          } else {
+            const expectedNum = Number(expectedRaw.replace(',', '.'));
+            if (Number.isFinite(expectedNum) && expectedRaw !== '' && actualNum !== null) {
+              if (Math.abs(actualNum - expectedNum) <= 0.02) {
+                return { ok: true, feedback: `¡Excelente! Resultado correcto: ${String(computedValue)}.` };
+              }
+            } else if (
+              String(computedValue).trim().toLowerCase() === expectedRaw.toLowerCase()
+            ) {
               return { ok: true, feedback: `¡Excelente! Resultado correcto: ${String(computedValue)}.` };
             }
-          } else if (
-            String(computedValue).trim().toLowerCase() === ce.expectedResult.trim().toLowerCase()
-          ) {
-            return { ok: true, feedback: `¡Excelente! Resultado correcto: ${String(computedValue)}.` };
           }
           return {
             ok: false,

@@ -1,0 +1,2 @@
+ID_Proveedor,Razon_Social,RNC_RFC,Categoria,Plazo_Pago_Dias,Activo
+(UNIQUEID),Proveedor Ejemplo,RNC-000,Materia Prima,30,TRUE

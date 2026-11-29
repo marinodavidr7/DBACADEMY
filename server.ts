@@ -14,6 +14,7 @@ import {
   serverDb,
 } from './src/lib/supabase/serverClient.ts';
 import { getLegalDocumentByFile } from './src/services/legalDocuments.ts';
+import { registerMuseApi } from './src/server/museApi.ts';
 import type { Coupon, CouponRedemption, Referral, ReferralSettings } from './src/types.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -601,6 +602,7 @@ function convertCourseCentsToStoreCents(
 export function createApp(): express.Express {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -637,33 +639,157 @@ export function createApp(): express.Express {
     });
   });
 
+  const museOpenApiSpec = (baseUrl: string) => ({
+    openapi: '3.1.0',
+    info: {
+      title: 'DB Academy Muse Read API',
+      version: '1.0.0',
+      description: 'Read-only REST API for Muse (Meta personal agent). Authentication via X-API-Key header. v1 provides read-only access to courses, modules, lessons, search, and public student profiles/progress/certifications.',
+    },
+    servers: [{ url: `${baseUrl}/api/v1` }],
+    components: {
+      securitySchemes: {
+        ApiKeyAuth: { type: 'apiKey', in: 'header', name: 'X-API-Key' },
+      },
+      schemas: {
+        Error: {
+          type: 'object',
+          properties: {
+            error: {
+              type: 'object',
+              properties: {
+                code: { type: 'string' },
+                message: { type: 'string' },
+              },
+              required: ['code', 'message'],
+            },
+          },
+          required: ['error'],
+        },
+        Pagination: {
+          type: 'object',
+          properties: {
+            limit: { type: 'integer' },
+            offset: { type: 'integer' },
+            total: { type: 'integer' },
+            next_cursor: { type: ['string', 'null'] },
+          },
+        },
+      },
+    },
+    security: [{ ApiKeyAuth: [] }],
+    paths: {
+      '/health': { get: { summary: 'API health check', security: [] } },
+      '/courses': {
+        get: {
+          summary: 'List courses',
+          parameters: [
+            { name: 'q', in: 'query', schema: { type: 'string' }, description: 'Search by topic/text' },
+            { name: 'level', in: 'query', schema: { type: 'string' } },
+            { name: 'category', in: 'query', schema: { type: 'string' } },
+            { name: 'limit', in: 'query', schema: { type: 'integer', default: 20, maximum: 100 } },
+            { name: 'cursor', in: 'query', schema: { type: 'string' } },
+          ],
+          responses: { '200': { description: 'Course list' }, '401': { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } } },
+        },
+      },
+      '/courses/{id}': {
+        get: {
+          summary: 'Get course detail',
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: { '200': { description: 'Course detail' }, '404': { description: 'Not found' } },
+        },
+      },
+      '/courses/{id}/modules': {
+        get: {
+          summary: 'List course modules',
+          parameters: [
+            { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+            { name: 'limit', in: 'query', schema: { type: 'integer', default: 20, maximum: 100 } },
+            { name: 'cursor', in: 'query', schema: { type: 'string' } },
+          ],
+          responses: { '200': { description: 'Module list' }, '404': { description: 'Not found' } },
+        },
+      },
+      '/modules/{id}/lessons': {
+        get: {
+          summary: 'List module lessons',
+          parameters: [
+            { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+            { name: 'limit', in: 'query', schema: { type: 'integer', default: 20, maximum: 100 } },
+            { name: 'cursor', in: 'query', schema: { type: 'string' } },
+          ],
+          responses: { '200': { description: 'Lesson list' }, '404': { description: 'Not found' } },
+        },
+      },
+      '/lessons/{id}': {
+        get: {
+          summary: 'Get lesson content',
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: { '200': { description: 'Lesson detail' }, '404': { description: 'Not found' } },
+        },
+      },
+      '/search': {
+        get: {
+          summary: 'Search courses, lessons, and public student profiles',
+          parameters: [
+            { name: 'q', in: 'query', required: true, schema: { type: 'string' } },
+            { name: 'limit', in: 'query', schema: { type: 'integer', default: 20, maximum: 100 } },
+            { name: 'cursor', in: 'query', schema: { type: 'string' } },
+          ],
+          responses: { '200': { description: 'Search results' }, '400': { description: 'Bad request' } },
+        },
+      },
+      '/students/{slug}': {
+        get: {
+          summary: 'Get public student profile',
+          parameters: [{ name: 'slug', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: { '200': { description: 'Student profile' }, '404': { description: 'Not found' } },
+        },
+      },
+      '/students/{slug}/certifications': {
+        get: {
+          summary: 'List public student certifications',
+          parameters: [
+            { name: 'slug', in: 'path', required: true, schema: { type: 'string' } },
+            { name: 'limit', in: 'query', schema: { type: 'integer', default: 20, maximum: 100 } },
+            { name: 'cursor', in: 'query', schema: { type: 'string' } },
+          ],
+          responses: { '200': { description: 'Certifications' }, '404': { description: 'Not found' } },
+        },
+      },
+      '/students/{slug}/progress': {
+        get: {
+          summary: 'Get student progress in a course',
+          parameters: [
+            { name: 'slug', in: 'path', required: true, schema: { type: 'string' } },
+            { name: 'course_id', in: 'query', required: true, schema: { type: 'string' } },
+          ],
+          responses: { '200': { description: 'Progress' }, '400': { description: 'Missing course_id' }, '404': { description: 'Not found' } },
+        },
+      },
+    },
+  });
+
   app.get('/api/v1/openapi.json', (req, res) => {
     const baseUrl = `${req.protocol}://${req.get('host')}`;
-    res.json({
-      openapi: '3.0.3',
-      info: {
-        title: 'Cátedra Virtual Learning API',
-        version: '1.0.0',
-        description: 'REST API for course sync, real-time progress webhooks, Lemon Squeezy & multi-gateway payment verification, and certificate validation.',
-      },
-      servers: [{ url: `${baseUrl}/api/v1` }],
-      paths: {
-        '/health': { get: { summary: 'API and WebSocket Gateway Health' } },
-        '/payments/checkout': { post: { summary: 'Authorize PayPal course purchase' } },
-        '/payments/lemonsqueezy/status': { get: { summary: 'Inspect Lemon Squeezy server configuration status' } },
-        '/payments/lemonsqueezy/checkout': { post: { summary: 'Create hosted Lemon Squeezy checkout session (app.lemonsqueezy.com)' } },
-        '/payments/lemonsqueezy/webhook': { post: { summary: 'Receive HMAC-SHA256 signed Lemon Squeezy order webhooks' } },
-        '/payments/lemonsqueezy/verify': { get: { summary: 'Verify Lemon Squeezy order completion for authenticated student' } },
-        '/payments/stripe/status': { get: { summary: 'Inspect Stripe server configuration status' } },
-        '/payments/stripe/checkout': { post: { summary: 'Create hosted Stripe Checkout session in DOP with Invoicing & Tax' } },
-        '/payments/stripe/webhook': { post: { summary: 'Receive signed Stripe Checkout webhooks' } },
-        '/payments/stripe/verify': { get: { summary: 'Verify Stripe Checkout session completion for authenticated student' } },
-        '/webhooks/register': { post: { summary: 'Register API key hash and webhook endpoint' } },
-        '/webhooks/test': { post: { summary: 'Dispatch signed HMAC-SHA256 webhook event' } },
-        '/cloud-storage/sync': { post: { summary: 'Upload client-encrypted E2EE backup manifest' } },
-      },
-    });
+    res.json(museOpenApiSpec(baseUrl));
   });
+
+  app.get('/api/v1/docs', (req, res) => {
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const specUrl = `${baseUrl}/api/v1/openapi.json`;
+    res.type('html').send(`<!doctype html>
+<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>DB Academy API Docs</title>
+<link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" /></head>
+<body><div id="swagger-ui"></div>
+<script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+<script>window.ui = SwaggerUIBundle({ url: ${JSON.stringify(specUrl)}, dom_id: '#swagger-ui', presets: [SwaggerUIBundle.presets.apis], layout: 'BaseLayout' });</script>
+</body></html>`);
+  });
+
+  // Muse IA (Meta personal agent) read-only v1 API
+  registerMuseApi(app);
 
   // -------------------------------------------------------------------------
   // Lemon Squeezy (https://app.lemonsqueezy.com) Payment Gateway Integration
