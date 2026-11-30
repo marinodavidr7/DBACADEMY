@@ -517,17 +517,57 @@
 }
 .dba-quill-wrap .ql-container.ql-snow {
   border: 0;
-  font-size: 0.875rem;
-  min-height: 180px;
+  font-size: 1rem;
+  min-height: 220px;
 }
 .dba-quill-wrap .ql-editor {
-  min-height: 180px;
-  line-height: 1.7;
+  min-height: 220px;
+  padding: 16px 20px;
+  line-height: 1.6;
+  font-size: 15px;
   color: rgb(15 23 42);
 }
-.dba-quill-wrap .ql-editor p { margin: 0.35em 0; }
+.dba-quill-wrap .ql-editor p { margin: 0.45em 0; }
 .dark .dba-quill-wrap .ql-editor { color: rgb(241 245 249); }
-.dba-quill-wrap .ql-editor.ql-blank::before { color: rgb(148 163 184); font-style: normal; }
+.dba-quill-wrap .ql-editor.ql-blank::before { color: rgb(148 163 184); font-style: normal; left: 20px; right: 20px; }
+.dba-quill-wrap .ql-container.ql-snow:focus-within {
+  box-shadow: inset 0 0 0 2px rgb(59 130 246 / 0.35);
+}
+.dark .dba-quill-wrap .ql-container.ql-snow:focus-within {
+  box-shadow: inset 0 0 0 2px rgb(34 211 238 / 0.35);
+}
+/* Header picker labels */
+.dba-quill-wrap .ql-snow .ql-picker.ql-header .ql-picker-label::before,
+.dba-quill-wrap .ql-snow .ql-picker.ql-header .ql-picker-item::before { content: 'Párrafo'; }
+.dba-quill-wrap .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="1"]::before,
+.dba-quill-wrap .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="1"]::before { content: 'Título 1'; font-size: 1.25em; font-weight: 700; }
+.dba-quill-wrap .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="2"]::before,
+.dba-quill-wrap .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"]::before { content: 'Título 2'; font-size: 1.1em; font-weight: 700; }
+.dba-quill-wrap .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="3"]::before,
+.dba-quill-wrap .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before { content: 'Título 3'; font-size: 1em; font-weight: 700; }
+/* Size picker labels */
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-label::before,
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-item::before { content: 'Normal'; }
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="12px"]::before,
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="12px"]::before { content: '12'; }
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="14px"]::before,
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="14px"]::before { content: '14'; }
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="16px"]::before,
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="16px"]::before { content: '16'; }
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="18px"]::before,
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="18px"]::before { content: '18'; }
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="20px"]::before,
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="20px"]::before { content: '20'; }
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="24px"]::before,
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="24px"]::before { content: '24'; }
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="28px"]::before,
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="28px"]::before { content: '28'; }
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="32px"]::before,
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="32px"]::before { content: '32'; }
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="40px"]::before,
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="40px"]::before { content: '40'; }
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-label[data-value="48px"]::before,
+.dba-quill-wrap .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="48px"]::before { content: '48'; }
 .dba-quill-wrap .ql-editor img,
 .dba-quill-wrap .ql-editor .dba-embed-block,
 .dba-quill-wrap .ql-editor iframe { cursor: pointer; }

@@ -7,9 +7,14 @@ import {
   Image as ImageIcon,
   List,
   Loader2,
+  Maximize2,
+  Minimize2,
+  Minus,
   PencilLine,
   Plus,
+  Redo2,
   Trash2,
+  Undo2,
   UploadCloud,
   Video,
   X,
@@ -48,6 +53,12 @@ function ensureCustomQuillBlots(): void {
   customBlotsRegistered = true;
   try {
     const QuillCtor = ReactQuill.Quill;
+    // Size whitelist (Canva-like px sizes)
+    const Size = QuillCtor.import('attributors/style/size') as any;
+    if (Size) {
+      Size.whitelist = ['12px', '14px', '16px', '18px', '20px', '24px', '28px', '32px', '40px', '48px'];
+      QuillCtor.register(Size, true);
+    }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const BaseImage = QuillCtor.import('formats/image') as any;
     if (BaseImage) {
@@ -253,6 +264,8 @@ interface MarkdownEditorProps {
   canEdit?: boolean;
   help?: string;
   error?: string;
+  saveStatus?: 'idle' | 'saving' | 'saved' | 'unsaved' | 'error';
+  lastSavedAt?: number | null;
 }
 
 export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
@@ -269,6 +282,8 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
   canEdit = true,
   help,
   error,
+  saveStatus,
+  lastSavedAt,
 }) => {
   const quillRef = useRef<ReactQuill | null>(null);
   const imageFileInputRef = useRef<HTMLInputElement | null>(null);
@@ -289,8 +304,41 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
   const [videoPanelError, setVideoPanelError] = useState<string | null>(null);
   const [embedPanelError, setEmbedPanelError] = useState<string | null>(null);
   const [selectedMedia, setSelectedMedia] = useState<{ top: number; left: number; width: number } | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const selectedMediaElRef = useRef<HTMLElement | null>(null);
   const quillWrapRef = useRef<HTMLDivElement | null>(null);
+
+  const plainTextStats = useMemo(() => {
+    if (typeof window === 'undefined') return { words: 0, chars: 0 };
+    const doc = new DOMParser().parseFromString(value || '', 'text/html');
+    const text = (doc.body.textContent || '').replace(/\u00a0/g, ' ').trim();
+    const chars = text.length;
+    const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+    return { words, chars };
+  }, [value]);
+
+  const handleUndo = useCallback(() => {
+    const quill = quillRef.current?.getEditor();
+    (quill as any)?.history?.undo();
+  }, []);
+
+  const handleRedo = useCallback(() => {
+    const quill = quillRef.current?.getEditor();
+    (quill as any)?.history?.redo();
+  }, []);
+
+  const handleInsertHr = useCallback(() => {
+    const quill = quillRef.current?.getEditor();
+    if (!quill) {
+      onChange(sanitizeHtml((value || '') + '<hr><p><br></p>'));
+      return;
+    }
+    const range = quill.getSelection(true);
+    const index = range?.index ?? quill.getLength();
+    quill.insertText(index, '\n', 'user');
+    quill.clipboard.dangerouslyPasteHTML(index + 1, '<hr><p><br></p>', 'user');
+    quill.setSelection(index + 3, 0, 'silent');
+  }, [onChange, value]);
 
   ensureCustomQuillBlots();
 
@@ -541,6 +589,34 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
     if (tab !== 'edit') clearSelectedMedia();
   }, [tab, clearSelectedMedia]);
 
+  useEffect(() => {
+    if (tab !== 'edit') return;
+    const root = quillWrapRef.current;
+    if (!root) return;
+    const titles: Record<string, string> = {
+      '.ql-bold': 'Negrita (Ctrl+B)',
+      '.ql-italic': 'Cursiva (Ctrl+I)',
+      '.ql-underline': 'Subrayado (Ctrl+U)',
+      '.ql-strike': 'Tachado',
+      '.ql-blockquote': 'Cita',
+      '.ql-code-block': 'Bloque de código',
+      '.ql-link': 'Enlace',
+      '.ql-clean': 'Limpiar formato',
+      '.ql-list[value="ordered"]': 'Lista numerada',
+      '.ql-list[value="bullet"]': 'Lista con viñetas',
+      '.ql-indent[value="-1"]': 'Disminuir sangría',
+      '.ql-indent[value="+1"]': 'Aumentar sangría',
+      '.ql-color': 'Color de texto',
+      '.ql-background': 'Color de resaltado',
+      '.ql-align': 'Alineación',
+      '.ql-header': 'Estilo de texto',
+      '.ql-size': 'Tamaño de letra',
+    };
+    Object.entries(titles).forEach(([sel, title]) => {
+      root.querySelectorAll(sel).forEach((el) => el.setAttribute('title', title));
+    });
+  }, [tab, value]);
+
   const handleInsertEmbedCode = () => {
     const trimmed = embedCode.trim();
     if (!trimmed) return;
@@ -658,13 +734,15 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
   const modules = useMemo(() => ({
     toolbar: [
       [{ header: [1, 2, 3, false] }],
+      [{ size: ['12px', '14px', '16px', '18px', '20px', '24px', '28px', '32px', '40px', '48px', false] }],
       ['bold', 'italic', 'underline', 'strike'],
       [{ color: [] }, { background: [] }],
       [{ align: [] }],
-      [{ list: 'ordered' }, { list: 'bullet' }],
+      [{ list: 'ordered' }, { list: 'bullet' }, { indent: '-1' }, { indent: '+1' }],
       ['blockquote', 'code-block'],
       ['link', 'clean'],
     ],
+    history: { delay: 500, maxStack: 200, userOnly: true },
     clipboard: { matchVisual: false },
     keyboard: {
       bindings: {
@@ -729,11 +807,11 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
   }), []);
 
   const formats = useMemo(() => [
-    'header',
+    'header', 'size',
     'bold', 'italic', 'underline', 'strike',
     'color', 'background',
     'align',
-    'list',
+    'list', 'indent',
     'blockquote', 'code-block',
     'link', 'image', 'embedIframe',
   ], []);
@@ -745,9 +823,12 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
 
   return (
     <Field label={label} help={help} error={error}>
-      <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 px-2 py-1.5">
-          <div className="flex items-center gap-1">
+      <div className={`rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 ${isFullscreen ? 'fixed inset-4 z-[120] shadow-2xl flex flex-col overflow-hidden' : 'overflow-hidden'}`}>
+        <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-2 py-1.5">
+          <div className="flex flex-wrap items-center gap-1">
+            <button type="button" onClick={handleUndo} className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" title="Deshacer (Ctrl+Z)" aria-label="Deshacer"><Undo2 className="h-4 w-4" /></button>
+            <button type="button" onClick={handleRedo} className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" title="Rehacer (Ctrl+Y)" aria-label="Rehacer"><Redo2 className="h-4 w-4" /></button>
+            <span className="mx-1 h-5 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
             <button
               type="button"
               aria-expanded={showImagePanel}
@@ -756,7 +837,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
               onClick={() => { setShowVideoPanel(false); setShowEmbedPanel(false); setShowMediaPanel(false); setShowImagePanel((p) => !p); }}
             >
               <ImageIcon className="h-4 w-4" />
-              <span>Imagen</span>
+              <span className="hidden sm:inline">Imagen</span>
             </button>
             <button
               type="button"
@@ -766,7 +847,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
               onClick={() => { setShowImagePanel(false); setShowEmbedPanel(false); setShowMediaPanel(false); setShowVideoPanel((p) => !p); }}
             >
               <Video className="h-4 w-4 text-red-500" />
-              <span>Video</span>
+              <span className="hidden sm:inline">Video</span>
             </button>
             <button
               type="button"
@@ -776,7 +857,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
               onClick={() => { setShowImagePanel(false); setShowVideoPanel(false); setShowMediaPanel(false); setShowEmbedPanel((p) => !p); }}
             >
               <Code2 className="h-4 w-4" />
-              <span>Embed/HTML</span>
+              <span className="hidden sm:inline">Embed</span>
             </button>
             <button
               type="button"
@@ -786,28 +867,37 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
               onClick={() => { setShowImagePanel(false); setShowVideoPanel(false); setShowEmbedPanel(false); setShowMediaPanel((p) => !p); }}
             >
               <List className="h-4 w-4" />
-              <span>Medios ({mediaItems.length})</span>
+              <span className="hidden sm:inline">Medios ({mediaItems.length})</span>
+            </button>
+            <button type="button" onClick={handleInsertHr} className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" title="Insertar línea separadora">
+              <Minus className="h-4 w-4" />
+              <span className="hidden sm:inline">Línea</span>
             </button>
           </div>
 
-          <div className="flex items-center rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
-            <button
-              type="button"
-              onClick={() => setTab('edit')}
-              aria-pressed={tab === 'edit'}
-              className={`inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium ${tab === 'edit' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm' : 'text-slate-500 dark:text-slate-400'}`}
-            >
-              <PencilLine className="h-3.5 w-3.5" />
-              {editLabel}
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab('preview')}
-              aria-pressed={tab === 'preview'}
-              className={`inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium ${tab === 'preview' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm' : 'text-slate-500 dark:text-slate-400'}`}
-            >
-              <Eye className="h-3.5 w-3.5" />
-              {previewLabel}
+          <div className="flex items-center gap-1.5">
+            <div className="flex items-center rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5">
+              <button
+                type="button"
+                onClick={() => setTab('edit')}
+                aria-pressed={tab === 'edit'}
+                className={`inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium ${tab === 'edit' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm' : 'text-slate-500 dark:text-slate-400'}`}
+              >
+                <PencilLine className="h-3.5 w-3.5" />
+                {editLabel}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab('preview')}
+                aria-pressed={tab === 'preview'}
+                className={`inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium ${tab === 'preview' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm' : 'text-slate-500 dark:text-slate-400'}`}
+              >
+                <Eye className="h-3.5 w-3.5" />
+                {previewLabel}
+              </button>
+            </div>
+            <button type="button" onClick={() => setIsFullscreen((v) => !v)} className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" title={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}>
+              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
             </button>
           </div>
         </div>
@@ -952,7 +1042,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
         {tab === 'edit' ? (
           <div
             ref={quillWrapRef}
-            className="dba-quill-wrap relative"
+            className={`dba-quill-wrap relative ${isFullscreen ? 'flex-1 overflow-auto' : ''}`}
             onClick={handleQuillWrapClick}
             onKeyDown={() => { if (selectedMedia) clearSelectedMedia(); }}
           >
@@ -1001,7 +1091,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
             )}
           </div>
         ) : (
-          <div className="px-4 py-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200 min-h-[180px]">
+          <div className={`px-4 py-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200 min-h-[180px] ${isFullscreen ? 'flex-1 overflow-auto' : ''}`}>
             {previewHtml ? (
               <RichLessonContent content={value} className="prose-sm dba-rich-content" />
             ) : (
@@ -1009,6 +1099,15 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
             )}
           </div>
         )}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-700 px-3 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-900/60">
+          <span>
+            {saveStatus === 'saving' ? 'Guardando...' :
+             saveStatus === 'saved' ? `Guardado${lastSavedAt ? ` hace ${Math.max(0, Math.floor((Date.now() - lastSavedAt) / 1000))} s` : ''}` :
+             saveStatus === 'unsaved' ? 'Cambios sin guardar' :
+             saveStatus === 'error' ? 'Error al guardar' : ''}
+          </span>
+          <span>{plainTextStats.words} palabras · {plainTextStats.chars} caracteres</span>
+        </div>
       </div>
     </Field>
   );

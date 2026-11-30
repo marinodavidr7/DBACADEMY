@@ -953,5 +953,11 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if isValidCompositeId(redemptionId) && isAdmin();
     }
+
+    match /portfolioSkills/{userId} {
+      allow get, list: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create, update: if isSignedIn() && request.auth.uid == userId;
+      allow delete: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+    }
   }
 }
