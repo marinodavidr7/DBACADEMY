@@ -233,6 +233,7 @@ export function registerMuseApi(app: Express) {
   app.use('/api/v1/lessons', museAuth);
   app.use('/api/v1/search', museAuth);
   app.use('/api/v1/students', museAuth);
+  app.use('/api/v1/catalog', museAuth);
 
   app.get('/api/v1/courses', async (req, res) => {
     try {
@@ -408,6 +409,26 @@ export function registerMuseApi(app: Express) {
         enrolled_at: enrollment.enrolled_at ?? null,
         updated_at: enrollment.updated_at ?? null,
       }});
+    } catch (e: any) {
+      return sendError(res, 500, 'INTERNAL_ERROR', e?.message || 'Unexpected error.');
+    }
+  });
+
+  // ─── CATALOG EXPORT (P0 backup) ───────────────────────────────────────────
+  app.get('/api/v1/catalog/export', async (req, res) => {
+    try {
+      if (!isSupabaseAdminConfigured()) return sendError(res, 503, 'SERVICE_UNAVAILABLE', 'Database is not configured.');
+      const sb = getSupabaseServiceClient();
+      const { data, error } = await sb.from('courses').select('*').order('created_at', { ascending: true });
+      if (error) return sendError(res, 500, 'INTERNAL_ERROR', error.message);
+      const courses = data ?? [];
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="dbacademy-catalog-${new Date().toISOString().slice(0,10)}.json"`);
+      return res.json({
+        exported_at: new Date().toISOString(),
+        total_courses: courses.length,
+        courses,
+      });
     } catch (e: any) {
       return sendError(res, 500, 'INTERNAL_ERROR', e?.message || 'Unexpected error.');
     }

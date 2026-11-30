@@ -499,6 +499,7 @@ function registerMuseApi(app2) {
   app2.use("/api/v1/lessons", museAuth);
   app2.use("/api/v1/search", museAuth);
   app2.use("/api/v1/students", museAuth);
+  app2.use("/api/v1/catalog", museAuth);
   app2.get("/api/v1/courses", async (req, res) => {
     try {
       if (!isSupabaseAdminConfigured()) return sendError(res, 503, "SERVICE_UNAVAILABLE", "Database is not configured.");
@@ -660,6 +661,24 @@ function registerMuseApi(app2) {
         enrolled_at: enrollment.enrolled_at ?? null,
         updated_at: enrollment.updated_at ?? null
       } });
+    } catch (e) {
+      return sendError(res, 500, "INTERNAL_ERROR", e?.message || "Unexpected error.");
+    }
+  });
+  app2.get("/api/v1/catalog/export", async (req, res) => {
+    try {
+      if (!isSupabaseAdminConfigured()) return sendError(res, 503, "SERVICE_UNAVAILABLE", "Database is not configured.");
+      const sb = getSupabaseServiceClient();
+      const { data, error } = await sb.from("courses").select("*").order("created_at", { ascending: true });
+      if (error) return sendError(res, 500, "INTERNAL_ERROR", error.message);
+      const courses = data ?? [];
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.setHeader("Content-Disposition", `attachment; filename="dbacademy-catalog-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json"`);
+      return res.json({
+        exported_at: (/* @__PURE__ */ new Date()).toISOString(),
+        total_courses: courses.length,
+        courses
+      });
     } catch (e) {
       return sendError(res, 500, "INTERNAL_ERROR", e?.message || "Unexpected error.");
     }
@@ -1383,6 +1402,13 @@ function createApp() {
             { name: "cursor", in: "query", schema: { type: "string" } }
           ],
           responses: { "200": { description: "Search results" }, "400": { description: "Bad request" } }
+        }
+      },
+      "/catalog/export": {
+        get: {
+          summary: "Export full course catalog backup (JSON)",
+          description: "Returns all courses including modules/lessons/materials. Authenticated X-API-Key required.",
+          responses: { "200": { description: "Catalog export JSON" }, "401": { description: "Unauthorized" } }
         }
       },
       "/students/{slug}": {

@@ -769,6 +769,13 @@ export function createApp(): express.Express {
           responses: { '200': { description: 'Search results' }, '400': { description: 'Bad request' } },
         },
       },
+      '/catalog/export': {
+        get: {
+          summary: 'Export full course catalog backup (JSON)',
+          description: 'Returns all courses including modules/lessons/materials. Authenticated X-API-Key required.',
+          responses: { '200': { description: 'Catalog export JSON' }, '401': { description: 'Unauthorized' } },
+        },
+      },
       '/students/{slug}': {
         get: {
           summary: 'Get public student profile',

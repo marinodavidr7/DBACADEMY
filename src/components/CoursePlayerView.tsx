@@ -16,6 +16,7 @@ import {
   Code,
   Compass,
   Cpu,
+  Database,
   Download,
   ExternalLink,
   Eye,
@@ -59,6 +60,7 @@ import { ExcelF4ReferenceViewer } from './ExcelF4ReferenceViewer';
 import { ExcelFormulaEditor } from './ExcelFormulaEditor';
 import { ModuleQuizPanel } from './ModuleQuizPanel';
 import { getTopicSimulatorMeta } from './ExcelTopicSimulator';
+import { getSqlPlaygroundConfig } from '../data/sqlPlaygroundConfigs';
 import type { FormulaMode, SimulatorExternalPreset } from './ExcelSimulator3D';
 import { CourseProgressBar } from './ui/CourseProgressBar';
 import { AssignmentSubmitPanel } from './AssignmentSubmitPanel';
@@ -178,6 +180,9 @@ const AI_AGENTS_MODULE_SIMULATOR_META: Record<
 const ExcelTopicSimulator = lazyWithRetry(() =>
   import('./ExcelTopicSimulator').then((m) => ({ default: m.ExcelTopicSimulator }))
 );
+const SqlPlayground = lazyWithRetry(() =>
+  import('./SqlPlayground').then((m) => ({ default: m.SqlPlayground }))
+);
 
 const InteractiveExcelLab = lazyWithRetry(() =>
   import('./InteractiveExcelLab').then((m) => ({ default: m.InteractiveExcelLab }))
@@ -267,12 +272,13 @@ function MaterialsTab({
       </div>
       <div className="space-y-2">
         {materials.map((mat) => {
-          const isHtml = mat.url.endsWith('.html') || mat.url.endsWith('.htm');
+          const matUrl = mat.url ?? '';
+          const isHtml = matUrl.endsWith('.html') || matUrl.endsWith('.htm');
           if (isHtml) {
             return <InteractiveGuideMaterial key={mat.id} material={mat} />;
           }
           if (mat.type === 'image') {
-            const matImgSrc = normalizarUrlImagen(mat.url);
+            const matImgSrc = normalizarUrlImagen(matUrl);
             return (
               <div
                 key={mat.id}
@@ -662,6 +668,11 @@ export const CoursePlayerView: React.FC = () => {
 
   const isExcelCourse = activeCourse?.id === 'excel-basico-05';
   const isAiAgentsCourse = activeCourse?.id === 'agentes-ia-sin-codigo-01';
+  const isSqlCourse = activeCourse?.id === 'sql-bases-datos-desde-cero-01';
+  const sqlPlaygroundConfig = useMemo(
+    () => (isSqlCourse ? getSqlPlaygroundConfig(currentLesson?.module?.id) : null),
+    [isSqlCourse, currentLesson?.module?.id]
+  );
   const simulatorProfile = useMemo(
     () =>
       resolveCourseSimulatorProfile(
@@ -1748,6 +1759,22 @@ export const CoursePlayerView: React.FC = () => {
                     </button>
                   </>
                 )}
+                {isSqlCourse && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'practice'}
+                    onClick={() => setActiveTab('practice')}
+                    className={`snap-start min-h-[44px] py-2.5 px-3 border-b-2 flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 ${
+                      activeTab === 'practice'
+                        ? 'border-blue-600 dark:border-cyan-400 text-blue-700 dark:text-cyan-300 bg-white/70 dark:bg-[#111827]/70'
+                        : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <Database className="w-4 h-4 shrink-0" />
+                    <span>Práctica SQL</span>
+                  </button>
+                )}
 
                 <button
                   type="button"
@@ -2786,6 +2813,34 @@ export const CoursePlayerView: React.FC = () => {
                       }
                     }}
                   />
+                </Suspense>
+              )}
+
+              {/* Tab 2 (SQL): Playground SQL en vivo */}
+              {activeTab === 'practice' && isSqlCourse && (
+                <Suspense fallback={<LabSkeleton />}>
+                  {sqlPlaygroundConfig ? (
+                    <SqlPlayground
+                      config={sqlPlaygroundConfig}
+                      lessonId={currentLesson.id}
+                      onExercisePass={() => {
+                        if (!isLessonDone) {
+                          void markSubModuleComplete(
+                            currentLesson.id,
+                            currentLesson.title,
+                            currentLesson.durationMinutes
+                          );
+                        }
+                      }}
+                    />
+                  ) : (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800 p-4 text-sm text-amber-900 dark:text-amber-100">
+                      <p className="font-semibold">Playground SQL pendiente de configuración</p>
+                      <p className="mt-1 text-amber-800 dark:text-amber-200">
+                        Este módulo aún no tiene base de datos, esquema ni ejercicios SQL configurados. OSCAR debe suministrar el seed SQL, las tablas, las consultas de práctica y los resultados esperados.
+                      </p>
+                    </div>
+                  )}
                 </Suspense>
               )}
 
