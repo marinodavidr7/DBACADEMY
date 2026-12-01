@@ -83,6 +83,18 @@ import {
   sanitizeHtml,
 } from '../utils/richText';
 import { RichLessonContent } from './RichLessonContent';
+import { CncsExamPlayer } from './CncsExamPlayer';
+import { isAnyExamLesson, parseAnyExam } from '../utils/cncsExamParser';
+import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabase/client';
+import { InteractivePins } from './InteractivePins';
+import { InlineLessonQuiz } from './InlineLessonQuiz';
+import { InteractiveDiagram } from './InteractiveDiagram';
+import { GuidedLab } from './GuidedLab';
+import { HotspotImage } from './HotspotImage';
+import { NarrativeCarousel } from './NarrativeCarousel';
+import { FlipCardGroup } from './FlipCard';
+import { getLessonInteractions } from '../data/lessonInteractions';
+import { CyberInteractiveLesson } from './CyberInteractiveLesson';
 import { LogicOperatorSimulator } from './LogicOperatorSimulator';
 import { CompletionCelebration, type CelebrationEvent } from './CompletionCelebration';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
@@ -1875,6 +1887,14 @@ export const CoursePlayerView: React.FC = () => {
                     {/* Contenido teórico (HTML enriquecido o Markdown legado) + Simulador Lógico condicional */}
                     {(() => {
                       const content = currentLesson.content || '';
+                      const cncsExam = isAnyExamLesson(content)
+                        ? parseAnyExam(content, currentLesson.title)
+                        : null;
+                      const lessonInteractions = !cncsExam ? getLessonInteractions(activeCourse.id, currentLesson.id) : [];
+                      const replaceMiniEval = lessonInteractions.some((x) => x.placement === 'replace-minievaluacion');
+                      const displayContent = replaceMiniEval
+                        ? content.replace(/(^|\n)###\s*Mini-evaluación[\s\S]*$/i, '\n').trimEnd()
+                        : content;
                       const hasInlineComparisonSim = isComparisonSimulatorSource(content);
                       const hasInlineSiChallengeSim = isSiChallengeSimulatorSource(content);
                       const hasInlineExcelChallengeSim = isExcelChallengeSimulatorSource(content);
@@ -1938,7 +1958,9 @@ export const CoursePlayerView: React.FC = () => {
                         !hasInlineComparisonSim;
 
                       if (
-                        !content.trim() &&
+                        !displayContent.trim() &&
+                        !cncsExam &&
+                        !lessonInteractions.length &&
                         !shouldShowTagSimulator &&
                         !shouldShowSiChallenge3D &&
                         !shouldShowExcelChallengeSim &&
@@ -1983,9 +2005,58 @@ export const CoursePlayerView: React.FC = () => {
 
                       return (
                         <div className="space-y-5">
-                          {content.trim() && (isHtmlContent(content) ? (
+                          {lessonInteractions.filter((x) => x.placement === 'before-content').map((cfg, idx) => {
+                            const sk = `${activeCourse.id}__${currentLesson.id}__b-${idx}`;
+                            const it = cfg.interaction;
+                            if (it.type === 'pins') return <InteractivePins key={sk} config={it} storageKey={sk} />;
+                            if (it.type === 'inline-quiz') return <InlineLessonQuiz key={sk} config={it} storageKey={sk} />;
+                            if (it.type === 'diagram') return <InteractiveDiagram key={sk} config={it} storageKey={sk} />;
+                            if (it.type === 'guided-lab') return <GuidedLab key={sk} config={it} storageKey={sk} courseId={activeCourse.id} lessonId={currentLesson.id} lessonTitle={currentLesson.title} />;
+                            if (it.type === 'hotspot') return <HotspotImage key={sk} image={it.image} imageAlt={it.imageAlt} hotspots={it.hotspots} storageKey={sk} title={it.title} instruction={it.instruction} />;
+                            if (it.type === 'narrative') return <NarrativeCarousel key={sk} slides={it.slides} storageKey={sk} title={it.title} />;
+                            if (it.type === 'flip-cards') return <FlipCardGroup key={sk} items={it.cards.map(c => ({ id: c.id, front: c.front, back: c.back, frontLabel: c.frontLabel, backLabel: c.backLabel }))} storageKey={sk} title={it.title} />;
+                            return null;
+                          })}
+                          {cncsExam && (
+                            <CncsExamPlayer
+                              exam={cncsExam}
+                              examKey={`${activeCourse.id}__${currentLesson.id}`}
+                              studentName={user?.displayName || user?.email || 'Estudiante'}
+                              onAttemptSaved={(attempt) => {
+                                if (attempt.passed && !isLessonDone) {
+                                  void markSubModuleComplete(
+                                    currentLesson.id,
+                                    currentLesson.title,
+                                    currentLesson.durationMinutes
+                                  );
+                                }
+                                if (isSupabaseConfigured() && user?.uid) {
+                                  void (async () => {
+                                    try {
+                                      const sb = getSupabaseClient();
+                                      await sb.from('quiz_attempts').insert({
+                                        user_uid: user.uid,
+                                        course_id: activeCourse.id,
+                                        lesson_id: currentLesson.id,
+                                        exam_key: attempt.examKey,
+                                        score: attempt.score,
+                                        total: attempt.total,
+                                        passed: attempt.passed,
+                                        answers: attempt.answers,
+                                        marked: attempt.marked,
+                                        started_at: attempt.startedAt,
+                                        finished_at: attempt.finishedAt,
+                                        duration_seconds: attempt.durationSeconds,
+                                      });
+                                    } catch { /* localStorage is source of truth for now */ }
+                                  })();
+                                }
+                              }}
+                            />
+                          )}
+                          {!cncsExam && displayContent.trim() && (isHtmlContent(displayContent) ? (
                             <RichLessonContent
-                              content={content}
+                              content={displayContent}
                               className="dba-rich-content text-slate-700 dark:text-slate-200 leading-relaxed text-sm max-w-none"
                               onInteract={handleSimulatorInteract}
                               lessonId={currentLesson.id}
@@ -1993,6 +2064,19 @@ export const CoursePlayerView: React.FC = () => {
                             />
                           ) : (
                             (() => {
+                              // Curso Intro Ciberseguridad: render interactivo (acordeón + narrativa)
+                              if (activeCourse.id === 'introduccion-ciberseguridad-01') {
+                                const hasSimOrIframe = /(\[\[?simulador:|<iframe\b)/i.test(displayContent);
+                                if (!hasSimOrIframe) {
+                                  return (
+                                    <CyberInteractiveLesson
+                                      content={displayContent}
+                                      lessonId={currentLesson.id}
+                                      storageKey={`${activeCourse.id}__${currentLesson.id}`}
+                                    />
+                                  );
+                                }
+                              }
                               // Compatibilidad con contenido Markdown legado
                               const mainYtId = currentLesson.videoUrl ? extractYouTubeId(currentLesson.videoUrl) : null;
                               const mainVimeoId = currentLesson.videoUrl ? extractVimeoId(currentLesson.videoUrl) : null;
@@ -2000,7 +2084,7 @@ export const CoursePlayerView: React.FC = () => {
                               if (mainYtId) renderedContentVideoIds.add(`yt:${mainYtId}`);
                               if (mainVimeoId) renderedContentVideoIds.add(`vim:${mainVimeoId}`);
 
-                              const rawSegments = content
+                              const rawSegments = displayContent
                                 .split(/(\[\[?simulador:operadores-comparacion\]\]?|\[\[?simulador:desafio-si\]\]?|\[\[?simulador:(?:retos-si|excel-challenge)\]\]?|\[\[?simulador:agente-prompt-lab\]\]?|\[\[?simulador:flujo-agentes-nocode\]\]?|\[\[?simulador:prompts-avanzados-ia\]\]?|\[\[?simulador:agentes-mundo-real\]\]?|\[\[?simulador:proyecto-final-ia\]\]?|\[\[?simulador:ia-agente(?::(?:chat|flow))?\]\]?|<iframe\b[^>]*>[\s\S]*?<\/iframe>|!\[[^\]]*\]\([^)\s]+\))/gi)
                                 .filter(Boolean);
 
@@ -2416,6 +2500,19 @@ export const CoursePlayerView: React.FC = () => {
                           {shouldShowTagSimulator && (
                             <LogicOperatorSimulator onInteract={handleSimulatorInteract} />
                           )}
+
+                          {lessonInteractions.filter((x) => x.placement !== 'before-content').map((cfg, idx) => {
+                            const sk = `${activeCourse.id}__${currentLesson.id}__a-${idx}`;
+                            const it = cfg.interaction;
+                            if (it.type === 'pins') return <InteractivePins key={sk} config={it} storageKey={sk} />;
+                            if (it.type === 'inline-quiz') return <InlineLessonQuiz key={sk} config={it} storageKey={sk} />;
+                            if (it.type === 'diagram') return <InteractiveDiagram key={sk} config={it} storageKey={sk} />;
+                            if (it.type === 'guided-lab') return <GuidedLab key={sk} config={it} storageKey={sk} courseId={activeCourse.id} lessonId={currentLesson.id} lessonTitle={currentLesson.title} />;
+                            if (it.type === 'hotspot') return <HotspotImage key={sk} image={it.image} imageAlt={it.imageAlt} hotspots={it.hotspots} storageKey={sk} title={it.title} instruction={it.instruction} />;
+                            if (it.type === 'narrative') return <NarrativeCarousel key={sk} slides={it.slides} storageKey={sk} title={it.title} />;
+                            if (it.type === 'flip-cards') return <FlipCardGroup key={sk} items={it.cards.map(c => ({ id: c.id, front: c.front, back: c.back, frontLabel: c.frontLabel, backLabel: c.backLabel }))} storageKey={sk} title={it.title} />;
+                            return null;
+                          })}
                         </div>
                       );
                     })()}

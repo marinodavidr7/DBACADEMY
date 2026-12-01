@@ -863,7 +863,12 @@ if (!supabaseAdminConfigured) {
 }
 var PORT = Number(process.env.PORT || 3e3);
 var isProduction = process.env.NODE_ENV === "production";
-var AUTHORIZED_ADMIN_EMAIL = "marinodavidr7@gmail.com";
+var AUTHORIZED_ADMIN_EMAILS = ["marinodavidr7@gmail.com", "oscarmuse.dbacademy@gmail.com"];
+var AUTHORIZED_ADMIN_EMAIL = AUTHORIZED_ADMIN_EMAILS[0];
+var isAuthorizedAdminEmailServer = (email) => {
+  const normalized = email?.trim().toLowerCase();
+  return Boolean(normalized && AUTHORIZED_ADMIN_EMAILS.includes(normalized));
+};
 var SERVER_IDLE_TIMEOUT_MS = 15 * 60 * 1e3;
 var sessionActivity = /* @__PURE__ */ new Map();
 var rateLimitMap = /* @__PURE__ */ new Map();
@@ -977,7 +982,7 @@ async function verifyFirebaseAdminBearerToken(authHeader) {
     throw new AuthValidationError(401, "Token expirado o emitido para otro proyecto.");
   }
   const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
-  if (payload.email_verified !== true || email !== AUTHORIZED_ADMIN_EMAIL) {
+  if (payload.email_verified !== true || !isAuthorizedAdminEmailServer(email)) {
     throw new AuthValidationError(
       403,
       "Permiso denegado: solo Marinodavidr7@gmail.com tiene permisos de escritura."
@@ -1038,7 +1043,7 @@ async function verifyFirebaseTokenAny(authHeader) {
 async function requireAdmin(req, res) {
   try {
     const auth = await verifyFirebaseTokenAny(req.headers.authorization);
-    if (auth.emailVerified !== true || auth.email?.toLowerCase() !== AUTHORIZED_ADMIN_EMAIL.toLowerCase()) {
+    if (auth.emailVerified !== true || !isAuthorizedAdminEmailServer(auth.email)) {
       res.status(403).json({ error: "Admin access required" });
       return false;
     }
@@ -2506,7 +2511,7 @@ function createApp() {
     const auth = await requireAuth(req, res);
     if (!auth) return;
     const { courseId, gateway, couponCode, referralWelcome, testMode } = req.body ?? {};
-    const isTestModeAdmin = testMode === true && auth.email?.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase();
+    const isTestModeAdmin = testMode === true && isAuthorizedAdminEmailServer(auth.email);
     if (!courseId || !gateway) {
       res.status(400).json({ error: "Missing required payment fields" });
       return;
@@ -2857,7 +2862,7 @@ function createApp() {
     } else {
       if (!await requireAdmin(req, res)) return;
     }
-    const isAdmin = authUser?.email?.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase();
+    const isAdmin = isAuthorizedAdminEmailServer(authUser?.email);
     try {
       const snap = await serverDb.collection(table).get();
       let rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -2887,7 +2892,7 @@ function createApp() {
     } else {
       if (!await requireAdmin(req, res)) return;
     }
-    const isAdmin = authUser?.email?.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase();
+    const isAdmin = isAuthorizedAdminEmailServer(authUser?.email);
     try {
       const snap = await serverDb.collection(table).doc(req.params.id).get();
       if (!snap.exists()) {
@@ -2922,7 +2927,7 @@ function createApp() {
     } else {
       if (!await requireAdmin(req, res)) return;
     }
-    const isAdmin = authUser?.email?.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase();
+    const isAdmin = isAuthorizedAdminEmailServer(authUser?.email);
     try {
       const docRef = serverDb.collection(table).doc(req.params.id);
       const existing = await docRef.get();
@@ -2967,7 +2972,7 @@ function createApp() {
     } else {
       if (!await requireAdmin(req, res)) return;
     }
-    const isAdmin = authUser?.email?.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase();
+    const isAdmin = isAuthorizedAdminEmailServer(authUser?.email);
     const body = req.body ?? {};
     const id = String(body.id || "").trim();
     if (!id) {

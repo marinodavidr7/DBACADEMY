@@ -499,7 +499,59 @@ export const StudentManagement: React.FC<StudentManagementProps> = ({
       });
     }
 
-    return rows.sort((a, b) => (b.lastActivityMs ?? 0) - (a.lastActivityMs ?? 0));
+    // Deduplicate: merge rows that share the same verified email (P0: un estudiante = una fila)
+    const mergedByEmail = new Map<string, StudentRowSummary>();
+    const noEmailRows: StudentRowSummary[] = [];
+    for (const row of rows) {
+      const key = row.email ? row.email.trim().toLowerCase() : '';
+      if (!key) { noEmailRows.push(row); continue; }
+      const existing = mergedByEmail.get(key);
+      if (!existing) { mergedByEmail.set(key, { ...row }); continue; }
+      // Merge two rows with same email
+      const mergedEnrollments = [...existing.enrollments, ...row.enrollments]
+        .sort((a, b) => (b.lastActivityMs ?? 0) - (a.lastActivityMs ?? 0));
+      const mergedSubmissions = [...existing.submissions, ...row.submissions]
+        .sort((a, b) => (toEpochMs(b.submittedAt) ?? 0) - (toEpochMs(a.submittedAt) ?? 0));
+      const mergedThreads = [...existing.authoredThreads, ...row.authoredThreads]
+        .sort((a, b) => (toEpochMs(b.updatedAt || b.createdAt) ?? 0) - (toEpochMs(a.updatedAt || a.createdAt) ?? 0));
+      const avgProgressPercent = mergedEnrollments.length > 0
+        ? Math.round(mergedEnrollments.reduce((acc, x) => acc + (x.enrollment.progressPercent || 0), 0) / mergedEnrollments.length)
+        : 0;
+      const completedCoursesCount = mergedEnrollments.filter((x) => x.enrollment.status === 'completed' || x.enrollment.progressPercent >= 100).length;
+      const totalStudyMinutes = mergedEnrollments.reduce((acc, x) => acc + (x.enrollment.studyMinutes || 0), 0);
+      const totalCompletedLessons = mergedEnrollments.reduce((acc, x) => acc + x.completedLessonsCount, 0);
+      const totalLessonsAcrossCourses = mergedEnrollments.reduce((acc, x) => acc + x.totalLessons, 0);
+      const lastActivityMs = [existing.lastActivityMs, row.lastActivityMs].filter((x): x is number => x !== null).sort((a,b)=>b-a)[0] ?? null;
+      const lastActivityLabel = (existing.lastActivityMs ?? 0) >= (row.lastActivityMs ?? 0) ? existing.lastActivityLabel : row.lastActivityLabel;
+      const firstAccessMs = [existing.firstAccessMs, row.firstAccessMs].filter((x): x is number => x !== null).sort((a,b)=>a-b)[0] ?? null;
+      const activeLast24h = Boolean(lastActivityMs && nowMs - lastActivityMs <= DAY_MS);
+      const overallStatus: 'completed' | 'active' | 'not_started' =
+        completedCoursesCount === mergedEnrollments.length && mergedEnrollments.length > 0
+          ? 'completed'
+          : mergedEnrollments.some((x) => x.enrollment.progressPercent > 0) ? 'active' : 'not_started';
+      mergedByEmail.set(key, {
+        ...existing,
+        studentId: existing.studentId, // keep primary
+        name: existing.name || row.name,
+        photoURL: existing.photoURL || row.photoURL,
+        enrollments: mergedEnrollments,
+        submissions: mergedSubmissions,
+        authoredThreads: mergedThreads,
+        avgProgressPercent,
+        completedCoursesCount,
+        totalStudyMinutes,
+        totalCompletedLessons,
+        totalLessonsAcrossCourses,
+        firstAccessMs,
+        lastProfileSyncMs: [existing.lastProfileSyncMs, row.lastProfileSyncMs].filter((x): x is number => x !== null).sort((a,b)=>b-a)[0] ?? null,
+        lastActivityMs,
+        lastActivityLabel,
+        activeLast24h,
+        overallStatus,
+      });
+    }
+
+    return [...mergedByEmail.values(), ...noEmailRows].sort((a, b) => (b.lastActivityMs ?? 0) - (a.lastActivityMs ?? 0));
   }, [
     instructorEnrollments,
     courseById,
@@ -916,7 +968,7 @@ export const StudentManagement: React.FC<StudentManagementProps> = ({
 
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-4">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Tasa de finalización promedio</span>
+            <span>Progreso promedio</span>
             <GraduationCap className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
           <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
@@ -988,7 +1040,7 @@ export const StudentManagement: React.FC<StudentManagementProps> = ({
               className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 min-h-[38px] max-w-[200px]"
             >
               <option value="all">Todos los cursos</option>
-              {courses.map((c) => (
+              {Array.from(new Map(courses.map((c) => [c.title.trim().toLowerCase(), c])).values()).map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}
                 </option>
@@ -1129,7 +1181,7 @@ export const StudentManagement: React.FC<StudentManagementProps> = ({
                         ) : (
                           <div className="space-y-0.5">
                             <span className="text-[11px] text-slate-400 italic block">
-                              Correo pendiente de sincronización
+                              Sin correo registrado
                             </span>
                             <p className="text-[10px] font-mono text-slate-400">
                               UID: {student.studentId.slice(0, 12)}
@@ -1297,7 +1349,7 @@ export const StudentManagement: React.FC<StudentManagementProps> = ({
                         </button>
                       </span>
                     ) : (
-                      <span>Correo pendiente de sincronización</span>
+                      <span>Sin correo registrado</span>
                     )}
                     <span aria-hidden="true">·</span>
                     <span className="font-mono text-[11px] text-zinc-400">

@@ -241,6 +241,7 @@ export const InstructorDashboard: React.FC = () => {
   const [editorSessionId, setEditorSessionId] = useState(0);
   const autoOpenedCourseIdRef = useRef<string | null>(null);
   const [courseToDelete, setCourseToDelete] = useState<Course | null>(null);
+  const [deleteConfirmName, setDeleteConfirmName] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [previewCert, setPreviewCert] = useState<{ cert: Certificate; isSample?: boolean } | null>(null);
@@ -352,14 +353,15 @@ export const InstructorDashboard: React.FC = () => {
     }
   }, [selectedCourseId, courses]);
 
-  const totalRevenueCents = useMemo(
-    () =>
-      instructorPayments.reduce(
-        (acc, p) => acc + (p.status === 'succeeded' ? p.amountCents : 0),
-        0
-      ),
-    [instructorPayments]
-  );
+  const revenueByCurrency = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const p of instructorPayments) {
+      if (p.status !== 'succeeded') continue;
+      const currency = (p.currency || 'USD').toUpperCase();
+      map.set(currency, (map.get(currency) || 0) + (p.amountCents || 0));
+    }
+    return Array.from(map.entries()).map(([currency, cents]) => ({ currency, cents }));
+  }, [instructorPayments]);
   const avgProgress = useMemo(() => {
     if (instructorEnrollments.length === 0) return 0;
     const sum = instructorEnrollments.reduce((acc, e) => acc + e.progressPercent, 0);
@@ -377,9 +379,10 @@ export const InstructorDashboard: React.FC = () => {
 
   const resolveEnrollmentEmail = useCallback(
     (enr: { studentId: string; studentEmail?: string }) => {
-      if (!isPlaceholderCampusEmail(enr.studentEmail)) return enr.studentEmail!.trim();
       const mapped = studentEmailsMap[enr.studentId];
-      return !isPlaceholderCampusEmail(mapped) ? mapped.trim() : '';
+      if (!isPlaceholderCampusEmail(mapped)) return mapped.trim();
+      if (!isPlaceholderCampusEmail(enr.studentEmail)) return enr.studentEmail!.trim();
+      return '';
     },
     [studentEmailsMap]
   );
@@ -884,23 +887,38 @@ export const InstructorDashboard: React.FC = () => {
           className="text-left rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-4 hover:border-blue-400/70 transition-colors"
         >
           <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
-            <span>{t('kpiStudents')}</span>
+            <span>Estudiantes únicos</span>
             <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">Ver todos →</span>
           </p>
           <p className="mt-1 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
-            {instructorEnrollments.length}
+            {uniqueStudentsCount}
+          </p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
+            {instructorEnrollments.length} inscripciones (matrículas)
           </p>
         </button>
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-4">
           <p className="text-xs text-slate-500 dark:text-slate-400">{t('kpiRevenue')}</p>
-          <p className="mt-1 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
-            {formatCurrency(totalRevenueCents, instructorPayments[0]?.currency || courses[0]?.currency || 'DOP')}
-          </p>
+          <div className="mt-1 space-y-0.5">
+            {revenueByCurrency.length === 0 ? (
+              <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">—</p>
+            ) : (
+              revenueByCurrency.map(({ currency, cents }) => (
+                <p key={currency} className="text-lg font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100 leading-tight">
+                  {formatCurrency(cents, currency as any)} <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">{currency}</span>
+                </p>
+              ))
+            )}
+          </div>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Totales por moneda (sin mezclar)</p>
         </div>
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-4">
           <p className="text-xs text-slate-500 dark:text-slate-400">{t('kpiAvgProgress')}</p>
           <p className="mt-1 text-2xl font-bold font-mono tabular-nums text-blue-600 dark:text-blue-400">
             {avgProgress}%
+          </p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
+            {completedCount} completados · {instructorEnrollments.length - completedCount} en progreso
           </p>
         </div>
         <button
@@ -999,19 +1017,19 @@ export const InstructorDashboard: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800/80 px-3 py-2 bg-slate-50/70 dark:bg-slate-900/60">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-col gap-2 border-t border-slate-200 dark:border-slate-800/80 px-3 py-2.5 bg-slate-50/70 dark:bg-slate-900/60">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() => {
                       setSelectedCourseId(course.id);
                       setActiveView('learning');
                     }}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
-                    title="Abrir curso en el reproductor interactivo"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+                    title="Ver como estudiante"
                   >
                     <Play className="w-3.5 h-3.5" />
-                    <span>Abrir</span>
+                    <span>Ver como estudiante</span>
                   </button>
                   <button
                     type="button"
@@ -1019,34 +1037,37 @@ export const InstructorDashboard: React.FC = () => {
                       setSelectedCourseId(course.id);
                       setActiveView('catalog');
                     }}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400"
-                    title="Ver en el catálogo"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400"
+                    title="Ver página pública"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Ver página pública</span>
                   </button>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/70 dark:border-slate-800/70">
                   <button
                     type="button"
                     onClick={() => handleStartEdit(course)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/50 rounded-md transition-colors"
-                    title="Editar todos los módulos, lecciones y materiales"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/50 rounded-md transition-colors"
+                    title="Editar curso"
                   >
-                    <Pencil className="w-3 h-3" />
-                    <span>Editar todo</span>
+                    <Pencil className="w-3.5 h-3.5" />
+                    <span>Editar curso</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => {
                       setDeleteError('');
+                      setDeleteConfirmName('');
                       setCourseToDelete(course);
                     }}
-                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 hover:bg-red-100 dark:hover:bg-red-900/50 rounded-md transition-colors"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-900/50 rounded-md transition-colors"
                     title="Eliminar curso"
                   >
-                    <Trash2 className="w-3 h-3" />
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Eliminar curso</span>
                   </button>
                 </div>
               </div>
@@ -1243,12 +1264,26 @@ export const InstructorDashboard: React.FC = () => {
               </div>
             )}
 
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                Para confirmar, escribe el nombre del curso:
+              </label>
+              <input
+                type="text"
+                value={deleteConfirmName}
+                onChange={(e) => setDeleteConfirmName(e.target.value)}
+                placeholder={courseToDelete.title}
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
+              />
+            </div>
+
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 type="button"
                 disabled={deleting}
                 onClick={() => {
                   setDeleteError('');
+                  setDeleteConfirmName('');
                   setCourseToDelete(null);
                 }}
                 className="px-4 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
@@ -1257,18 +1292,17 @@ export const InstructorDashboard: React.FC = () => {
               </button>
               <button
                 type="button"
-                disabled={deleting || !canAdminMutate}
+                disabled={deleting || !canAdminMutate || deleteConfirmName.trim() !== courseToDelete.title.trim()}
                 onClick={async () => {
                   if (!canAdminMutate) {
-                    setDeleteError(
-                      'Acceso denegado: solo Marinodavidr7@gmail.com puede eliminar cursos.'
-                    );
+                    setDeleteError('Acceso denegado: solo administradores autorizados pueden eliminar cursos.');
                     return;
                   }
                   setDeleting(true);
                   setDeleteError('');
                   try {
                     await deleteCourse(courseToDelete.id);
+                    setDeleteConfirmName('');
                     setCourseToDelete(null);
                   } catch (err) {
                     setDeleteError(
@@ -1283,7 +1317,7 @@ export const InstructorDashboard: React.FC = () => {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-50 text-xs font-semibold text-white transition-colors min-h-[38px]"
               >
                 {deleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                <span>Sí, eliminar curso</span>
+                <span>Eliminar curso</span>
               </button>
             </div>
           </div>

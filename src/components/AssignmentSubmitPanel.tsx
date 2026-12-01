@@ -106,26 +106,26 @@ export function AssignmentSubmitPanel({ courseId, lessonId, lessonTitle, config 
     : (config.allowedFileTypes ?? '.xlsx,.pdf,.docx,.zip');
 
   return (
-    <div className="mt-6 rounded-xl border border-indigo-500/30 bg-indigo-950/30 p-5 space-y-4">
+    <div className="mt-6 rounded-xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-950/30 p-5 space-y-4">
       {/* Header */}
       <div className="flex items-start gap-3">
-        <div className="p-2 rounded-lg bg-indigo-500/20">
-          <FileText className="w-5 h-5 text-indigo-400" />
+        <div className="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-500/20">
+          <FileText className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
         </div>
         <div>
-          <h3 className="font-semibold text-white text-sm">
+          <h3 className="font-semibold text-slate-900 dark:text-white text-sm">
             📋 Tarea: {config.title || lessonTitle}
           </h3>
           {config.instructions && (
-            <p className="mt-1 text-xs text-slate-300 whitespace-pre-wrap leading-relaxed">
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
               {config.instructions}
             </p>
           )}
-          <div className="flex flex-wrap gap-3 mt-2 text-xs text-slate-400">
+          <div className="flex flex-wrap gap-3 mt-2 text-xs text-slate-500 dark:text-slate-400">
             {config.dueDate && (
               <span>
                 📅 Entrega límite:{' '}
-                <span className="text-slate-200">
+                <span className="text-slate-700 dark:text-slate-200">
                   {new Date(config.dueDate).toLocaleString('es-DO', {
                     day: '2-digit',
                     month: 'short',
@@ -138,11 +138,11 @@ export function AssignmentSubmitPanel({ courseId, lessonId, lessonTitle, config 
             )}
             <span>
               🏆 Puntuación máx:{' '}
-              <span className="text-slate-200">{config.maxScore ?? 100} pts</span>
+              <span className="text-slate-700 dark:text-slate-200">{config.maxScore ?? 100} pts</span>
             </span>
             <span>
               📎 Formatos:{' '}
-              <span className="text-slate-200">{accept}</span>
+              <span className="text-slate-700 dark:text-slate-200">{accept}</span>
             </span>
           </div>
         </div>
@@ -150,10 +150,10 @@ export function AssignmentSubmitPanel({ courseId, lessonId, lessonTitle, config 
 
       {/* Latest submission status */}
       {latest && (
-        <div className="rounded-lg bg-slate-800/60 p-4 space-y-2 border border-slate-700/50">
+        <div className="rounded-lg bg-white/70 dark:bg-slate-800/60 p-4 space-y-2 border border-slate-200 dark:border-slate-700/50">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <StatusBadge status={latest.status} />
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
               Enviado el{' '}
               {new Date(latest.submittedAt).toLocaleString('es-DO', {
                 day: '2-digit',
@@ -164,34 +164,34 @@ export function AssignmentSubmitPanel({ courseId, lessonId, lessonTitle, config 
             </span>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-slate-300">
-            <FileText className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+            <FileText className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
             <a
               href={latest.fileUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-indigo-400 hover:underline flex items-center gap-1"
+              className="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
             >
               {latest.fileName}
               <Download className="w-3 h-3" />
             </a>
-            <span className="text-slate-500">({formatBytes(latest.fileSize)})</span>
+            <span className="text-slate-500 dark:text-slate-400">({formatBytes(latest.fileSize)})</span>
           </div>
 
           {latest.comment && (
-            <p className="text-xs text-slate-400 italic">
+            <p className="text-xs text-slate-500 dark:text-slate-400 italic">
               💬 Tu comentario: "{latest.comment}"
             </p>
           )}
 
           {/* Graded result */}
           {latest.status === 'graded' && latest.grade !== undefined && (
-            <div className="mt-3 rounded-lg bg-green-900/30 border border-green-500/30 p-3 space-y-1">
+            <div className="mt-3 rounded-lg bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-500/30 p-3 space-y-1">
               <div className="flex items-center gap-2">
                 <Star className="w-4 h-4 text-yellow-400" />
-                <span className="text-sm font-semibold text-white">
+                <span className="text-sm font-semibold text-slate-900 dark:text-white">
                   Nota: {latest.grade} / {latest.maxScore} pts
-                  <span className="ml-2 text-xs text-slate-400 font-normal">
+                  <span className="ml-2 text-xs text-slate-500 dark:text-slate-400 font-normal">
                     ({Math.round((latest.grade / (latest.maxScore || 100)) * 100)}%)
                   </span>
                 </span>
@@ -199,7 +199,7 @@ export function AssignmentSubmitPanel({ courseId, lessonId, lessonTitle, config 
               {latest.feedback && (
                 <div className="flex items-start gap-2 mt-1">
                   <MessageSquare className="w-3.5 h-3.5 text-green-400 mt-0.5 shrink-0" />
-                  <p className="text-xs text-slate-300">{latest.feedback}</p>
+                  <p className="text-xs text-slate-700 dark:text-slate-300">{latest.feedback}</p>
                 </div>
               )}
             </div>
@@ -207,17 +207,17 @@ export function AssignmentSubmitPanel({ courseId, lessonId, lessonTitle, config 
 
           {/* Resubmit requested */}
           {latest.status === 'resubmit_requested' && (
-            <div className="mt-2 rounded-lg bg-amber-900/30 border border-amber-500/30 p-3 space-y-1">
+            <div className="mt-2 rounded-lg bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-500/30 p-3 space-y-1">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-400" />
-                <span className="text-xs font-semibold text-amber-300">
+                <span className="text-xs font-semibold text-amber-700 dark:text-amber-300">
                   El maestro solicitó que corrijas y vuelvas a entregar
                 </span>
               </div>
               {latest.feedback && (
                 <div className="flex items-start gap-2">
                   <MessageSquare className="w-3.5 h-3.5 text-amber-400 mt-0.5 shrink-0" />
-                  <p className="text-xs text-slate-300">{latest.feedback}</p>
+                  <p className="text-xs text-slate-700 dark:text-slate-300">{latest.feedback}</p>
                 </div>
               )}
             </div>
@@ -231,20 +231,20 @@ export function AssignmentSubmitPanel({ courseId, lessonId, lessonTitle, config 
           {/* File picker */}
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-indigo-500/40 hover:border-indigo-400/70 bg-indigo-950/20 hover:bg-indigo-950/40 cursor-pointer transition-all py-6 px-4"
+            className="flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-indigo-300 dark:border-indigo-500/40 hover:border-indigo-400 dark:hover:border-indigo-400/70 bg-indigo-50/50 hover:bg-indigo-100/50 dark:bg-indigo-950/20 dark:hover:bg-indigo-950/40 cursor-pointer transition-all py-6 px-4"
           >
-            <Upload className="w-6 h-6 text-indigo-400" />
+            <Upload className="w-6 h-6 text-indigo-500 dark:text-indigo-400" />
             {selectedFile ? (
               <div className="text-center">
-                <p className="text-sm text-white font-medium">{selectedFile.name}</p>
+                <p className="text-sm text-slate-900 dark:text-white font-medium">{selectedFile.name}</p>
                 <p className="text-xs text-slate-400">{formatBytes(selectedFile.size)}</p>
               </div>
             ) : (
               <div className="text-center">
-                <p className="text-sm text-slate-300">
+                <p className="text-sm text-slate-600 dark:text-slate-300">
                   Haz clic para seleccionar tu archivo
                 </p>
-                <p className="text-xs text-slate-500">Formatos: {accept}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-500">Formatos: {accept}</p>
               </div>
             )}
             <input
@@ -262,12 +262,12 @@ export function AssignmentSubmitPanel({ courseId, lessonId, lessonTitle, config 
             onChange={(e) => setComment(e.target.value)}
             placeholder="Comentario opcional para el maestro..."
             rows={2}
-            className="w-full text-sm bg-slate-800/60 border border-slate-700/50 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
+            className="w-full text-sm bg-white dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700/50 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
           />
 
           {/* Progress bar */}
           {uploading && (
-            <div className="w-full bg-slate-700 rounded-full h-1.5">
+            <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5">
               <div
                 className="bg-indigo-500 h-1.5 rounded-full transition-all duration-300"
                 style={{ width: `${progress}%` }}
@@ -312,7 +312,7 @@ export function AssignmentSubmitPanel({ courseId, lessonId, lessonTitle, config 
 
       {/* Waiting state — submitted and not yet graded */}
       {latest && latest.status === 'submitted' && (
-        <p className="text-xs text-slate-500 text-center">
+        <p className="text-xs text-slate-500 dark:text-slate-400 text-center">
           Tu entrega está bajo revisión. Te notificaremos cuando sea calificada.
         </p>
       )}
