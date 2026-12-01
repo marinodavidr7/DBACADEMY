@@ -35,10 +35,16 @@ export const storage = getStorage(app);
 export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
 export const FIREBASE_AUTH_SETTINGS_URL = `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`;
 
-export const AUTHORIZED_ADMIN_EMAIL = 'marinodavidr7@gmail.com';
+export const AUTHORIZED_ADMIN_EMAILS = [
+  'marinodavidr7@gmail.com',
+  'oscarmuse.dbacademy@gmail.com',
+] as const;
+
+export const AUTHORIZED_ADMIN_EMAIL = AUTHORIZED_ADMIN_EMAILS[0];
 
 export function isAuthorizedAdminEmail(email?: string | null): boolean {
-  return Boolean(email && email.trim().toLowerCase() === AUTHORIZED_ADMIN_EMAIL);
+  const normalized = email?.trim().toLowerCase();
+  return Boolean(normalized && AUTHORIZED_ADMIN_EMAILS.includes(normalized as (typeof AUTHORIZED_ADMIN_EMAILS)[number]));
 }
 
 export function isPlaceholderCampusEmail(email?: string | null): boolean {

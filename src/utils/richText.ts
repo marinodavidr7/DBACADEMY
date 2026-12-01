@@ -271,7 +271,7 @@ export function renderLessonContent(content: string): string {
   const raw = content || '';
   if (!raw.trim()) return '';
   if (isHtmlContent(raw)) return sanitizeHtml(raw);
-  return renderMarkdown(raw);
+  return sanitizeHtml(renderMarkdown(raw));
 }
 
 /** Strip HTML to plain text (for previews/checks). */

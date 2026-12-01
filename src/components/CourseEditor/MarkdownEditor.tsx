@@ -26,11 +26,13 @@ import {
   COMPARISON_SIM_TOKEN,
   NOCODE_WORKFLOW_TOKEN,
   isComparisonSimulatorSource,
+  isHtmlContent,
   isSafeIframeSrc,
   renderLessonContent,
   sanitizeHtml,
   sanitizeStyle,
 } from '../../utils/richText';
+import { renderMarkdown } from '../../utils/markdown';
 import { RichLessonContent } from '../RichLessonContent';
 import { Field } from './Field';
 
@@ -287,7 +289,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
 }) => {
   const quillRef = useRef<ReactQuill | null>(null);
   const imageFileInputRef = useRef<HTMLInputElement | null>(null);
-  const [tab, setTab] = useState<MarkdownTab>('edit');
+  const [tab, setTab] = useState<MarkdownTab>('preview');
   const [showImagePanel, setShowImagePanel] = useState(false);
   const [showVideoPanel, setShowVideoPanel] = useState(false);
   const [showEmbedPanel, setShowEmbedPanel] = useState(false);
@@ -307,27 +309,78 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const selectedMediaElRef = useRef<HTMLElement | null>(null);
   const quillWrapRef = useRef<HTMLDivElement | null>(null);
+  const markdownTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const rawValue = value || '';
+  const sourceIsMarkdown = !rawValue.trim() || !isHtmlContent(rawValue);
+
+  const editorValue = useMemo(() => {
+    const raw = value || '';
+    if (!raw.trim()) return '';
+    if (isHtmlContent(raw)) return raw;
+    return sanitizeHtml(renderMarkdown(raw));
+  }, [value]);
 
   const plainTextStats = useMemo(() => {
     if (typeof window === 'undefined') return { words: 0, chars: 0 };
-    const doc = new DOMParser().parseFromString(value || '', 'text/html');
-    const text = (doc.body.textContent || '').replace(/\u00a0/g, ' ').trim();
-    const chars = text.length;
-    const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
-    return { words, chars };
-  }, [value]);
+    const raw = value || '';
+    let text = '';
+    if (sourceIsMarkdown) {
+      text = raw.replace(/!\[[^\]]*\]\([^)]+\)/g, ' ').replace(/[#>*_`~\[\]()]/g, ' ').replace(/\s+/g, ' ').trim();
+    } else {
+      const doc = new DOMParser().parseFromString(editorValue || '', 'text/html');
+      text = (doc.body.textContent || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    return { words: text ? text.split(/\s+/).filter(Boolean).length : 0, chars: text.length };
+  }, [value, sourceIsMarkdown, editorValue]);
 
   const handleUndo = useCallback(() => {
+    if (sourceIsMarkdown) {
+      const ta = markdownTextareaRef.current;
+      if (ta) { ta.focus(); document.execCommand('undo'); }
+      return;
+    }
     const quill = quillRef.current?.getEditor();
     (quill as any)?.history?.undo();
-  }, []);
+  }, [sourceIsMarkdown]);
 
   const handleRedo = useCallback(() => {
+    if (sourceIsMarkdown) {
+      const ta = markdownTextareaRef.current;
+      if (ta) { ta.focus(); document.execCommand('redo'); }
+      return;
+    }
     const quill = quillRef.current?.getEditor();
     (quill as any)?.history?.redo();
-  }, []);
+  }, [sourceIsMarkdown]);
+
+  const insertMarkdownAtCursor = useCallback((snippet: string) => {
+    const ta = markdownTextareaRef.current;
+    const current = value || '';
+    if (!ta) {
+      onChange((current ? current + '\n\n' : '') + snippet);
+      return;
+    }
+    const start = ta.selectionStart ?? current.length;
+    const end = ta.selectionEnd ?? current.length;
+    const before = current.slice(0, start);
+    const after = current.slice(end);
+    const sepBefore = before && !before.endsWith('\n') ? '\n\n' : '';
+    const sepAfter = after && !after.startsWith('\n') ? '\n' : '';
+    const next = before + sepBefore + snippet + sepAfter + after;
+    onChange(next);
+    requestAnimationFrame(() => {
+      const pos = (before + sepBefore + snippet).length;
+      ta.focus();
+      ta.setSelectionRange(pos, pos);
+    });
+  }, [onChange, value]);
 
   const handleInsertHr = useCallback(() => {
+    if (sourceIsMarkdown) {
+      insertMarkdownAtCursor('\n---\n');
+      return;
+    }
     const quill = quillRef.current?.getEditor();
     if (!quill) {
       onChange(sanitizeHtml((value || '') + '<hr><p><br></p>'));
@@ -338,11 +391,15 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
     quill.insertText(index, '\n', 'user');
     quill.clipboard.dangerouslyPasteHTML(index + 1, '<hr><p><br></p>', 'user');
     quill.setSelection(index + 3, 0, 'silent');
-  }, [onChange, value]);
+  }, [insertMarkdownAtCursor, onChange, sourceIsMarkdown, value]);
 
   ensureCustomQuillBlots();
 
   const insertHtmlAtCursor = useCallback((html: string) => {
+    if (sourceIsMarkdown) {
+      insertMarkdownAtCursor(html);
+      return;
+    }
     const quill = quillRef.current?.getEditor();
     if (!quill) {
       const next = value ? `${value}\n${html}` : html;
@@ -363,11 +420,9 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
       quill.clipboard.dangerouslyPasteHTML(index, html, 'user');
       quill.setSelection(index + 1, 0, 'silent');
     }
-  }, [onChange, value]);
+  }, [insertMarkdownAtCursor, onChange, sourceIsMarkdown, value]);
 
   const insertImage = useCallback((src: string, altText: string) => {
-    const quill = quillRef.current?.getEditor();
-    if (!quill) return;
     const cleanSrc = normalizarUrlImagen(src) || src.trim();
     const isValid =
       /^https?:\/\//i.test(cleanSrc) ||
@@ -378,6 +433,18 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
       return;
     }
     const cleanAlt = (altText || 'Imagen de la lección').trim();
+
+    if (sourceIsMarkdown) {
+      insertMarkdownAtCursor(`![${cleanAlt}](${cleanSrc})`);
+      setImgUrl('');
+      setImgAlt('');
+      setImagePanelError(null);
+      setShowImagePanel(false);
+      return;
+    }
+
+    const quill = quillRef.current?.getEditor();
+    if (!quill) return;
     const range = quill.getSelection(true);
     const index = range?.index ?? Math.max(0, quill.getLength() - 1);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -398,7 +465,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
     setImgAlt('');
     setImagePanelError(null);
     setShowImagePanel(false);
-  }, []);
+  }, [insertMarkdownAtCursor, sourceIsMarkdown]);
 
   const handleUploadInlineImage = async (file: File | undefined) => {
     if (!file) return;
@@ -817,9 +884,9 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
   ], []);
 
   const previewHtml = useMemo(() => {
-    if (tab !== 'preview') return '';
+    if (tab !== 'preview' && !(tab === 'edit' && sourceIsMarkdown)) return '';
     return renderLessonContent(value);
-  }, [tab, value]);
+  }, [tab, value, sourceIsMarkdown]);
 
   return (
     <Field label={label} help={help} error={error}>
@@ -1040,56 +1107,88 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = memo(({
         )}
 
         {tab === 'edit' ? (
-          <div
-            ref={quillWrapRef}
-            className={`dba-quill-wrap relative ${isFullscreen ? 'flex-1 overflow-auto' : ''}`}
-            onClick={handleQuillWrapClick}
-            onKeyDown={() => { if (selectedMedia) clearSelectedMedia(); }}
-          >
-            <ReactQuill
-              ref={quillRef}
-              id={id}
-              theme="snow"
-              value={value || ''}
-              onChange={(content) => {
-                const isEmpty = content === '<p><br></p>' || content === '<p></p>' || !content;
-                onChange(isEmpty ? '' : sanitizeHtml(content));
-                if (selectedMediaElRef.current && !quillRef.current?.getEditor().root.contains(selectedMediaElRef.current)) {
-                  clearSelectedMedia();
-                }
-              }}
-              modules={modules}
-              formats={formats}
-              placeholder={placeholder}
-              readOnly={!canEdit}
-            />
-            {selectedMedia && canEdit && (
-              <div
-                data-dba-media-delete="true"
-                className="absolute z-20 flex items-center gap-1"
-                style={{ top: selectedMedia.top, left: Math.max(8, selectedMedia.left - 110) }}
-              >
-                <button
-                  type="button"
-                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInsertLineAfterSelectedMedia(); }}
-                  className="inline-flex items-center gap-1 rounded-md bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-white shadow-lg hover:bg-slate-700"
-                  title="Insertar línea debajo"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>Línea</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleDeleteSelectedMedia(); }}
-                  className="inline-flex items-center gap-1 rounded-md bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-lg hover:bg-red-700"
-                  title="Eliminar elemento seleccionado"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  <span>Eliminar</span>
-                </button>
+          sourceIsMarkdown ? (
+            <div className={`grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-700 ${isFullscreen ? 'flex-1 min-h-0' : ''}`}>
+              <div className={`flex flex-col min-h-[260px] ${isFullscreen ? 'min-h-0' : ''}`}>
+                <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/40">
+                  Markdown (fuente) — se guarda tal cual
+                </div>
+                <textarea
+                  ref={markdownTextareaRef}
+                  id={id}
+                  value={rawValue}
+                  onChange={(e) => onChange(e.target.value)}
+                  placeholder={placeholder}
+                  readOnly={!canEdit}
+                  spellCheck={false}
+                  className={`w-full flex-1 min-h-[260px] ${isFullscreen ? 'min-h-0' : ''} resize-y p-4 text-[14px] leading-6 font-mono text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-900 outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500/30`}
+                />
               </div>
-            )}
-          </div>
+              <div className={`flex flex-col min-h-[260px] ${isFullscreen ? 'min-h-0 overflow-hidden' : ''}`}>
+                <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/40">
+                  Vista previa en vivo
+                </div>
+                <div className={`px-4 py-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200 overflow-auto ${isFullscreen ? 'flex-1 min-h-0' : 'min-h-[260px] max-h-[70vh]'}`}>
+                  {previewHtml ? (
+                    <RichLessonContent content={value} className="prose-sm dba-rich-content" />
+                  ) : (
+                    <p className="text-slate-400 dark:text-slate-500">{previewEmpty}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div
+              ref={quillWrapRef}
+              className={`dba-quill-wrap relative ${isFullscreen ? 'flex-1 overflow-auto' : ''}`}
+              onClick={handleQuillWrapClick}
+              onKeyDown={() => { if (selectedMedia) clearSelectedMedia(); }}
+            >
+              <ReactQuill
+                ref={quillRef}
+                id={id}
+                theme="snow"
+                value={editorValue}
+                onChange={(content) => {
+                  const isEmpty = content === '<p><br></p>' || content === '<p></p>' || !content;
+                  onChange(isEmpty ? '' : sanitizeHtml(content));
+                  if (selectedMediaElRef.current && !quillRef.current?.getEditor().root.contains(selectedMediaElRef.current)) {
+                    clearSelectedMedia();
+                  }
+                }}
+                modules={modules}
+                formats={formats}
+                placeholder={placeholder}
+                readOnly={!canEdit}
+              />
+              {selectedMedia && canEdit && (
+                <div
+                  data-dba-media-delete="true"
+                  className="absolute z-20 flex items-center gap-1"
+                  style={{ top: selectedMedia.top, left: Math.max(8, selectedMedia.left - 110) }}
+                >
+                  <button
+                    type="button"
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleInsertLineAfterSelectedMedia(); }}
+                    className="inline-flex items-center gap-1 rounded-md bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-white shadow-lg hover:bg-slate-700"
+                    title="Insertar línea debajo"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Línea</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleDeleteSelectedMedia(); }}
+                    className="inline-flex items-center gap-1 rounded-md bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-lg hover:bg-red-700"
+                    title="Eliminar elemento seleccionado"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Eliminar</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )
         ) : (
           <div className={`px-4 py-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200 min-h-[180px] ${isFullscreen ? 'flex-1 overflow-auto' : ''}`}>
             {previewHtml ? (

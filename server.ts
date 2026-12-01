@@ -35,7 +35,12 @@ if (!supabaseAdminConfigured) {
 const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === 'production';
 
-const AUTHORIZED_ADMIN_EMAIL = 'marinodavidr7@gmail.com';
+const AUTHORIZED_ADMIN_EMAILS = ['marinodavidr7@gmail.com', 'oscarmuse.dbacademy@gmail.com'] as const;
+const AUTHORIZED_ADMIN_EMAIL = AUTHORIZED_ADMIN_EMAILS[0];
+const isAuthorizedAdminEmailServer = (email?: string | null): boolean => {
+  const normalized = email?.trim().toLowerCase();
+  return Boolean(normalized && AUTHORIZED_ADMIN_EMAILS.includes(normalized as (typeof AUTHORIZED_ADMIN_EMAILS)[number]));
+};
 
 // Sesiones por inactividad también en el backend (defensa en profundidad).
 // Un token reutilizado tras 15 min sin peticiones autenticadas se rechaza con 401.
@@ -207,7 +212,7 @@ async function verifyFirebaseAdminBearerToken(
   }
 
   const email = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
-  if (payload.email_verified !== true || email !== AUTHORIZED_ADMIN_EMAIL) {
+  if (payload.email_verified !== true || !isAuthorizedAdminEmailServer(email)) {
     throw new AuthValidationError(
       403,
       'Permiso denegado: solo Marinodavidr7@gmail.com tiene permisos de escritura.'
@@ -285,7 +290,7 @@ async function requireAdmin(req: express.Request, res: express.Response): Promis
     const auth = await verifyFirebaseTokenAny(req.headers.authorization);
     if (
       auth.emailVerified !== true ||
-      auth.email?.toLowerCase() !== AUTHORIZED_ADMIN_EMAIL.toLowerCase()
+      !isAuthorizedAdminEmailServer(auth.email)
     ) {
       res.status(403).json({ error: 'Admin access required' });
       return false;
@@ -2085,7 +2090,7 @@ export function createApp(): express.Express {
     if (!auth) return;
 
     const { courseId, gateway, couponCode, referralWelcome, testMode } = req.body ?? {};
-    const isTestModeAdmin = testMode === true && auth.email?.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase();
+    const isTestModeAdmin = testMode === true && isAuthorizedAdminEmailServer(auth.email);
     if (!courseId || !gateway) {
       res.status(400).json({ error: 'Missing required payment fields' });
       return;
@@ -2491,7 +2496,7 @@ export function createApp(): express.Express {
     } else {
       if (!await requireAdmin(req, res)) return;
     }
-    const isAdmin = authUser?.email?.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase();
+    const isAdmin = isAuthorizedAdminEmailServer(authUser?.email);
     try {
       const snap = await serverDb.collection(table).get();
       let rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })) as Array<Record<string, unknown>>;
@@ -2515,7 +2520,7 @@ export function createApp(): express.Express {
     } else {
       if (!await requireAdmin(req, res)) return;
     }
-    const isAdmin = authUser?.email?.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase();
+    const isAdmin = isAuthorizedAdminEmailServer(authUser?.email);
     try {
       const snap = await serverDb.collection(table).doc(req.params.id).get();
       if (!snap.exists()) { res.status(404).json({ error: 'No encontrado' }); return; }
@@ -2540,7 +2545,7 @@ export function createApp(): express.Express {
     } else {
       if (!await requireAdmin(req, res)) return;
     }
-    const isAdmin = authUser?.email?.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase();
+    const isAdmin = isAuthorizedAdminEmailServer(authUser?.email);
     try {
       const docRef = serverDb.collection(table).doc(req.params.id);
       const existing = await docRef.get();
@@ -2573,7 +2578,7 @@ export function createApp(): express.Express {
     } else {
       if (!await requireAdmin(req, res)) return;
     }
-    const isAdmin = authUser?.email?.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase();
+    const isAdmin = isAuthorizedAdminEmailServer(authUser?.email);
     const body = (req.body ?? {}) as Record<string, unknown>;
     const id = String(body.id || '').trim();
     if (!id) { res.status(400).json({ error: 'Se requiere el campo "id".' }); return; }
