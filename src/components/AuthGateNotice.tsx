@@ -48,7 +48,7 @@ export const AuthGateNotice: React.FC = () => {
       <div className="lg:col-span-5 bg-[#070E1D] text-slate-100 p-5 sm:p-7 flex flex-col justify-between">
         <div>
           <BrandLogo size="lg" showWordmark={false} surface="dark" />
-          <p className="mt-4 text-xs font-semibold text-cyan-300">DB Academy · Portal de acceso</p>
+          <p className="mt-4 text-xs font-semibold text-cyan-300">DB Academy R.D · Portal de acceso</p>
           <h2 className="mt-1.5 font-display text-2xl font-bold text-white leading-tight text-balance">
             {t('signInRequiredTitle')}
           </h2>
@@ -76,7 +76,7 @@ export const AuthGateNotice: React.FC = () => {
       {/* Right Sign-In Form */}
       <div className="lg:col-span-7 p-6 sm:p-8">
         <h3 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
-          Iniciar sesión en DB Academy
+          Iniciar sesión en DB Academy R.D
         </h3>
         <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
           Ingresa con tus credenciales o utiliza acceso rápido con Google.

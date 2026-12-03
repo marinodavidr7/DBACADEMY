@@ -33,6 +33,9 @@ const KNOWN_TECHNOLOGIES: readonly string[] = [
   'TypeScript',
   'React',
   'Firebase',
+  'Ciberseguridad',
+  'Zero-Trust',
+  'CNCS',
 ];
 
 function normalizeSearchText(value: string): string {
@@ -247,7 +250,7 @@ export const CatalogView: React.FC = () => {
           <div className="lg:col-span-4 relative min-h-[170px] lg:min-h-full bg-[var(--dba-bg-hero-surface)]">
             <img
               src="/assets/images/course_system_architecture_1795146988857.webp"
-              alt="Campus Técnico Multidisciplinario de DB Academy"
+              alt="Campus Técnico Multidisciplinario de DB Academy R.D"
               width={1280}
               height={714}
               decoding="async"
@@ -256,7 +259,7 @@ export const CatalogView: React.FC = () => {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[var(--dba-bg-hero)]/90 via-[var(--dba-bg-hero)]/35 to-transparent" />
             <div className="absolute bottom-3.5 left-4 right-4 text-white">
-              <p className="text-[11px] font-mono text-amber-300">Campus Técnico DB Academy</p>
+              <p className="text-[11px] font-mono text-amber-300">Campus Técnico DB Academy R.D</p>
               <p className="text-xs sm:text-sm font-semibold text-white mt-0.5">
                 Ingeniería · Datos · Diseño · Productividad
               </p>
@@ -495,17 +498,25 @@ export const CatalogView: React.FC = () => {
                       <span className="tabular-nums">
                         {course.totalLessons} {t('lessonsLabel')}
                       </span>
-                      {(course.id === 'excel-basico-05' || course.id === 'agentes-ia-sin-codigo-01') && (
+                      {(course.id === 'excel-basico-05' ||
+                        course.id === 'agentes-ia-sin-codigo-01' ||
+                        course.id === 'introduccion-ciberseguridad-01') && (
                         <>
                           <span aria-hidden="true">·</span>
                           <span
                             className={`font-semibold ${
                               course.id === 'agentes-ia-sin-codigo-01'
                                 ? 'text-amber-700 dark:text-amber-400'
+                                : course.id === 'introduccion-ciberseguridad-01'
+                                ? 'text-cyan-700 dark:text-cyan-400'
                                 : 'text-emerald-700 dark:text-emerald-400'
                             }`}
                           >
-                            {course.id === 'agentes-ia-sin-codigo-01' ? '5 Simuladores IA' : t('navSimulator')}
+                            {course.id === 'agentes-ia-sin-codigo-01'
+                              ? '5 Simuladores IA'
+                              : course.id === 'introduccion-ciberseguridad-01'
+                              ? 'Labs + Eval. CNCS'
+                              : t('navSimulator')}
                           </span>
                         </>
                       )}

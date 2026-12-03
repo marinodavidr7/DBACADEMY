@@ -56,7 +56,7 @@ export const GiftCardStoreView: React.FC = () => {
           createOrder: (_data: unknown, actions: { order: { create: (o: unknown) => Promise<string> } }) => actions.order.create({
             purchase_units: [{
               amount: { currency_code: ppCurrency, value: getPayPalValue(amountCents, currency) },
-              description: `Gift Card DB Academy ${formatCurrency(amountCents, currency)}`.slice(0, 127),
+              description: `Gift Card DB Academy R.D ${formatCurrency(amountCents, currency)}`.slice(0, 127),
             }],
           }),
           onApprove: async (data: { orderID?: string }) => {

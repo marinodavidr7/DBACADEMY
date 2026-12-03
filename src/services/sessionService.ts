@@ -1,5 +1,5 @@
 /**
- * Control de sesión por inactividad — DB Academy.
+ * Control de sesión por inactividad — DB Academy R.D.
  * Frontend: temporizador global + interceptor de 401 para APIs propias.
  * El backend mantiene además una marca de actividad por sesión (server.ts).
  */

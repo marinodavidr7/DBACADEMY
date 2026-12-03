@@ -1,8 +1,8 @@
-# Política de Cookies y Tecnologías Similares — DB Academy
+# Política de Cookies y Tecnologías Similares — DB Academy R.D
 
 > **MARCO REGULATORIO APLICABLE:** Política formulada conforme a la **Ley No. 172-13** (Protección Integral de Datos Personales), la **Ley No. 126-02** (Comercio Electrónico, Documentos y Firmas Digitales), la **Ley No. 53-07** (Crímenes y Delitos de Alta Tecnología) y la **Ley No. 310-14** (Mensajes Comerciales No Solicitados), así como al Artículo 44 de la Constitución de la República Dominicana.
 > **Versión oficial:** `v1.1-2026` · **Última actualización:** 25 de noviembre de 2026.
-> **Responsable del tratamiento:** DB Academy, S.R.L. / David Batista, RNC 1-32-84920-1, Av. 27 de Febrero No. 492, Santo Domingo, Distrito Nacional, República Dominicana. Contacto: `privacidad@dbacademy.edu.do`.
+> **Responsable del tratamiento:** DB Academy R.D, S.R.L. / David Batista, RNC 1-32-84920-1, Av. 27 de Febrero No. 492, Santo Domingo, Distrito Nacional, República Dominicana. Contacto: `privacidad@dbacademy.edu.do`.
 > *Nota de rigor:* Documento elaborado con criterio técnico-legal; su vigencia publicitaria debe ser validada por abogado dominicano colegiado y los datos societarios confirmados por el titular.
 
 ---
@@ -11,7 +11,7 @@
 Las cookies son pequeños archivos de texto que un sitio web almacena en el navegador del usuario. A efectos de esta política se asimilan también las tecnologías equivalentes: `localStorage`, `sessionStorage`, caché de aplicaciones web progresivas (PWA), identificadores de dispositivo y solicitudes remotas a recursos de terceros que puedan revelar datos técnicos (por ejemplo, dirección IP o *user-agent*).
 
 ## 2. Principio general: consentimiento previo y categorías
-Conforme a los artículos 5 y 20 de la Ley No. 172-13, DB Academy solicita consentimiento **previo, libre, expreso e informado** antes de activar cualquier tecnología no estrictamente necesaria. El banner inicial y el «Centro Legal y Cumplimiento» permiten aceptar todas, rechazar las opcionales o configurarlas por categoría. **Ninguna casilla de consentimiento se encuentra premarcada** y las categorías opcionales permanecen desactivadas por defecto.
+Conforme a los artículos 5 y 20 de la Ley No. 172-13, DB Academy R.D solicita consentimiento **previo, libre, expreso e informado** antes de activar cualquier tecnología no estrictamente necesaria. El banner inicial y el «Centro Legal y Cumplimiento» permiten aceptar todas, rechazar las opcionales o configurarlas por categoría. **Ninguna casilla de consentimiento se encuentra premarcada** y las categorías opcionales permanecen desactivadas por defecto.
 
 | Categoría | Tecnologías empleadas | Finalidad | Duración | Consentimiento |
 |---|---|---|---|---|

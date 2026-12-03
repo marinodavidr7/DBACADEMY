@@ -187,6 +187,13 @@ const AppShell: React.FC = () => {
     if (user) dismissSessionNotice();
   }, [user, dismissSessionNotice]);
 
+  useEffect(() => {
+    const adminOnlyViews = new Set<AppView>(['instructor', 'landing-editor', 'themes', 'integrations']);
+    if (adminOnlyViews.has(activeView) && !isAdmin) {
+      setActiveView('landing');
+    }
+  }, [activeView, isAdmin, setActiveView]);
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [redeemOpen, setRedeemOpen] = useState(false);
@@ -225,7 +232,7 @@ const AppShell: React.FC = () => {
     { id: 'certificates', label: t('navCertificates'), icon: Award },
     { id: 'calendar', label: t('navCalendar'), icon: Calendar },
     { id: 'security', label: t('navSecurity'), icon: Shield },
-    { id: 'integrations', label: t('navIntegrations'), icon: Code2 },
+    ...(isAdmin ? [{ id: 'integrations' as AppView, label: t('navIntegrations'), icon: Code2 }] : []),
     { id: 'gift-store', label: 'Tienda', icon: Gift },
     { id: 'partners', label: 'Para instructores', icon: Building2 },
     { id: 'legal', label: 'Legal', icon: Scale },

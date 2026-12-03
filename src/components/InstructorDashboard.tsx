@@ -33,6 +33,7 @@ import { AuthGateNotice } from './AuthGateNotice';
 import { CertificateDocumentCard, CertificatePreviewModal } from './CertificatePreviewModal';
 import { CouponsAdminPanel } from './CouponsAdminPanel';
 import { GiftCardsAdminPanel } from './GiftCardsAdminPanel';
+import { ReferralsAdminPanel } from './ReferralsAdminPanel';
 import { StudentManagement } from './StudentManagement';
 import { ExerciseCreatorModal } from './ExerciseCreatorModal';
 import { CourseEditor, type CourseEditorLabels, type CourseEditorInput } from './CourseEditor/CourseEditor';
@@ -412,9 +413,9 @@ export const InstructorDashboard: React.FC = () => {
       courseId: sampleCourse?.id || '',
       courseTitle: sampleCourse?.title || 'Nuestro curso de Excel',
       studentId: user?.uid || 'admin',
-      studentName: sampleStudentName.trim() || user?.displayName || 'Estudiante DB Academy',
+      studentName: sampleStudentName.trim() || user?.displayName || 'Estudiante DB Academy R.D',
       instructorId: sampleCourse?.instructorId || 'admin',
-      instructorName: sampleCourse?.instructorName || 'Equipo DB Academy',
+      instructorName: sampleCourse?.instructorName || 'Equipo DB Academy R.D',
       completionPercent: 100,
       hashSignature: '8f4e2a9c1b7d3065f12a4c890de341fa7b92c6018e54ab3190cd7712e4f8a109',
       issuedAt: new Date().toISOString(),
@@ -671,7 +672,7 @@ export const InstructorDashboard: React.FC = () => {
               <div>
                 <h2 className="text-sm sm:text-base font-bold text-[var(--dba-text-primary)] flex items-center gap-2">
                   <Award className="w-4 h-4 text-[var(--dba-accent-ink)]" />
-                  <span>Vista previa del certificado oficial con logo DB Academy</span>
+                  <span>Vista previa del certificado oficial con logo DB Academy R.D</span>
                 </h2>
                 <p className="text-xs text-[var(--dba-text-secondary)] mt-0.5">
                   Comprueba cómo se ve el diploma oficial que reciben los estudiantes y descárgalo en PDF.
@@ -850,11 +851,7 @@ export const InstructorDashboard: React.FC = () => {
       )}
       {adminTab === 'giftcards' && <GiftCardsAdminPanel />}
       {adminTab === 'coupons' && <CouponsAdminPanel />}
-      {adminTab === 'referrals' && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5 text-sm text-slate-500">
-          El programa de referidos se encuentra en preparación. Mientras tanto, puedes emitir códigos promocionales desde Gift Cards o Cupones.
-        </div>
-      )}
+      {adminTab === 'referrals' && <ReferralsAdminPanel />}
 
       {adminTab === 'submissions' && (
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5">

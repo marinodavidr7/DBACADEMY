@@ -1,40 +1,41 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { Building2, CheckCircle2, Landmark, Shield, UserCheck } from 'lucide-react';
 import type { LessonPin, LessonPinsConfig } from '../data/lessonInteractions';
 
-function PinIcon({ icon }: { icon: LessonPin['icon'] }) {
-  const common = 'w-8 h-8';
+function PinEmblem({ icon, active }: { icon: LessonPin['icon']; active: boolean }) {
+  const baseCls = 'w-7 h-7 transition-transform duration-200';
   if (icon === 'personal') {
-    return (
-      <svg className={common} viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <circle cx="32" cy="18" r="8" fill="#22c55e" />
-        <path d="M16 52c0-8.837 7.163-16 16-16s16 7.163 16 16" fill="#22c55e" />
-      </svg>
-    );
+    return <UserCheck className={`${baseCls} ${active ? 'text-emerald-600 dark:text-emerald-400 scale-110' : 'text-emerald-600/80 dark:text-emerald-400/80'}`} aria-hidden="true" />;
   }
-  if (icon === 'organizational') {
-    return (
-      <svg className={common} viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <circle cx="32" cy="12" r="5" fill="#f97316" />
-        <circle cx="14" cy="36" r="5" fill="#ef4444" />
-        <circle cx="50" cy="36" r="5" fill="#3b82f6" />
-        <path d="M32 17v10M32 27l-14 6M32 27l14 6" stroke="#64748b" strokeWidth="3" strokeLinecap="round" />
-        <path d="M9 50c0-5 2.5-9 5-9s5 4 5 9M27 50c0-5 2.5-9 5-9s5 4 5 9M45 50c0-5 2.5-9 5-9s5 4 5 9" fill="#f97316" opacity=".9" />
-      </svg>
-    );
+  if (icon === 'organizational' || icon === 'building' || icon === 'people') {
+    return <Building2 className={`${baseCls} ${active ? 'text-cyan-600 dark:text-cyan-400 scale-110' : 'text-cyan-600/80 dark:text-cyan-400/80'}`} aria-hidden="true" />;
   }
   if (icon === 'government') {
-    return (
-      <svg className={common} viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <path d="M32 8L8 24h48L32 8z" fill="#7dd3fc" />
-        <rect x="12" y="26" width="6" height="22" fill="#38bdf8" />
-        <rect x="29" y="26" width="6" height="22" fill="#38bdf8" />
-        <rect x="46" y="26" width="6" height="22" fill="#38bdf8" />
-        <rect x="8" y="48" width="48" height="6" fill="#0ea5e9" />
-      </svg>
-    );
+    return <Landmark className={`${baseCls} ${active ? 'text-amber-600 dark:text-amber-400 scale-110' : 'text-amber-600/80 dark:text-amber-400/80'}`} aria-hidden="true" />;
   }
-  return <div className="w-8 h-8 rounded-full bg-slate-300" aria-hidden="true" />;
+  return <Shield className={`${baseCls} ${active ? 'text-cyan-600 dark:text-cyan-400 scale-110' : 'text-slate-500'}`} aria-hidden="true" />;
+}
+
+function getPinAccent(icon: LessonPin['icon']): { ring: string; badge: string; bar: string } {
+  if (icon === 'personal') {
+    return {
+      ring: 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/35 shadow-emerald-500/15',
+      badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300',
+      bar: 'border-l-emerald-500',
+    };
+  }
+  if (icon === 'government') {
+    return {
+      ring: 'border-amber-500 bg-amber-50/70 dark:bg-amber-950/35 shadow-amber-500/15',
+      badge: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300',
+      bar: 'border-l-amber-500',
+    };
+  }
+  return {
+    ring: 'border-cyan-500 bg-cyan-50/70 dark:bg-cyan-950/35 shadow-cyan-500/15',
+    badge: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-950/70 dark:text-cyan-300',
+    bar: 'border-l-cyan-500',
+  };
 }
 
 interface Props {
@@ -44,32 +45,51 @@ interface Props {
 }
 
 export const InteractivePins: React.FC<Props> = ({ config, storageKey, onAllVisited }) => {
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [visited, setVisited] = useState<Set<string>>(new Set());
+  const [activeId, setActiveId] = useState<string | null>(() => config.pins[0]?.id ?? null);
+  const [visited, setVisited] = useState<Set<string>>(() => {
+    const initial = new Set<string>();
+    if (config.pins[0]?.id) initial.add(config.pins[0].id);
+    return initial;
+  });
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(`dba_pins_${storageKey}`);
+      const next = new Set<string>();
       if (raw) {
         const arr = JSON.parse(raw);
-        if (Array.isArray(arr)) setVisited(new Set(arr.filter((x) => typeof x === 'string')));
+        if (Array.isArray(arr)) {
+          arr.filter((x) => typeof x === 'string').forEach((id) => next.add(id));
+        }
       }
-    } catch { /* ignore */ }
-  }, [storageKey]);
+      if (config.pins[0]?.id) next.add(config.pins[0].id);
+      setVisited(next);
+      setActiveId((prev) => prev ?? config.pins[0]?.id ?? null);
+    } catch {
+      /* ignore */
+    }
+  }, [storageKey, config.pins]);
 
   const persist = (next: Set<string>) => {
     setVisited(next);
-    try { localStorage.setItem(`dba_pins_${storageKey}`, JSON.stringify(Array.from(next))); } catch { /* ignore */ }
+    try {
+      localStorage.setItem(`dba_pins_${storageKey}`, JSON.stringify(Array.from(next)));
+    } catch {
+      /* ignore */
+    }
   };
 
-  const allVisited = useMemo(() => config.pins.length > 0 && config.pins.every(p => visited.has(p.id)), [config.pins, visited]);
+  const allVisited = useMemo(
+    () => config.pins.length > 0 && config.pins.every((p) => visited.has(p.id)),
+    [config.pins, visited]
+  );
 
   useEffect(() => {
     if (allVisited) onAllVisited?.();
   }, [allVisited, onAllVisited]);
 
   const openPin = (id: string) => {
-    setActiveId((prev) => (prev === id ? prev : id));
+    setActiveId(id);
     if (!visited.has(id)) {
       const next = new Set(visited);
       next.add(id);
@@ -77,57 +97,126 @@ export const InteractivePins: React.FC<Props> = ({ config, storageKey, onAllVisi
     }
   };
 
-  const activePin = config.pins.find(p => p.id === activeId) || null;
-  const visitedCount = config.pins.filter(p => visited.has(p.id)).length;
+  const handleKeyNav = (idx: number, e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const nextPin = config.pins[(idx + 1) % config.pins.length];
+      if (nextPin) openPin(nextPin.id);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const prevPin = config.pins[(idx - 1 + config.pins.length) % config.pins.length];
+      if (prevPin) openPin(prevPin.id);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openPin(config.pins[idx].id);
+    }
+  };
+
+  const activePin = config.pins.find((p) => p.id === activeId) || null;
+  const visitedCount = config.pins.filter((p) => visited.has(p.id)).length;
+  const pct = config.pins.length > 0 ? Math.round((visitedCount / config.pins.length) * 100) : 0;
 
   return (
-    <section className="rounded-xl border border-blue-200 dark:border-blue-900/50 bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-900 dark:to-blue-950/20 p-5 sm:p-6 my-4" aria-label={config.title || 'Interacción de pines'}>
-      {config.title && <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">{config.title}</h3>}
-      {config.instruction && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{config.instruction}</p>}
+    <section
+      className="rounded-2xl border border-cyan-200/80 dark:border-cyan-900/50 bg-gradient-to-br from-slate-50 via-white to-cyan-50/50 dark:from-[#0B1120] dark:via-[#0F172A] dark:to-cyan-950/20 p-5 sm:p-6 my-4 shadow-xs"
+      aria-label={config.title || 'Interacción de pines'}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
+            <Shield className="w-3.5 h-3.5" aria-hidden="true" />
+            Capas de Protección
+          </span>
+          {config.title && (
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 mt-0.5">
+              {config.title}
+            </h3>
+          )}
+          {config.instruction && (
+            <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              {config.instruction}
+            </p>
+          )}
+        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-200">
+          {visitedCount}/{config.pins.length} niveles
+          {allVisited && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
+        </span>
+      </div>
 
-      <div className="mt-5 flex flex-wrap justify-center gap-6 sm:gap-10">
-        {config.pins.map((pin) => {
+      <div className="mt-3 h-1 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-500 transition-all duration-300"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+
+      <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {config.pins.map((pin, idx) => {
           const isVisited = visited.has(pin.id);
           const isActive = activeId === pin.id;
+          const accent = getPinAccent(pin.icon);
+
           return (
-            <div key={pin.id} className="flex flex-col items-center gap-2 w-28 sm:w-32">
-              <button
-                type="button"
-                onClick={() => openPin(pin.id)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPin(pin.id); } }}
-                aria-pressed={isActive}
-                aria-label={`${pin.title}${isVisited ? ', visitado' : ', sin visitar'}`}
-                className={`relative w-20 h-20 sm:w-24 sm:h-24 rounded-full border-4 flex items-center justify-center transition-all focus:outline-none focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-700 ${isActive ? 'border-blue-500 bg-white dark:bg-slate-800 shadow-lg scale-105' : 'border-blue-900/20 bg-white dark:bg-slate-800 hover:border-blue-400 hover:shadow-md'}`}
-              >
-                <PinIcon icon={pin.icon} />
+            <button
+              key={pin.id}
+              type="button"
+              onClick={() => openPin(pin.id)}
+              onKeyDown={(e) => handleKeyNav(idx, e)}
+              aria-pressed={isActive}
+              aria-label={`${pin.title}${isVisited ? ', visitado' : ', sin visitar'}`}
+              className={`relative rounded-xl border-2 p-4 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2.5 transition-all focus:outline-none focus:ring-4 focus:ring-cyan-300 dark:focus:ring-cyan-700 ${
+                isActive
+                  ? `${accent.ring} shadow-md`
+                  : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:border-cyan-300 dark:hover:border-cyan-700 hover:shadow-xs'
+              }`}
+            >
+              <div className="relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 shrink-0 shadow-xs">
+                <PinEmblem icon={pin.icon} active={isActive} />
                 {isVisited && (
-                  <span className="absolute -top-1 -right-1 bg-white dark:bg-slate-900 rounded-full">
-                    <CheckCircle2 className="w-6 h-6 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                  <span className="absolute -top-1.5 -right-1.5 bg-white dark:bg-slate-900 rounded-full">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                   </span>
                 )}
-              </button>
-              <span className={`text-sm font-semibold text-center ${isActive ? 'text-blue-700 dark:text-blue-300' : 'text-slate-700 dark:text-slate-200'}`}>{pin.title}</span>
-            </div>
+              </div>
+              <div className="min-w-0 text-left sm:text-center">
+                <span className="block text-[10px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  Nivel {idx + 1}
+                </span>
+                <span
+                  className={`text-sm font-bold ${
+                    isActive
+                      ? 'text-slate-900 dark:text-white'
+                      : 'text-slate-700 dark:text-slate-200'
+                  }`}
+                >
+                  {pin.title}
+                </span>
+              </div>
+            </button>
           );
         })}
       </div>
 
-      <div className="mt-5 min-h-[72px]">
+      <div className="mt-4 min-h-[84px]">
         {activePin ? (
-          <div className="rounded-lg border border-blue-200 dark:border-blue-800 bg-white dark:bg-slate-900 p-4 text-sm text-slate-700 dark:text-slate-200 shadow-sm">
-            <p className="font-semibold text-blue-800 dark:text-blue-300 mb-1">{activePin.title}</p>
-            <p>{activePin.text}</p>
+          <div
+            className={`rounded-xl border border-slate-200 dark:border-slate-700/80 border-l-4 ${getPinAccent(activePin.icon).bar} bg-white dark:bg-slate-900/90 p-4 text-sm text-slate-700 dark:text-slate-200 shadow-xs`}
+          >
+            <div className="flex items-center gap-2 mb-1.5">
+              <span
+                className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${getPinAccent(activePin.icon).badge}`}
+              >
+                Nivel {activePin.title}
+              </span>
+            </div>
+            <p className="leading-relaxed">{activePin.text}</p>
           </div>
         ) : (
-          <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-700 p-4 text-sm text-slate-500 dark:text-slate-400 text-center">
-            Selecciona un pin para ver la información.
+          <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-4 text-sm text-slate-500 dark:text-slate-400 text-center">
+            Selecciona un nivel para explorar su alcance.
           </div>
         )}
-      </div>
-
-      <div className="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-        <span>{visitedCount} de {config.pins.length} visitados</span>
-        {allVisited && <span className="font-semibold text-emerald-600 dark:text-emerald-400">✓ Completado</span>}
       </div>
     </section>
   );

@@ -35,6 +35,7 @@ import {
   Pencil,
   PlayCircle,
   Search,
+  ShieldCheck,
   Sparkles,
   Terminal,
   User,
@@ -59,6 +60,7 @@ import { ExcelScreenInterfaceViewer } from './ExcelScreenInterfaceViewer';
 import { ExcelF4ReferenceViewer } from './ExcelF4ReferenceViewer';
 import { ExcelFormulaEditor } from './ExcelFormulaEditor';
 import { ModuleQuizPanel } from './ModuleQuizPanel';
+import { getAppSheetFallbackQuiz } from '../data/appsheetModuleQuizzes';
 import { getTopicSimulatorMeta } from './ExcelTopicSimulator';
 import { getSqlPlaygroundConfig } from '../data/sqlPlaygroundConfigs';
 import type { FormulaMode, SimulatorExternalPreset } from './ExcelSimulator3D';
@@ -95,6 +97,7 @@ import { NarrativeCarousel } from './NarrativeCarousel';
 import { FlipCardGroup } from './FlipCard';
 import { getLessonInteractions } from '../data/lessonInteractions';
 import { CyberInteractiveLesson } from './CyberInteractiveLesson';
+import { ActivityRenderer } from './activities/ActivityRenderer';
 import { LogicOperatorSimulator } from './LogicOperatorSimulator';
 import { CompletionCelebration, type CelebrationEvent } from './CompletionCelebration';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
@@ -336,14 +339,39 @@ function MaterialsTab({
                       <span className="hidden sm:inline">Ver</span>
                     </button>
                   )}
-                  <a
-                    href={mat.url}
-                    download={mat.name}
-                    title="Descargar imagen"
-                    className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-blue-600 dark:hover:text-blue-400"
-                  >
-                    <Download className="w-4 h-4" />
-                  </a>
+                  {matUrl ? (
+                    <a
+                      href={matUrl}
+                      download={mat.name}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Descargar imagen"
+                      className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-blue-600 dark:hover:text-blue-400"
+                    >
+                      <Download className="w-4 h-4" />
+                    </a>
+                  ) : null}
+                </div>
+              </div>
+            );
+          }
+          const hasUrl = matUrl.trim().length > 0;
+          if (!hasUrl) {
+            return (
+              <div
+                key={mat.id}
+                className="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 px-4 py-3 opacity-75"
+              >
+                <span className="text-slate-400 dark:text-slate-500">
+                  {getMaterialIcon(mat.type)}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 truncate">
+                    {mat.name}
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    {typeLabel[mat.type] ?? 'Archivo'} · URL no disponible
+                  </p>
                 </div>
               </div>
             );
@@ -351,11 +379,11 @@ function MaterialsTab({
           return (
           <a
             key={mat.id}
-            href={mat.url}
+            href={matUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="group flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 px-4 py-3 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-all"
-            download={!isHtml && mat.sizeByte > 0 ? mat.name : undefined}
+            download={!isHtml ? mat.name : undefined}
           >
             <span className={isHtml ? 'text-emerald-600 dark:text-emerald-400' : 'text-blue-600 dark:text-blue-400'}>
               {getMaterialIcon(mat.type)}
@@ -449,8 +477,9 @@ export const CoursePlayerView: React.FC = () => {
     if (!activeCourse) return null;
     const real = enrollments.find((e) => e.courseId === activeCourse.id);
     if (real) return real;
-    // En modo estudiante no se crea un preview sintético: sin inscripción real no hay acceso
-    if (isAdmin && !viewAsStudent) {
+    // Admin/instructor puede previsualizar en modo estudiante con inscripción sintética
+    // (los permisos de estudiante se aplican vía viewAsStudent en los checks de acceso)
+    if (isAdmin) {
       return {
         id: `preview_${activeCourse.id}`,
         courseId: activeCourse.id,
@@ -681,6 +710,7 @@ export const CoursePlayerView: React.FC = () => {
   const isExcelCourse = activeCourse?.id === 'excel-basico-05';
   const isAiAgentsCourse = activeCourse?.id === 'agentes-ia-sin-codigo-01';
   const isSqlCourse = activeCourse?.id === 'sql-bases-datos-desde-cero-01';
+  const isCyberCourse = activeCourse?.id === 'introduccion-ciberseguridad-01';
   const sqlPlaygroundConfig = useMemo(
     () => (isSqlCourse ? getSqlPlaygroundConfig(currentLesson?.module?.id) : null),
     [isSqlCourse, currentLesson?.module?.id]
@@ -1560,7 +1590,7 @@ export const CoursePlayerView: React.FC = () => {
                       {meta?.simulatorName || mod.title}
                     </p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                      {meta?.toolsLabel || `${mod.durationMinutes} min`}
+                      {meta?.toolsLabel || `${(Number(mod.durationMinutes) || 0) > 0 ? mod.durationMinutes : (mod.lessons || []).reduce((acc, l) => acc + (Number(l.durationMinutes) || 0), 0)} min`}
                     </p>
                   </button>
 
@@ -1597,6 +1627,84 @@ export const CoursePlayerView: React.FC = () => {
                     </button>
                   )}
                 </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Cybersecurity Module Roadmap Hub */}
+      {!zenMode && isCyberCourse && activeCourse.modules.length > 0 && (
+        <section
+          aria-label="Ruta del programa de Ciberseguridad"
+          className="rounded-xl border border-cyan-200/80 dark:border-cyan-900/50 bg-gradient-to-br from-white via-cyan-50/30 to-slate-50 dark:from-[#0B1120] dark:via-[#0F172A] dark:to-cyan-950/20 p-3.5 sm:p-4 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <ShieldCheck className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
+              <h2 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                Ruta de Ciberseguridad · Módulos Interactivos, Laboratorios y Evaluación CNCS
+              </h2>
+            </div>
+            <span className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+              {activeCourse.modules.findIndex((m) => m.id === currentLesson.module.id) + 1}/{activeCourse.modules.length} módulos
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            {activeCourse.modules.map((mod, mIdx) => {
+              const modProg = moduleProgression.moduleMetaById.get(mod.id);
+              const isCurrentMod = currentLesson.module.id === mod.id;
+              const isLockedMod = !isModuleUnlocked(mod.id);
+              const firstLessonId = mod.lessons[0]?.id;
+              const doneCount = modProg?.doneCount ?? 0;
+              const totalCount = modProg?.totalCount ?? mod.lessons.length;
+              const modPct = Math.round((doneCount / Math.max(1, totalCount)) * 100);
+
+              return (
+                <button
+                  key={mod.id}
+                  type="button"
+                  onClick={() => firstLessonId && selectLesson(firstLessonId)}
+                  className={`rounded-lg border p-2.5 text-left flex flex-col justify-between gap-1.5 transition-colors ${
+                    isCurrentMod
+                      ? 'border-cyan-500 bg-cyan-50/80 dark:bg-cyan-950/35 shadow-xs'
+                      : isLockedMod
+                      ? 'border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 opacity-75'
+                      : 'border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 hover:border-cyan-300 dark:hover:border-cyan-700'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1 text-[11px] w-full">
+                    <span
+                      className={`font-mono font-bold ${
+                        isCurrentMod
+                          ? 'text-cyan-700 dark:text-cyan-300'
+                          : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      M{mIdx}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-mono tabular-nums text-[10px] text-slate-500 dark:text-slate-400">
+                      {isLockedMod && <Lock className="w-3 h-3 text-amber-500 shrink-0" />}
+                      {doneCount}/{totalCount}
+                    </span>
+                  </div>
+                  <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 line-clamp-2 leading-snug">
+                    {mod.title}
+                  </p>
+                  <div className="h-1 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden mt-0.5">
+                    <div
+                      className={`h-full rounded-full transition-all ${
+                        modPct === 100
+                          ? 'bg-emerald-500'
+                          : isCurrentMod
+                          ? 'bg-cyan-500'
+                          : 'bg-slate-400 dark:bg-slate-600'
+                      }`}
+                      style={{ width: `${modPct}%` }}
+                    />
+                  </div>
+                </button>
               );
             })}
           </div>
@@ -1641,6 +1749,12 @@ export const CoursePlayerView: React.FC = () => {
                     {isAiAgentsCourse && activeAiModuleMeta && (
                       <span className="text-amber-200/95 text-[11px] font-semibold">
                         · Simulador {activeAiModuleMeta.moduleNum}: {activeAiModuleMeta.simulatorName}
+                      </span>
+                    )}
+                    {isCyberCourse && (
+                      <span className="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-[11px] font-semibold inline-flex items-center gap-1">
+                        <ShieldCheck className="w-3 h-3 text-cyan-300" />
+                        <span>{isAnyExamLesson(currentLesson.content || '') ? 'Evaluación CNCS' : 'Cyber Lab Interactivo'}</span>
                       </span>
                     )}
                     {(currentLesson.videoUrl || currentLesson.type === 'video') && (
@@ -1862,9 +1976,25 @@ export const CoursePlayerView: React.FC = () => {
                     transition={{ duration: shouldReduceMotion ? 0 : 0.18 }}
                     className="lesson-content space-y-4"
                   >
-                    <div className="border-l-2 border-blue-600 dark:border-cyan-400 bg-blue-50/50 dark:bg-blue-950/20 pl-3.5 pr-3 py-2.5">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-blue-700 dark:text-cyan-300 mb-1">
-                        <Lightbulb className="w-4 h-4 shrink-0" />
+                    <div
+                      className={`border-l-2 pl-3.5 pr-3 py-2.5 rounded-r-lg ${
+                        isCyberCourse
+                          ? 'border-cyan-600 dark:border-cyan-400 bg-cyan-50/60 dark:bg-cyan-950/25'
+                          : 'border-blue-600 dark:border-cyan-400 bg-blue-50/50 dark:bg-blue-950/20'
+                      }`}
+                    >
+                      <div
+                        className={`flex items-center gap-2 text-xs font-semibold mb-1 ${
+                          isCyberCourse
+                            ? 'text-cyan-700 dark:text-cyan-300'
+                            : 'text-blue-700 dark:text-cyan-300'
+                        }`}
+                      >
+                        {isCyberCourse ? (
+                          <ShieldCheck className="w-4 h-4 shrink-0" />
+                        ) : (
+                          <Lightbulb className="w-4 h-4 shrink-0" />
+                        )}
                         <span>Objetivo de la lección</span>
                       </div>
                       <p className="text-sm font-medium text-slate-800 dark:text-slate-100 leading-snug">
@@ -1893,7 +2023,7 @@ export const CoursePlayerView: React.FC = () => {
                       const lessonInteractions = !cncsExam ? getLessonInteractions(activeCourse.id, currentLesson.id) : [];
                       const replaceMiniEval = lessonInteractions.some((x) => x.placement === 'replace-minievaluacion');
                       const displayContent = replaceMiniEval
-                        ? content.replace(/(^|\n)###\s*Mini-evaluación[\s\S]*$/i, '\n').trimEnd()
+                        ? content.replace(/(^|\n)###\s*(?:Repasa:\s*)?Mini-evaluaci[oó]n[\s\S]*$/i, '\n').trimEnd()
                         : content;
                       const hasInlineComparisonSim = isComparisonSimulatorSource(content);
                       const hasInlineSiChallengeSim = isSiChallengeSimulatorSource(content);
@@ -2064,15 +2194,29 @@ export const CoursePlayerView: React.FC = () => {
                             />
                           ) : (
                             (() => {
-                              // Curso Intro Ciberseguridad: render interactivo (acordeón + narrativa)
+                              // Curso Intro Ciberseguridad: render interactivo (acordeón + narrativa + lectura continua)
                               if (activeCourse.id === 'introduccion-ciberseguridad-01') {
                                 const hasSimOrIframe = /(\[\[?simulador:|<iframe\b)/i.test(displayContent);
                                 if (!hasSimOrIframe) {
+                                  const hasExternalFlipCards = lessonInteractions.some(
+                                    (x) => x.interaction.type === 'flip-cards'
+                                  );
                                   return (
                                     <CyberInteractiveLesson
                                       content={displayContent}
                                       lessonId={currentLesson.id}
                                       storageKey={`${activeCourse.id}__${currentLesson.id}`}
+                                      hasExternalFlipCards={hasExternalFlipCards}
+                                      onPreviewImage={(img) =>
+                                        setLightboxImage({
+                                          id: `cyber-img-${currentLesson.id}`,
+                                          name: img.alt || currentLesson.title,
+                                          url: img.url,
+                                          type: 'image',
+                                          sizeByte: 0,
+                                          uploadedAt: '',
+                                        })
+                                      }
                                     />
                                   );
                                 }
@@ -2516,6 +2660,21 @@ export const CoursePlayerView: React.FC = () => {
                         </div>
                       );
                     })()}
+
+                    {/* Actividades interactivas configurables */}
+                    {Array.isArray(currentLesson.activities) && currentLesson.activities.length > 0 && (
+                      <div className="space-y-4">
+                        {currentLesson.activities.map((activity) => (
+                          <ActivityRenderer
+                            key={activity.id}
+                            activity={activity}
+                            userId={user?.uid || 'anon'}
+                            courseId={activeCourse.id}
+                            lessonId={currentLesson.id}
+                          />
+                        ))}
+                      </div>
+                    )}
 
                     {/* Videos complementarios adjuntos a la lección */}
                     {(() => {
@@ -3186,6 +3345,7 @@ export const CoursePlayerView: React.FC = () => {
             const quizEnabled = currentLesson.module.quizEnabled !== false;
             const hasQuizQuestions =
               (currentLesson.module.questions ?? []).length > 0 ||
+              getAppSheetFallbackQuiz(currentLesson.module.id).length > 0 ||
               Boolean((currentLesson.module as any).quizQuestion?.trim?.());
 
             if (!quizEnabled || !hasQuizQuestions) return null;
@@ -3400,6 +3560,34 @@ export const CoursePlayerView: React.FC = () => {
                                   SIM
                                 </span>
                               )}
+                            {isCyberCourse && (() => {
+                              const lInteractions = getLessonInteractions(activeCourse.id, lesson.id);
+                              const isExam = isAnyExamLesson(lesson.content || '');
+                              const hasLab = lInteractions.some((x) => x.interaction.type === 'guided-lab');
+                              const hasMapOrDiagram = lInteractions.some(
+                                (x) =>
+                                  x.interaction.type === 'hotspot' ||
+                                  x.interaction.type === 'diagram' ||
+                                  x.interaction.type === 'pins'
+                              );
+                              const badgeLabel = isExam ? 'EXAM' : hasLab ? 'LAB' : hasMapOrDiagram ? 'INTERACT' : null;
+                              if (!badgeLabel) return null;
+                              return (
+                                <span
+                                  className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                                    lessonLocked
+                                      ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                                      : active
+                                        ? 'bg-white/20 text-white'
+                                        : isExam
+                                          ? 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300'
+                                          : 'bg-cyan-100 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300'
+                                  }`}
+                                >
+                                  {badgeLabel}
+                                </span>
+                              );
+                            })()}
                             <span className={`font-mono tabular-nums text-[10px] ${active && !lessonLocked ? 'text-blue-100' : 'text-slate-400'}`}>
                               {lesson.durationMinutes}m
                             </span>

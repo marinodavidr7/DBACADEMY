@@ -48,7 +48,7 @@ export const CookieBanner: React.FC<{ onOpenLegal?: () => void }> = ({ onOpenLeg
     <div className="fixed bottom-0 inset-x-0 z-[60] p-3 sm:p-4 safe-pb">
       <div className="mx-auto max-w-4xl rounded-xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur shadow-lg p-4 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
         <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200">
-          Usamos almacenamiento local y cookies estrictamente necesarias para operar DB Academy (Ley 172-13). Puedes aceptar todas, limitar a las necesarias o{' '}
+          Usamos almacenamiento local y cookies estrictamente necesarias para operar DB Academy R.D (Ley 172-13). Puedes aceptar todas, limitar a las necesarias o{' '}
           <button
             type="button"
             onClick={onOpenLegal}

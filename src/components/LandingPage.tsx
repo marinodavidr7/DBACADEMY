@@ -84,13 +84,31 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [giftCart, setGiftCart] = useState<CartItem[]>([]);
   const [giftCartOpen, setGiftCartOpen] = useState(false);
   const giftCartCount = giftCart.reduce((sum, item) => sum + item.qty, 0);
-  const openGiftStore = () => setGiftStoreOpen(true);
-  const closeGiftStore = () => setGiftStoreOpen(false);
+  const openGiftStore = () => {
+    setGiftCartOpen(false);
+    setGiftStoreOpen(true);
+  };
+  const closeGiftStore = () => {
+    setGiftStoreOpen(false);
+    setGiftCartOpen(false);
+  };
+  const handleNavAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (!giftStoreOpen) return;
+    e.preventDefault();
+    closeGiftStore();
+    window.requestAnimationFrame(() => {
+      window.location.hash = href;
+      const target = document.querySelector(href);
+      if (target instanceof HTMLElement) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  };
 
   useEffect(() => {
     if (!giftStoreOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setGiftStoreOpen(false);
+      if (e.key === 'Escape') { setGiftStoreOpen(false); setGiftCartOpen(false); }
     };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -147,7 +165,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   };
 
   return (
-    <div id="top" className="min-h-[100dvh] overflow-x-hidden bg-[var(--dba-bg-canvas)] text-[var(--dba-text-primary)] relative">
+    <div id="top" className="min-h-[100dvh] overflow-x-clip [overflow-x:clip] bg-[var(--dba-bg-canvas)] text-[var(--dba-text-primary)] relative">
       {/* Efecto de Nieve (Canvas interactivo suave en Modo Navidad) */}
       {isChristmas && config.showSnow && <SnowEffect />}
 
@@ -175,7 +193,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <header className="sticky top-0 z-40 border-b border-zinc-800/90 bg-[var(--dba-bg-hero)]/95 backdrop-blur text-zinc-100 safe-pt transition-colors">
         <Container>
           <div className="flex h-16 items-center justify-between gap-6">
-            <a href="#top" className="flex items-center whitespace-nowrap shrink-0 group">
+            <a href="#top" onClick={(e) => handleNavAnchorClick(e, '#top')} className="flex items-center whitespace-nowrap shrink-0 group">
               <BrandLogo
                 size="md"
                 surface="dark"
@@ -192,6 +210,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <a
                   key={link.href}
                   href={link.href}
+                  onClick={(e) => handleNavAnchorClick(e, link.href)}
                   className="hover:text-amber-300 transition-colors whitespace-nowrap"
                 >
                   {link.label}
@@ -383,7 +402,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     {normalizarUrlImagen(featuredCourse?.coverImage) ? (
                       <img
                         src={normalizarUrlImagen(featuredCourse?.coverImage)}
-                        alt="Campus DB Academy"
+                        alt="Campus DB Academy R.D"
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     ) : (
@@ -1002,7 +1021,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         </div>
 
                         <p className="text-[11px] text-[var(--dba-text-secondary)] leading-relaxed">
-                          Al registrarte confirmas tu interés en ingresar a la comunidad de aprendizaje de DB Academy y aceptas nuestras políticas de uso y tratamiento de datos.
+                          Al registrarte confirmas tu interés en ingresar a la comunidad de aprendizaje de DB Academy R.D y aceptas nuestras políticas de uso y tratamiento de datos.
                         </p>
 
                         <div className="flex items-center gap-3 pt-2">
@@ -1232,16 +1251,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           className="fixed inset-0 z-[35] bg-[var(--dba-bg-canvas)]"
         >
           <div className="absolute inset-0 overflow-y-auto pt-[calc(4rem+env(safe-area-inset-top))]">
-            <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-5 lg:px-8 2xl:px-10 pt-4 flex justify-end">
-              <button
-                type="button"
-                onClick={closeGiftStore}
-                className="inline-flex items-center gap-2 min-h-[40px] px-3 py-2 rounded-lg text-sm font-medium text-[var(--dba-text-secondary)] hover:text-[var(--dba-text-primary)] hover:bg-[var(--dba-bg-surface)] transition-colors"
-                aria-label="Cerrar tienda"
-              >
-                <X className="w-4 h-4" />
-                <span>Cerrar tienda</span>
-              </button>
+            <div className="sticky top-0 z-[70] bg-[var(--dba-bg-canvas)]/95 backdrop-blur border-b border-[var(--dba-border)]">
+              <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 h-14 flex items-center justify-between gap-4">
+                <h2 className="text-base sm:text-lg font-bold text-[var(--dba-text-primary)] truncate">Tienda de gift cards</h2>
+                <button
+                  type="button"
+                  onClick={closeGiftStore}
+                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg text-[var(--dba-text-secondary)] hover:text-[var(--dba-text-primary)] hover:bg-[var(--dba-bg-surface)] transition-colors"
+                  aria-label="Cerrar tienda"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
             <div className="pb-10">
               <GiftCardStoreSection

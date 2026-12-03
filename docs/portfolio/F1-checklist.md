@@ -1,4 +1,4 @@
-# Portafolio DB Academy - F1 Checklist (DB/RLS/Storage)
+# Portafolio DB Academy R.D - F1 Checklist (DB/RLS/Storage)
 
 Estado: borrador implementado en `supabase/migrations/0007_portfolio.sql`. No aplicado a producción todavía.
 
@@ -9,8 +9,8 @@ Estado: borrador implementado en `supabase/migrations/0007_portfolio.sql`. No ap
 - [x] Foto de perfil: estudiante puede subir imagen o pegar URL; proyectos/certificados externos por URL imagen; admin puede subir assets directos.
 - [x] Nombre completo editable.
 - [x] URL pública `https://portfolio.dbacademy.com/{slug}`.
-- [x] Edición en app portafolio; DB Academy solo enlace/resumen.
-- [x] Opción A: certificados DB Academy auto-vinculados al emitir; crea portafolio privado si no existe.
+- [x] Edición en app portafolio; DB Academy R.D solo enlace/resumen.
+- [x] Opción A: certificados DB Academy R.D auto-vinculados al emitir; crea portafolio privado si no existe.
 - [x] Admin también tiene portafolio.
 
 ## 2. Artefactos F1
@@ -33,14 +33,14 @@ Estado: borrador implementado en `supabase/migrations/0007_portfolio.sql`. No ap
 ## 4. Reglas críticas a validar antes de aplicar
 - [ ] `portfolio_certificates`: no aceptar PDF (`file_type='image'` + validación backend MIME/content-type).
 - [ ] `portfolio_certificates`: source `dbacademy` requiere `dbacademy_certificate_id`; `external` requiere `image_url`.
-- [ ] Unique parcial DB Academy: un certificado DB Academy no se duplica en el mismo portafolio.
+- [ ] Unique parcial DB Academy R.D: un certificado DB Academy R.D no se duplica en el mismo portafolio.
 - [ ] `slug` único y formato `a-z0-9-`.
 - [ ] Auto-sync Opción A: upsert idempotente al emitir certificado.
 
 ## 5. RLS / Auth - riesgo importante
 - [ ] Confirmar estrategia de auth para app portafolio. Las políticas owner usan `auth.uid()::text`.
   - Si la app usa **Supabase Auth**, encaja directo.
-  - Si la app usa **Firebase Auth** (como DB Academy hoy), se necesita backend/service role o intercambio de token/JWT compatible con Supabase RLS.
+  - Si la app usa **Firebase Auth** (como DB Academy R.D hoy), se necesita backend/service role o intercambio de token/JWT compatible con Supabase RLS.
 - [ ] Admin: operaciones admin por backend con `service_role` o claim JWT explícito. No depender solo de `users.role`.
 
 ## 6. Storage (pendiente aplicar)
@@ -53,6 +53,6 @@ Estado: borrador implementado en `supabase/migrations/0007_portfolio.sql`. No ap
 ## 7. Siguientes fases
 - [ ] F2: App `dbacademy-portfolio` (Next.js), auth, perfil, slug, página pública.
 - [ ] F3: CRUD experiencia/proyectos/educación/skills/links.
-- [ ] F4: Certificados DB Academy auto-sync + externos URL/Drive sin PDF.
-- [ ] F5: Integración DB Academy (CTA, resumen, auto-link al emitir).
+- [ ] F4: Certificados DB Academy R.D auto-sync + externos URL/Drive sin PDF.
+- [ ] F5: Integración DB Academy R.D (CTA, resumen, auto-link al emitir).
 - [ ] F6: QA/SEO/seguridad/moderación.

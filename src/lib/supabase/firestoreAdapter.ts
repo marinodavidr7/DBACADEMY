@@ -283,10 +283,10 @@ export async function getDocs(q: CollectionQuery, signal?: AbortSignal): Promise
 /* --------------------------------- refs --------------------------------- */
 
 // Writes routed through server API (service_role). Payments/enrollments/users_private allow self-service on server.
-const ADMIN_WRITE_TABLES = new Set(['courses', 'gift_cards', 'gift_card_redemptions', 'payments', 'enrollments', 'users_private']);
+const ADMIN_WRITE_TABLES = new Set(['courses', 'gift_cards', 'gift_card_redemptions', 'payments', 'enrollments', 'users_private', 'referrals', 'referral_settings']);
 
 const SERVER_TABLES = new Set([
-  'gift_cards', 'gift_card_redemptions', 'enrollments', 'payments', 'certificates', 'users_private',
+  'gift_cards', 'gift_card_redemptions', 'enrollments', 'payments', 'certificates', 'users_private', 'referrals', 'referral_settings',
 ]);
 const isAdminUser = (): boolean => isAuthorizedAdminEmail(auth.currentUser?.email);
 
@@ -340,6 +340,11 @@ async function fetchCachedAdminList(path: string, errorPrefix: string, signal?: 
     }
     if (!res.ok) throw new Error(`${errorPrefix} failed: ${await adminError(res)}`);
     clearRateLimitState();
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (!contentType.includes('application/json')) {
+      const preview = (await res.text().catch(() => '')).slice(0, 120);
+      throw new Error(`${errorPrefix} failed: la respuesta del servidor no es JSON (${res.status} ${contentType || 'sin content-type'}). Ruta: ${path}. ${preview ? `Inicio: ${preview}` : ''}`.trim());
+    }
     const rows = (await res.json()) as Row[];
     adminListCache.set(path, { ts: Date.now(), rows });
     return rows;

@@ -64,20 +64,20 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
 
   useEffect(() => {
     if (status === 'found' && cert) {
-      document.title = `Certificado verificado · ${cert.courseTitle} — DB Academy`;
+      document.title = `Certificado verificado · ${cert.courseTitle} — DB Academy R.D`;
       trackEvent('certificate_verified_view', {
         verification_code: cert.verificationCode,
         course_id: cert.courseId,
       });
     } else if (status === 'not_found') {
-      document.title = 'Certificado no encontrado — DB Academy';
+      document.title = 'Certificado no encontrado — DB Academy R.D';
     }
   }, [status, cert]);
 
   const verifyUrl = cert ? getCertificateVerificationUrl(cert) : '';
   const shareText = cert
-    ? `Verifica el certificado de ${cert.studentName} en ${cert.courseTitle} — DB Academy`
-    : 'Verificación de certificado — DB Academy';
+    ? `Verifica el certificado de ${cert.studentName} en ${cert.courseTitle} — DB Academy R.D`
+    : 'Verificación de certificado — DB Academy R.D';
 
   const copyLink = async () => {
     if (!verifyUrl) return;
@@ -95,7 +95,7 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
     if (!verifyUrl) return;
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'Certificado verificado — DB Academy', text: shareText, url: verifyUrl });
+        await navigator.share({ title: 'Certificado verificado — DB Academy R.D', text: shareText, url: verifyUrl });
         trackEvent('certificate_share', { method: 'native', verification_code: cert?.verificationCode });
         return;
       } catch {
@@ -124,7 +124,7 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-mono uppercase tracking-widest text-blue-600 dark:text-blue-400">DB Academy</p>
+            <p className="text-[11px] font-mono uppercase tracking-widest text-blue-600 dark:text-blue-400">DB Academy R.D</p>
             <h1 className="text-xl sm:text-2xl font-bold mt-1">Verificación de Certificado</h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 break-all">Código consultado: <span className="font-mono">{code}</span></p>
           </div>
@@ -134,7 +134,7 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
         {loading && (
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-8 flex items-center justify-center gap-3 text-sm text-slate-500 dark:text-slate-400">
             <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
-            <span>Consultando registro oficial en DB Academy...</span>
+            <span>Consultando registro oficial en DB Academy R.D...</span>
           </div>
         )}
 
@@ -180,7 +180,7 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
                 </div>
                 <div className="flex flex-wrap gap-2 pt-1">
                   <a href="/" className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 min-h-[40px]">
-                    Explorar cursos en DB Academy
+                    Explorar cursos en DB Academy R.D
                   </a>
                   <a href={verifyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 min-h-[40px]">
                     Abrir enlace público
@@ -206,8 +206,8 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
           <div className="rounded-2xl border border-red-200 dark:border-red-900/50 bg-red-50/60 dark:bg-red-950/20 p-8 text-center space-y-3">
             <XCircle className="w-10 h-10 text-red-500 mx-auto" />
             <p className="font-bold text-red-700 dark:text-red-300">Certificado no válido</p>
-            <p className="text-xs text-red-600 dark:text-red-400">No se encontró ninguna credencial oficial registrada en DB Academy con el código proporcionado.</p>
-            <a href="/" className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 min-h-[40px]">Ir a DB Academy</a>
+            <p className="text-xs text-red-600 dark:text-red-400">No se encontró ninguna credencial oficial registrada en DB Academy R.D con el código proporcionado.</p>
+            <a href="/" className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 min-h-[40px]">Ir a DB Academy R.D</a>
           </div>
         )}
       </div>

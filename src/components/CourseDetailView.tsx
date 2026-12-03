@@ -21,6 +21,7 @@ import type { Course } from '../types';
 import { formatCurrency } from '../utils/currency';
 import { CheckoutModal } from './CheckoutModal';
 import { RedeemGiftCardModal } from './RedeemGiftCardModal';
+import { StudentReferralsCard } from './StudentReferralsCard';
 import { CourseProgressBar } from './ui/CourseProgressBar';
 import { normalizarUrlImagen } from '../utils/imageUtils';
 
@@ -76,6 +77,7 @@ export const CourseDetailView: React.FC = () => {
   const isEnrolled = Boolean(enrollment);
   const hasInstructorAccess = isAdmin;
   const isExcelCourse = course.id === 'excel-basico-05';
+  const isCyberCourse = course.id === 'introduccion-ciberseguridad-01';
 
   const prereqCourses = useMemo(() => {
     if (!course?.prerequisites || course.prerequisites.length === 0) return [];
@@ -92,7 +94,11 @@ export const CourseDetailView: React.FC = () => {
     });
   }, [prereqCourses, enrollments, certificates, isAdmin]);
 
-  const totalMinutes = course.modules.reduce((acc, m) => acc + (m.durationMinutes || 0), 0);
+  const getModuleMinutes = (m: Course['modules'][number]) => {
+    const fromLessons = (m.lessons || []).reduce((acc, l) => acc + (Number(l.durationMinutes) || 0), 0);
+    return (Number(m.durationMinutes) || 0) > 0 ? Number(m.durationMinutes) : fromLessons;
+  };
+  const totalMinutes = course.modules.reduce((acc, m) => acc + getModuleMinutes(m), 0);
   const totalHours = Math.max(1, Math.round((totalMinutes / 60) * 10) / 10);
 
   const levelLabel = (lvl: Course['level']) => {
@@ -246,7 +252,7 @@ export const CourseDetailView: React.FC = () => {
                       0{idx + 1}. {mod.title}
                     </p>
                     <p className="text-xs text-[var(--dba-text-secondary)] tabular-nums">
-                      {mod.lessons.length} lecciones · {mod.durationMinutes} min
+                      {mod.lessons.length} lecciones · {getModuleMinutes(mod)} min
                     </p>
                   </div>
                 </div>
@@ -286,7 +292,7 @@ export const CourseDetailView: React.FC = () => {
                       </div>
                       <div className="flex items-center gap-3 shrink-0">
                         <span className="hidden sm:inline text-xs font-mono tabular-nums text-[var(--dba-text-secondary)]">
-                          {mod.lessons.length} lecciones · {mod.durationMinutes} min
+                          {mod.lessons.length} lecciones · {getModuleMinutes(mod)} min
                         </span>
                         <ChevronDown
                           className={`w-4 h-4 text-zinc-400 transition-transform ${
@@ -426,6 +432,8 @@ export const CourseDetailView: React.FC = () => {
               </button>
             )}
 
+            <StudentReferralsCard variant="course" course={course} />
+
             <ul className="pt-4 border-t border-[var(--dba-border)] space-y-3 text-xs text-[var(--dba-text-secondary)]">
               {prereqCourses.length > 0 && (
                 <li className="flex items-center gap-2.5">
@@ -452,6 +460,12 @@ export const CourseDetailView: React.FC = () => {
                 <li className="flex items-center gap-2.5">
                   <Box className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>Laboratorio práctico y Simulador 3D interactivo</span>
+                </li>
+              )}
+              {isCyberCourse && (
+                <li className="flex items-center gap-2.5">
+                  <ShieldCheck className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
+                  <span>Laboratorios guiados, diagramas interactivos y simulador CNCS</span>
                 </li>
               )}
               <li className="flex items-center gap-2.5">

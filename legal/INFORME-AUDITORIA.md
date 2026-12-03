@@ -1,4 +1,4 @@
-# Informe de cumplimiento legal — DB Academy (Cátedra LMS) — 2026-11-25
+# Informe de cumplimiento legal — DB Academy R.D (Cátedra LMS) — 2026-11-25
 
 > **Actualización de cierre del módulo legal (25-nov-2026):** los seis documentos en `legal/` pasan de borrador a versión oficial, se sincronizan en `public/legal/`, se registran con hash SHA-256 real, se auto-hospedan las fuentes y se completan los flujos de consentimiento, ARCO, cookies y takedown en la aplicación. Quedan como responsabilidad del titular la verificación de los datos societarios y la revisión final por abogado dominicano colegiado y contador.
 
@@ -9,7 +9,7 @@
 - Estado general (25-nov-2026): **Riesgo medio, pendiente de validación formal**. Los textos legales y los flujos básicos de consentimiento, derechos ARCO, cookies y retiro de contenido ya están documentados e implementados; subsisten (i) la verificación de la identidad registral del operador, (ii) el espejo servidor de la evidencia de consentimiento y (iii) el visto bueno profesional y fiscal.
 
 ## Contexto asumido (completar)
-- Operador (datos propuestos en los documentos, **pendientes de confirmación registral**): DB Academy, S.R.L. / David Batista, RNC 1-32-84920-1, Av. 27 de Febrero No. 492, Santo Domingo, Distrito Nacional. Correos: `contacto@`, `privacidad@`, `soporte@`, `legal@`, `pagos@` y `seguridad@dbacademy.edu.do`. Verificar RNC y domicilio ante DGII/Registro Mercantil antes de publicar.
+- Operador (datos propuestos en los documentos, **pendientes de confirmación registral**): DB Academy R.D, S.R.L. / David Batista, RNC 1-32-84920-1, Av. 27 de Febrero No. 492, Santo Domingo, Distrito Nacional. Correos: `contacto@`, `privacidad@`, `soporte@`, `legal@`, `pagos@` y `seguridad@dbacademy.edu.do`. Verificar RNC y domicilio ante DGII/Registro Mercantil antes de publicar.
 - Jurisdicción objetivo: República Dominicana. `[VERIFICAR CON ABOGADO]` si hay usuarios/pagos desde otros países (UE/RGPD, EE.UU., etc.).
 - Modelo: LMS SaaS (cursos, inscripciones, pagos, certificados, foros, calendario, tareas, notas E2EE, panel admin).
 - Datos tratados: cuenta (nombre, email, foto, UID), perfil/preferencias, progreso, pagos, certificados, envíos de tareas, foros, eventos de calendario, notas cifradas E2EE, API keys/webhooks, gift cards/cupones.

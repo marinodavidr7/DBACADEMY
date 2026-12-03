@@ -56,6 +56,8 @@ export const GiftCardStoreSection: React.FC<Props> = ({ courses, cart, onCartCha
   const acceptedTermsRef = useRef(acceptedTerms);
 
   const cartCount = useMemo(() => cart.reduce((sum, item) => sum + item.qty, 0), [cart]);
+  const cartCurrency = cart.length > 0 ? cart[0].currency : 'USD';
+  const cartTotalCents = useMemo(() => cart.reduce((sum, item) => sum + item.priceCents * item.qty, 0), [cart]);
 
   const addToCart = (course: Course, openCart = false) => {
     onCartChange((prev) => {
@@ -212,7 +214,7 @@ export const GiftCardStoreSection: React.FC<Props> = ({ courses, cart, onCartCha
 
   return (
     <section id="gift-cards" className="bg-[var(--dba-bg-canvas)] text-[var(--dba-text-primary)]">
-      <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-5 lg:px-8 2xl:px-10 pt-6 sm:pt-8 pb-12 sm:pb-14">
+      <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 sm:pt-8 pb-12 sm:pb-14">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center rounded-2xl border border-[var(--dba-border)] bg-[var(--dba-bg-surface)] p-5 sm:p-6 shadow-sm mb-6">
           <div>
             <p className="text-[11px] font-bold tracking-[0.18em] uppercase text-[var(--dba-accent-ink)] mb-2">Tienda de Gift Cards</p>
@@ -392,9 +394,9 @@ export const GiftCardStoreSection: React.FC<Props> = ({ courses, cart, onCartCha
         </div>
 
         {cartOpen && (
-          <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Carrito de Gift Cards">
+          <div className="fixed inset-x-0 bottom-0 top-[calc(7.5rem+env(safe-area-inset-top))] z-[60]" role="dialog" aria-modal="true" aria-label="Carrito de Gift Cards">
             <div className="absolute inset-0 bg-black/55 backdrop-blur-[2px]" onClick={() => onCartOpenChange(false)} />
-            <aside ref={cartDrawerRef} tabIndex={-1} className="absolute inset-x-0 bottom-0 top-0 sm:inset-y-0 sm:left-auto sm:right-0 sm:w-full sm:max-w-[480px] bg-[var(--dba-bg-surface)] border-t sm:border-t-0 sm:border-l border-[var(--dba-border)] shadow-2xl flex flex-col max-h-[100dvh] outline-none">
+            <aside ref={cartDrawerRef} tabIndex={-1} className="absolute inset-x-0 bottom-0 top-0 sm:inset-y-0 sm:left-auto sm:right-0 sm:w-full sm:max-w-[480px] bg-[var(--dba-bg-surface)] border-t sm:border-t-0 sm:border-l border-[var(--dba-border)] shadow-2xl flex flex-col max-h-[calc(100dvh-7.5rem-env(safe-area-inset-top))] outline-none">
               <div className="px-5 py-5 border-b border-[var(--dba-border)] bg-[linear-gradient(180deg,var(--dba-bg-elevated),var(--dba-bg-surface))] shrink-0">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
@@ -503,7 +505,7 @@ export const GiftCardStoreSection: React.FC<Props> = ({ courses, cart, onCartCha
                     <p className="text-xs text-[var(--dba-text-secondary)]">{selectedCourse ? selectedCourse.title : 'Selecciona una Gift Card'}</p>
                   </div>
                   <span className="text-xl font-extrabold text-[var(--dba-text-primary)]">
-                    {selectedCourse ? formatCurrency(selectedCourse.priceCents, selectedCourse.currency) : (cart.length > 0 && Array.from(new Set(cart.map((i) => i.currency))).length === 1 ? formatCurrency(cart[0].priceCents, cart[0].currency) : formatCurrency(0, 'USD'))}
+                    {formatCurrency(cartCount > 0 ? cartTotalCents : 0, cartCurrency)}
                   </span>
                 </div>
                 {error && <p className="text-sm text-red-600 dark:text-red-400 break-words [overflow-wrap:anywhere]">{error}</p>}

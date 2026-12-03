@@ -1,5 +1,5 @@
 export const DAVID_SIGNER_NAME = 'David';
-export const DAVID_SIGNER_TITLE = 'Director Académico · DB Academy';
+export const DAVID_SIGNER_TITLE = 'Director Académico · DB Academy R.D';
 
 export const DAVID_SIGNATURE_VIEWBOX = '0 0 260 88';
 

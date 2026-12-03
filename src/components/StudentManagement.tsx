@@ -795,7 +795,7 @@ export const StudentManagement: React.FC<StudentManagementProps> = ({
 
     void exportTableToPdf(
       'db-academy-student-management',
-      'Gestión de Estudiantes · DB Academy',
+      'Gestión de Estudiantes · DB Academy R.D',
       `Generado: ${new Date().toLocaleDateString('es-DO')} · ${filteredStudents.length} estudiantes`,
       ['Estudiante', 'Correo', 'Curso', 'Progreso', 'Estudio', 'Última actividad', 'Estado'],
       flatRows

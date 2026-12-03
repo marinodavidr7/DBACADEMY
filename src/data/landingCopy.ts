@@ -153,7 +153,7 @@ export const LANDING_COPY = {
   final: {
     title: 'Tu próximo curso empieza aquí',
     subtitle: 'Entra a la plataforma, elige un programa y empieza a avanzar hoy mismo.',
-    primary: 'Entrar a DB Academy',
+    primary: 'Entrar a DB Academy R.D',
     secondary: 'Ver el catálogo',
   },
   footer: {

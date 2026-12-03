@@ -1,7 +1,7 @@
-# Política de Cancelación, Reembolsos y Garantía de Satisfacción — DB Academy
+# Política de Cancelación, Reembolsos y Garantía de Satisfacción — DB Academy R.D
 
 > **CUMPLIMIENTO CON LA LEY NO. 358-05 DE PROTECCIÓN AL CONSUMIDOR (PRO CONSUMIDOR):**  
-> La presente política norma los términos y plazos aplicables a la cancelación de servicios, solicitudes de reembolso y ejercicio de garantías para todos los productos educativos digitales comercializados por **DB Academy**.  
+> La presente política norma los términos y plazos aplicables a la cancelación de servicios, solicitudes de reembolso y ejercicio de garantías para todos los productos educativos digitales comercializados por **DB Academy R.D**.  
 > **Versión oficial:** `v1.1-2026` · **Última actualización:** 25 de noviembre de 2026.
 
 ---
@@ -15,7 +15,7 @@ De conformidad con los Artículos 33 y 81 de la Ley No. 358-05:
 ---
 
 ## 2. Garantía de Satisfacción de Siete (7) Días
-Para brindar total confianza y respaldo a nuestros estudiantes, DB Academy otorga una **Garantía Incondicional de Satisfacción de siete (7) días calendario**, contados a partir del momento exacto del perfeccionamiento de la compra.
+Para brindar total confianza y respaldo a nuestros estudiantes, DB Academy R.D otorga una **Garantía Incondicional de Satisfacción de siete (7) días calendario**, contados a partir del momento exacto del perfeccionamiento de la compra.
 
 ### Condiciones de Elegibilidad para el Reembolso:
 El estudiante tendrá derecho al 100% del reintegro de su dinero siempre que cumpla con las siguientes condiciones objetivas:
@@ -49,7 +49,7 @@ No procederá la devolución económica en los siguientes casos:
    * Código de recibo o referencia de pago (Stripe, Mercado Pago, Lemon Squeezy o PayPal).
    * Breve exposición del motivo de insatisfacción (a fines de retroalimentación pedagógica).
 2. **Respuesta y Acreditación:** 
-   * DB Academy validará la solicitud en un plazo máximo de **tres (3) días laborables**.
+   * DB Academy R.D validará la solicitud en un plazo máximo de **tres (3) días laborables**.
    * Una vez aprobado el reembolso, la instrucción bancaria se emite al mismo medio de pago de origen.
    * Los fondos se reflejan habitualmente en el estado de cuenta del comprador entre **cinco (5) y diez (10) días laborables**, dependiendo de la entidad bancaria emisora de la tarjeta en República Dominicana o el extranjero.
 

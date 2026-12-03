@@ -114,7 +114,7 @@ export function isCncsExamLesson(content: string): boolean {
   return /###\s*Las \d+ preguntas/i.test(content) && /###\s*Clave de respuestas/i.test(content);
 }
 
-/** Detecta formato DB Academy: "Cuestionario..." con preguntas numeradas, opciones a)/b)/c)/d) y "Respuesta: x. ..." */
+/** Detecta formato DB Academy R.D: "Cuestionario..." con preguntas numeradas, opciones a)/b)/c)/d) y "Respuesta: x. ..." */
 export function isDbAcademyQuizLesson(content: string): boolean {
   const hasNumbered = /^\d+\.\s+/m.test(content);
   const hasRespuesta = /Respuesta:\s*[a-dA-D]/i.test(content);
@@ -155,7 +155,7 @@ export function parseDbAcademyQuiz(content: string, title = ''): CncsExam | null
     totalQuestions: total,
     timeMinutes: timeMatch ? Number(timeMatch[1]) : 20,
     questions,
-    source: 'DB Academy',
+    source: 'DB Academy R.D',
   };
 }
 

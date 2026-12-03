@@ -27,7 +27,7 @@ export function buildLinkedInAddCertUrl(badge: DigitalBadge): string {
   const params = new URLSearchParams({
     startTask: 'CERTIFICATION_NAME',
     name: badge.title,
-    organizationName: 'DB Academy',
+    organizationName: 'DB Academy R.D',
     issueYear: String(badge.issueYear),
     issueMonth: String(badge.issueMonth),
     certUrl: badge.verificationUrl,
@@ -41,7 +41,7 @@ export function buildLinkedInShareFeedUrl(badge: DigitalBadge): string {
 }
 
 export function buildSuggestedPostText(badge: DigitalBadge): string {
-  return `🎓 ¡Orgulloso de compartir que he obtenido la insignia oficial de "${badge.title}" en DB Academy! 🚀\n\nVerificación criptográfica: ${badge.verificationUrl}\n\n#DBAcademy #FormaciónTécnica #Certificación #${badge.categoryTag} #EducaciónDigital`;
+  return `🎓 ¡Orgulloso de compartir que he obtenido la insignia oficial de "${badge.title}" en DB Academy R.D! 🚀\n\nVerificación criptográfica: ${badge.verificationUrl}\n\n#DBAcademy #FormaciónTécnica #Certificación #${badge.categoryTag} #EducaciónDigital`;
 }
 
 export function computeUserBadges(
@@ -68,7 +68,7 @@ export function computeUserBadges(
       id: `badge_${cert.id}`,
       code: cert.verificationCode,
       title: cert.courseTitle,
-      subtitle: 'Certificación Profesional DB Academy',
+      subtitle: 'Certificación Profesional DB Academy R.D',
       description: 'Ha completado el 100% de los módulos teóricos, laboratorios prácticos y evaluaciones con verificación criptográfica SHA-256.',
       category: 'Certificación Oficial',
       categoryTag: 'ExcelAvanzado',
@@ -101,7 +101,7 @@ export function computeUserBadges(
       category: 'Productividad & Datos',
       categoryTag: 'ExcelSpecialist',
       studentName,
-      instructorName: 'Equipo DB Academy',
+      instructorName: 'Equipo DB Academy R.D',
       issueDate: issueDateStr,
       issueYear: currentYear,
       issueMonth: currentMonth,
@@ -128,7 +128,7 @@ export function computeUserBadges(
     category: 'Ingeniería de Hojas de Cálculo',
     categoryTag: 'FormulaMaster',
     studentName,
-    instructorName: 'Equipo DB Academy',
+    instructorName: 'Equipo DB Academy R.D',
     issueDate: issueDateStr,
     issueYear: currentYear,
     issueMonth: currentMonth,
@@ -316,7 +316,7 @@ export function computeUserBadges(
       category: spec.category,
       categoryTag: spec.categoryTag,
       studentName,
-      instructorName: 'Equipo DB Academy',
+      instructorName: 'Equipo DB Academy R.D',
       issueDate: issueDateStr,
       issueYear: currentYear,
       issueMonth: currentMonth,
@@ -341,7 +341,7 @@ export function computeUserBadges(
     category: 'Ciberseguridad',
     categoryTag: 'CyberSecurity',
     studentName,
-    instructorName: 'Equipo DB Academy',
+    instructorName: 'Equipo DB Academy R.D',
     issueDate: issueDateStr,
     issueYear: currentYear,
     issueMonth: currentMonth,
@@ -359,13 +359,13 @@ export function computeUserBadges(
   badges.push({
     id: 'badge_early_pioneer',
     code: pioneerCode,
-    title: 'Pionero de DB Academy 2026',
+    title: 'Pionero de DB Academy R.D 2026',
     subtitle: 'Miembro Fundador de la Comunidad Técnica',
     description: 'Reconocimiento otorgado a los primeros profesionales que impulsan el aprendizaje técnico interactivo y colaborativo.',
     category: 'Comunidad & Liderazgo',
     categoryTag: 'TechCommunity',
     studentName,
-    instructorName: 'Dirección DB Academy',
+    instructorName: 'Dirección DB Academy R.D',
     issueDate: issueDateStr,
     issueYear: currentYear,
     issueMonth: currentMonth,
@@ -374,7 +374,7 @@ export function computeUserBadges(
     theme: 'blue',
     unlocked: true,
     progressPercent: 100,
-    criteria: 'Formar parte activa del lanzamiento de DB Academy.',
+    criteria: 'Formar parte activa del lanzamiento de DB Academy R.D.',
     iconType: 'sparkles',
   });
 

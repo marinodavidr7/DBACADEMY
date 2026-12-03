@@ -2,54 +2,224 @@ import React, { useEffect, useState } from 'react';
 import { Award, Check, CheckCircle2, Copy, ExternalLink, FileDown, Loader2, ShieldCheck, X } from 'lucide-react';
 import { usePlatform } from '../context/PlatformContext';
 import type { Certificate } from '../types';
-import { exportCertificatePdf, formatCertificateDate } from '../utils/export';
+import { exportCertificatePdf, formatCertificateIsoDate } from '../utils/export';
 import { generateCertificateQrDataUrl, getCertificateVerificationUrl } from '../utils/qr';
 
+const CERT_BG_SRC = '/assets/aistudio/certificado-bg.jpg';
 const CERT_LOGO_SRC = '/assets/aistudio/certificado-logo.png';
 const DEFAULT_SIGNATURE_SRC = '/assets/aistudio/certificado-firma-default.png';
 
 const CERTIFICATE_CSS = `
-.dba-cert-root { container-type: inline-size; width: 100%; max-width: 846px; margin: 0 auto; }
+.dba-cert-root { container-type: inline-size; width: 100%; max-width: 999px; margin: 0 auto; }
 .dba-cert-root .certificate {
-  width: 100%; max-width: 846px; margin: 0 auto;
-  aspect-ratio: 846 / 691;
-  padding: 3.8cqw 6cqw 0;
-  display: flex; flex-direction: column; align-items: center; text-align: center;
-  background: linear-gradient(180deg, var(--cert-paper-top), var(--cert-paper-bottom));
-  border: 1px solid #d9dde6; border-radius: 12px;
-  container-type: normal;
-  color: var(--cert-ink);
-  font-family: var(--cert-body);
+  width: 100%;
+  aspect-ratio: 999 / 707;
   position: relative;
   overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  color: #111827;
+  font-family: var(--cert-body);
 }
-.dba-cert-root .logo { height: 12.4cqw; width: auto; display: block; }
-.dba-cert-root .title { margin: 2.2cqw 0 0; font-family: var(--cert-head); font-weight: 600; font-size: 2.6cqw; letter-spacing: .06em; color: var(--cert-ink); }
-.dba-cert-root .certifies { margin: 3.6cqw 0 0; font-size: 1.65cqw; color: var(--cert-muted); font-family: var(--cert-body); }
-.dba-cert-root .name { margin: .6cqw 0 0; font-family: var(--cert-head); font-weight: 700; font-size: 3.9cqw; line-height: 1.15; color: var(--cert-ink); overflow-wrap: anywhere; word-break: break-word; max-width: 100%; }
-.dba-cert-root .statement { margin: 1.7cqw 0 0; max-width: 56cqw; font-size: 1.75cqw; line-height: 1.6; color: var(--cert-muted); font-family: var(--cert-body); }
-.dba-cert-root .course { margin: 1.9cqw 0 0; max-width: 80cqw; font-family: var(--cert-head); font-weight: 600; font-size: 2.25cqw; line-height: 1.25; color: var(--cert-ink); overflow-wrap: anywhere; word-break: break-word; }
-.dba-cert-root .sig-line strong { display: block; margin-bottom: .3cqw; color: var(--cert-ink); font-weight: 600; font-size: 1.6cqw; }
-.dba-cert-root .signatures {
-  margin-top: 4.4cqw; width: 100%;
-  display: flex; justify-content: center; gap: 14.7cqw; align-items: flex-start;
+.dba-cert-root .cert-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
 }
-.dba-cert-root .sig-col { width: 28.4cqw; display: flex; flex-direction: column; align-items: center; }
-.dba-cert-root .top { width: 100%; height: 11.2cqw; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; }
-.dba-cert-root .sig-img { height: 8.4cqw; width: auto; max-width: 100%; object-fit: contain; display: block; margin-bottom: -2.4cqw; position: relative; z-index: 1; }
-.dba-cert-root .date-value { height: 6cqw; margin: 0; padding-top: 2.5cqw; font-weight: 600; font-size: 2cqw; line-height: 1.15; color: var(--cert-ink); font-family: var(--cert-body); }
-.dba-cert-root .sig-line { width: 100%; border-top: 1px solid var(--cert-line); padding-top: 1.1cqw; font-size: 1.45cqw; color: var(--cert-muted); font-family: var(--cert-body); }
-.dba-cert-root .verify-text { margin-top: 2.6cqw; text-align: center; }
-.dba-cert-root .verify-label { font-size: 1.45cqw; color: var(--cert-muted); font-family: var(--cert-body); }
-.dba-cert-root .verify-code { margin: .7cqw 0; font-family: var(--cert-mono); font-weight: 500; font-size: 2.05cqw; letter-spacing: .04em; color: var(--cert-ink); }
-.dba-cert-root .verify-cta { font-size: 1.3cqw; font-weight: 600; letter-spacing: .05em; color: var(--cert-ink); font-family: var(--cert-body); }
-.dba-cert-root .qr { margin-top: 1.8cqw; width: 12.1cqw; height: 12.1cqw; padding: .9cqw; background: #fff; border: 1px solid #e1e5ee; border-radius: 9px; box-shadow: 0 2px 8px rgba(17,26,44,.08); }
-.dba-cert-root .qr img { width: 100%; height: 100%; display: block; }
-.dba-cert-root .hash { margin: auto 0 0; padding-bottom: 3.2cqw; padding-top: 1.6cqw; font-family: var(--cert-mono); font-size: 1.28cqw; color: #55607a; word-break: break-all; line-height: 1.4; }
-@page { size: 210mm 171.5mm; margin: 0; }
+.dba-cert-root .cert-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 4.1cqw 7.4cqw 4.8cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-sizing: border-box;
+}
+.dba-cert-root .cert-uuid {
+  position: absolute;
+  top: 6.2cqw;
+  right: 7.5cqw;
+  font-family: var(--cert-body);
+  font-size: 1.18cqw;
+  line-height: 1.5;
+  padding: 0.2cqw 0;
+  font-weight: 400;
+  color: #374151;
+  letter-spacing: 0.01em;
+  max-width: 36cqw;
+  text-align: right;
+  word-break: break-all;
+}
+.dba-cert-root .logo {
+  height: 12.2cqw;
+  width: auto;
+  display: block;
+  margin: 0 auto;
+  object-fit: contain;
+}
+.dba-cert-root .title {
+  margin: 1.5cqw 0 0;
+  font-family: var(--cert-serif);
+  font-weight: 500;
+  font-size: 3.05cqw;
+  letter-spacing: 0.015em;
+  line-height: 1.15;
+  color: #0b1d48;
+  text-transform: uppercase;
+}
+.dba-cert-root .certifies {
+  margin: 1.7cqw 0 0;
+  font-family: var(--cert-body);
+  font-weight: 500;
+  font-size: 1.65cqw;
+  color: #1f2937;
+}
+.dba-cert-root .name {
+  margin: 1.3cqw 0 0;
+  font-family: var(--cert-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 3.35cqw;
+  line-height: 1.15;
+  color: #0b1d48;
+  max-width: 82cqw;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.dba-cert-root .statement {
+  margin: 1.35cqw auto 0;
+  max-width: 59cqw;
+  font-family: var(--cert-serif);
+  font-weight: 400;
+  font-size: 1.72cqw;
+  line-height: 1.75;
+  color: #374151;
+  text-align: left;
+}
+.dba-cert-root .course {
+  margin: 1.5cqw auto 0;
+  max-width: 82cqw;
+  font-family: var(--cert-serif);
+  font-weight: 600;
+  font-size: 2.25cqw;
+  line-height: 1.3;
+  color: #111827;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.dba-cert-root .footer {
+  margin-top: auto;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 30cqw 1fr 15.5cqw 7cqw 13cqw;
+  align-items: end;
+  padding: 0 0.8cqw 0.4cqw;
+  box-sizing: border-box;
+}
+.dba-cert-root .sig-col {
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-left: 1.4cqw;
+}
+.dba-cert-root .sig-img {
+  height: 7.4cqw;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+  margin-bottom: -1.7cqw;
+  position: relative;
+  z-index: 1;
+}
+.dba-cert-root .sig-line {
+  width: 100%;
+  border-top: 1px solid #c5a75e;
+  padding-top: 0.65cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.dba-cert-root .sig-name {
+  font-family: var(--cert-serif);
+  font-weight: 700;
+  font-size: 1.48cqw;
+  letter-spacing: 0.02em;
+  color: #111827;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+.dba-cert-root .sig-role {
+  margin-top: 0.35cqw;
+  font-family: var(--cert-body);
+  font-weight: 400;
+  font-size: 1.42cqw;
+  color: #1f2937;
+}
+.dba-cert-root .date-col {
+  grid-column: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-bottom: 1.5cqw;
+}
+.dba-cert-root .date-value {
+  font-family: var(--cert-body);
+  font-weight: 600;
+  font-size: 1.48cqw;
+  line-height: 1.35;
+  color: #111827;
+  padding-bottom: 0.7cqw;
+  white-space: nowrap;
+}
+.dba-cert-root .date-line {
+  width: 100%;
+  border-top: 1px solid #c5a75e;
+  padding-top: 0.5cqw;
+  font-family: var(--cert-serif);
+  font-size: 1.3cqw;
+  color: #374151;
+}
+.dba-cert-root .qr-col {
+  grid-column: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.dba-cert-root .verify-label {
+  font-family: var(--cert-body);
+  font-size: 1.32cqw;
+  color: #374151;
+  margin-bottom: 0.6cqw;
+}
+.dba-cert-root .qr {
+  width: 11.8cqw;
+  height: 11.8cqw;
+  background: #ffffff;
+}
+.dba-cert-root .qr img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+@page { size: 297mm 210mm; margin: 0; }
 @media print {
-  .dba-cert-root { max-width: none; width: 210mm; }
-  .dba-cert-root .certificate { border: 0; border-radius: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .dba-cert-root { max-width: none; width: 297mm; }
+  .dba-cert-root .certificate { border: 0; border-radius: 0; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 `;
 
@@ -73,70 +243,69 @@ export const CertificateDocumentCard: React.FC<CertificateDocumentProps> = ({
     };
   }, [certificate.id, certificate.verificationCode]);
 
-  const instructorName = certificate.instructorName?.trim() || 'Instructor DB Academy';
+  const instructorName = certificate.instructorName?.trim() || 'Javier Punil Ramirez';
   const signatureSrc = (certificate as Certificate & { instructorSignatureUrl?: string }).instructorSignatureUrl || DEFAULT_SIGNATURE_SRC;
-  const issuedDate = formatCertificateDate(certificate.issuedAt);
+  const issuedDate = formatCertificateIsoDate(certificate.issuedAt);
+  const displayUuid = certificate.verificationCode || certificate.id;
 
   return (
     <div
       className="dba-cert-root"
       style={{
-        ['--cert-ink' as string]: '#111a2c',
-        ['--cert-muted' as string]: '#475069',
-        ['--cert-line' as string]: '#8a93a6',
-        ['--cert-paper-top' as string]: '#ffffff',
-        ['--cert-paper-bottom' as string]: '#f1f4f9',
-        ['--cert-head' as string]: '"IBM Plex Sans", "Inter", system-ui, "Segoe UI", Arial, sans-serif',
+        ['--cert-serif' as string]: '"Lora", Georgia, "Times New Roman", serif',
         ['--cert-body' as string]: '"Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif',
-        ['--cert-mono' as string]: '"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace',
       }}
     >
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link
-        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap"
         rel="stylesheet"
       />
       <style>{CERTIFICATE_CSS}</style>
-      <main className="certificate" aria-label={`Certificado ${certificate.verificationCode}`}>
-        <img className="logo" src={CERT_LOGO_SRC} alt="DB Academy" />
+      <main className="certificate" aria-label={`Certificado ${displayUuid}`}>
+        <img className="cert-bg" src={CERT_BG_SRC} alt="" aria-hidden="true" />
+        <div className="cert-inner">
+          <div className="cert-uuid">{displayUuid}</div>
 
-        <h1 className="title">CERTIFICADO OFICIAL DE FINALIZACIÓN</h1>
+          <img className="logo" src={CERT_LOGO_SRC} alt="DB Academy" />
 
-        <p className="certifies">Se certifica que / This certifies that</p>
-        <p className="name">{certificate.studentName}</p>
+          <h1 className="title">CERTIFICADO OFICIAL DE FINALIZACIÓN</h1>
 
-        <p className="statement">ha completado satisfactoriamente el 100% de los módulos, prácticas y evaluaciones del programa:</p>
-        <p className="course">{certificate.courseTitle}</p>
+          <p className="certifies">Se certifica que / This certifies that</p>
+          <p className="name">{certificate.studentName}</p>
 
-        <div className="signatures">
-          <div className="sig-col">
-            <div className="top">
+          <p className="statement">
+            ha completado satisfactoriamente el 100% de los módulos, prácticas y evaluaciones del programa:
+          </p>
+          <p className="course">{certificate.courseTitle}</p>
+
+          <div className="footer">
+            <div className="sig-col">
               <img className="sig-img" src={signatureSrc} alt={`Firma de ${instructorName}`} crossOrigin="anonymous" />
-              <div className="sig-line"><strong>{instructorName}</strong>Instructor · DB Academy</div>
+              <div className="sig-line">
+                <strong className="sig-name">{instructorName}</strong>
+                <span className="sig-role">Instructor · DB Academy R.D</span>
+              </div>
             </div>
-            <div className="verify-text">
-              <div className="verify-label">Código de Verificación</div>
-              <div className="verify-code">{certificate.verificationCode}</div>
-              <div className="verify-cta">ESCANEA PARA VERIFICAR</div>
-            </div>
-          </div>
-          <div className="sig-col">
-            <div className="top">
+
+            <div className="date-col">
               <div className="date-value">{issuedDate}</div>
-              <div className="sig-line">Fecha de Emisión</div>
+              <div className="date-line">Fecha de Emisión</div>
             </div>
-            <div className="qr">
-              {qrDataUrl ? (
-                <img src={qrDataUrl} alt={`Código QR de verificación ${certificate.verificationCode}`} />
-              ) : (
-                <div style={{ width: '100%', height: '100%' }} aria-hidden="true" />
-              )}
+
+            <div className="qr-col">
+              <div className="verify-label">Verification:</div>
+              <div className="qr">
+                {qrDataUrl ? (
+                  <img src={qrDataUrl} alt={`Código QR de verificación ${displayUuid}`} />
+                ) : (
+                  <div style={{ width: '100%', height: '100%' }} aria-hidden="true" />
+                )}
+              </div>
             </div>
           </div>
         </div>
-
-        <p className="hash">DB Academy Firma Digital SHA-256 {certificate.hashSignature}</p>
       </main>
     </div>
   );
@@ -245,7 +414,7 @@ export const CertificatePreviewModal: React.FC<CertificatePreviewModalProps> = (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 pt-1">
           <span className="inline-flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-            <span>Incluye QR verificable directamente contra la base de datos de DB Academy</span>
+            <span>Incluye QR verificable directamente contra la base de datos de DB Academy R.D</span>
           </span>
           <div className="flex items-center gap-3">
             <button

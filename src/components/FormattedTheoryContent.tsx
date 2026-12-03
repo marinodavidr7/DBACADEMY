@@ -52,6 +52,48 @@ function renderInlineNodes(line: string, keyPrefix: string): React.ReactNode[] {
   });
 }
 
+function parseTableCells(row: string): string[] {
+  return row
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((cell) => cell.trim());
+}
+
+function isTableSeparatorRow(line: string): boolean {
+  const cells = parseTableCells(line);
+  return cells.length > 0 && cells.every((c) => /^:?-{2,}:?$/.test(c));
+}
+
+function getCalloutTone(text: string): {
+  container: string;
+  accent: string;
+} {
+  if (/^(?:⚠️|❌|alerta|peligro|cuidado|mal\b)/i.test(text)) {
+    return {
+      container: 'border-rose-300 dark:border-rose-800/70 bg-rose-50/80 dark:bg-rose-950/25 text-rose-950 dark:text-rose-100',
+      accent: 'border-l-4 border-l-rose-500',
+    };
+  }
+  if (/^(?:✅|bien\b|buena pr[aá]ctica|soluci[oó]n)/i.test(text)) {
+    return {
+      container: 'border-emerald-300 dark:border-emerald-800/70 bg-emerald-50/80 dark:bg-emerald-950/25 text-emerald-950 dark:text-emerald-100',
+      accent: 'border-l-4 border-l-emerald-500',
+    };
+  }
+  if (/^(?:💡|🛡️|nota|importante|consejo|tip|recuerda|clave)/i.test(text)) {
+    return {
+      container: 'border-cyan-300 dark:border-cyan-800/70 bg-cyan-50/80 dark:bg-cyan-950/25 text-slate-900 dark:text-cyan-100',
+      accent: 'border-l-4 border-l-cyan-600 dark:border-l-cyan-400',
+    };
+  }
+  return {
+    container: 'border-amber-200 dark:border-amber-800/60 bg-amber-50/60 dark:bg-amber-950/20 text-slate-800 dark:text-slate-100',
+    accent: 'border-l-4 border-l-[var(--dba-accent)]',
+  };
+}
+
 export const FormattedTheoryContent: React.FC<FormattedTheoryContentProps> = ({
   text,
   zenMode = false,
@@ -61,6 +103,8 @@ export const FormattedTheoryContent: React.FC<FormattedTheoryContentProps> = ({
   let paragraphBuf: string[] = [];
   let bulletBuf: string[] = [];
   let orderedBuf: string[] = [];
+  let quoteBuf: string[] = [];
+  let tableBuf: string[] = [];
   let codeBuf: string[] = [];
   let inCode = false;
 
@@ -111,14 +155,90 @@ export const FormattedTheoryContent: React.FC<FormattedTheoryContentProps> = ({
     orderedBuf = [];
   };
 
+  const flushQuote = () => {
+    if (quoteBuf.length === 0) return;
+    const joined = quoteBuf.join(' ').trim();
+    const tone = getCalloutTone(joined);
+    blocks.push(
+      <blockquote
+        key={`bq-${blocks.length}`}
+        className={`rounded-r-xl border px-4 py-3 ${tone.container} ${tone.accent} ${textSizeClass}`}
+      >
+        {quoteBuf.map((line, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && <br />}
+            {renderInlineNodes(line, `bq-${blocks.length}-${i}`)}
+          </React.Fragment>
+        ))}
+      </blockquote>
+    );
+    quoteBuf = [];
+  };
+
+  const flushTable = () => {
+    if (tableBuf.length === 0) return;
+    if (tableBuf.length >= 2 && isTableSeparatorRow(tableBuf[1])) {
+      const headers = parseTableCells(tableBuf[0]);
+      const rows = tableBuf.slice(2).map(parseTableCells);
+      blocks.push(
+        <div
+          key={`tbl-${blocks.length}`}
+          className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/80 shadow-xs"
+        >
+          <table className="w-full border-collapse text-left text-xs sm:text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/80">
+                {headers.map((h, i) => (
+                  <th
+                    key={i}
+                    className="px-3.5 py-2.5 font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap"
+                  >
+                    {renderInlineNodes(h, `th-${blocks.length}-${i}`)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800">
+              {rows.map((cells, rIdx) => (
+                <tr
+                  key={rIdx}
+                  className="odd:bg-white even:bg-slate-50/50 dark:odd:bg-slate-900/40 dark:even:bg-slate-800/30"
+                >
+                  {headers.map((_, cIdx) => (
+                    <td
+                      key={cIdx}
+                      className="px-3.5 py-2.5 text-slate-700 dark:text-slate-200 align-top"
+                    >
+                      {renderInlineNodes(cells[cIdx] || '', `td-${blocks.length}-${rIdx}-${cIdx}`)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    } else {
+      paragraphBuf.push(...tableBuf);
+      flushParagraph();
+    }
+    tableBuf = [];
+  };
+
+  const flushNonCode = () => {
+    flushParagraph();
+    flushBullets();
+    flushOrdered();
+    flushQuote();
+    flushTable();
+  };
+
   for (const rawLine of lines) {
     const line = rawLine.trimEnd();
     const trimmed = line.trim();
 
     if (trimmed.startsWith('```')) {
-      flushParagraph();
-      flushBullets();
-      flushOrdered();
+      flushNonCode();
       if (inCode) {
         blocks.push(
           <pre
@@ -142,18 +262,20 @@ export const FormattedTheoryContent: React.FC<FormattedTheoryContentProps> = ({
     }
 
     if (trimmed === '') {
-      flushParagraph();
-      flushBullets();
-      flushOrdered();
+      flushNonCode();
+      continue;
+    }
+
+    if (/^(?:-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+      flushNonCode();
+      blocks.push(<hr key={`hr-${blocks.length}`} className="my-2 border-slate-200 dark:border-slate-800" />);
       continue;
     }
 
     const legacyHeading = trimmed.match(/^===\s*(.+?)\s*===$/);
     const mdHeading = trimmed.match(/^(#{1,4})\s+(.+)$/);
     if (legacyHeading || mdHeading) {
-      flushParagraph();
-      flushBullets();
-      flushOrdered();
+      flushNonCode();
       const titleText = legacyHeading ? legacyHeading[1] : mdHeading![2];
       const level = mdHeading ? mdHeading[1].length : 3;
       const headingClass =
@@ -168,9 +290,29 @@ export const FormattedTheoryContent: React.FC<FormattedTheoryContentProps> = ({
       continue;
     }
 
+    if (trimmed.startsWith('|') && trimmed.includes('|', 1)) {
+      flushParagraph();
+      flushBullets();
+      flushOrdered();
+      flushQuote();
+      tableBuf.push(trimmed);
+      continue;
+    }
+
+    if (/^>\s?/.test(trimmed)) {
+      flushParagraph();
+      flushBullets();
+      flushOrdered();
+      flushTable();
+      quoteBuf.push(trimmed.replace(/^>\s?/, ''));
+      continue;
+    }
+
     if (/^[•\-*]\s+/.test(trimmed)) {
       flushParagraph();
       flushOrdered();
+      flushQuote();
+      flushTable();
       bulletBuf.push(trimmed.replace(/^[•\-*]\s+/, ''));
       continue;
     }
@@ -178,18 +320,20 @@ export const FormattedTheoryContent: React.FC<FormattedTheoryContentProps> = ({
     if (/^\d+\.\s+/.test(trimmed)) {
       flushParagraph();
       flushBullets();
+      flushQuote();
+      flushTable();
       orderedBuf.push(trimmed.replace(/^\d+\.\s+/, ''));
       continue;
     }
 
     flushBullets();
     flushOrdered();
+    flushQuote();
+    flushTable();
     paragraphBuf.push(trimmed);
   }
 
-  flushParagraph();
-  flushBullets();
-  flushOrdered();
+  flushNonCode();
   if (inCode && codeBuf.length > 0) {
     blocks.push(
       <pre

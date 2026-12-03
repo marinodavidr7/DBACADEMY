@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2, Mail, Save, User } from 'lucide-react';
 import { usePlatform } from '../context/PlatformContext';
 import { AuthGateNotice } from './AuthGateNotice';
+import { StudentReferralsCard } from './StudentReferralsCard';
 
 export const UserAccountView: React.FC = () => {
   const { user, profile, authenticatedEmail, updateUserProfile, t } = usePlatform();
@@ -99,6 +100,8 @@ export const UserAccountView: React.FC = () => {
           </button>
         </div>
       </form>
+
+      <StudentReferralsCard variant="full" />
     </div>
   );
 };

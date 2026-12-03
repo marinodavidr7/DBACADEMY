@@ -89,6 +89,34 @@ export function formatCertificateDate(issuedAt?: unknown): string {
   return format(new Date());
 }
 
+export function formatCertificateIsoDate(issuedAt?: unknown): string {
+  const toYmd = (date: Date) => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  };
+  if (!issuedAt) return toYmd(new Date());
+  if (issuedAt instanceof Date) {
+    return Number.isNaN(issuedAt.getTime()) ? toYmd(new Date()) : toYmd(issuedAt);
+  }
+  if (typeof issuedAt === 'object' && issuedAt !== null) {
+    const maybeTs = issuedAt as { toDate?: () => Date; seconds?: number };
+    if (typeof maybeTs.toDate === 'function') {
+      const d = maybeTs.toDate();
+      return Number.isNaN(d.getTime()) ? toYmd(new Date()) : toYmd(d);
+    }
+    if (typeof maybeTs.seconds === 'number') {
+      return toYmd(new Date(maybeTs.seconds * 1000));
+    }
+  }
+  if (typeof issuedAt === 'string' || typeof issuedAt === 'number') {
+    const parsed = new Date(issuedAt);
+    if (!Number.isNaN(parsed.getTime())) return toYmd(parsed);
+  }
+  return toYmd(new Date());
+}
+
 export function exportToCsv(filename: string, headers: string[], rows: Array<Array<string | number>>) {
   const escapeCell = (val: string | number) => {
     const str = String(val ?? '');
@@ -172,7 +200,7 @@ export async function exportCertificatePdf(cert: Certificate) {
   host.style.position = 'fixed';
   host.style.left = '-10000px';
   host.style.top = '0';
-  host.style.width = '846px';
+  host.style.width = '999px';
   host.style.background = '#ffffff';
   host.style.zIndex = '-1';
   host.setAttribute('aria-hidden', 'true');
@@ -191,11 +219,14 @@ export async function exportCertificatePdf(cert: Certificate) {
       const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
       await fonts?.ready;
       await Promise.all([
-        fonts?.load('600 16px "IBM Plex Sans"'),
-        fonts?.load('700 16px "IBM Plex Sans"'),
+        fonts?.load('400 16px "Lora"'),
+        fonts?.load('500 16px "Lora"'),
+        fonts?.load('600 16px "Lora"'),
+        fonts?.load('700 16px "Lora"'),
+        fonts?.load('italic 500 16px "Lora"'),
         fonts?.load('400 16px "Inter"'),
+        fonts?.load('500 16px "Inter"'),
         fonts?.load('600 16px "Inter"'),
-        fonts?.load('500 16px "IBM Plex Mono"'),
       ]);
       await fonts?.ready;
     } catch {}
@@ -210,12 +241,12 @@ export async function exportCertificatePdf(cert: Certificate) {
 
     // print/PDF look: no outer border/radius, fill page
     const style = document.createElement('style');
-    style.textContent = `.dba-cert-root .certificate{border:0 !important;border-radius:0 !important;}`;
+    style.textContent = `.dba-cert-root .certificate{border:0 !important;border-radius:0 !important;box-shadow:none !important;}`;
     host.appendChild(style);
 
     const certEl = host.querySelector('.dba-cert-root') as HTMLElement | null;
     const target = certEl || host;
-    const captureWidth = target.offsetWidth || 846;
+    const captureWidth = target.offsetWidth || 999;
     const cqwPx = captureWidth / 100;
     const canvas = await html2canvas(target, {
       scale: Math.min(3, (window.devicePixelRatio || 1) * 2),
@@ -238,14 +269,15 @@ export async function exportCertificatePdf(cert: Certificate) {
         const roots = Array.from(clonedDoc.querySelectorAll('.dba-cert-root')) as HTMLElement[];
         for (const r of roots) r.style.containerType = 'normal';
         const certs = Array.from(clonedDoc.querySelectorAll('.dba-cert-root .certificate')) as HTMLElement[];
-        for (const c of certs) { c.style.containerType = 'normal'; c.style.width = `${captureWidth}px`; c.style.maxWidth = `${captureWidth}px`; }
+        const captureHeight = Math.round((captureWidth * 707) / 999);
+        for (const c of certs) { c.style.containerType = 'normal'; c.style.width = `${captureWidth}px`; c.style.maxWidth = `${captureWidth}px`; c.style.height = `${captureHeight}px`; }
       },
     });
 
     const imgData = canvas.toDataURL('image/png');
-    // @page in design: 210mm x 171.5mm
-    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [210, 171.5] });
-    pdf.addImage(imgData, 'PNG', 0, 0, 210, 171.5, undefined, 'FAST');
+    // @page in design: A4 landscape (297mm x 210mm, ratio ~999:707)
+    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [297, 210] });
+    pdf.addImage(imgData, 'PNG', 0, 0, 297, 210, undefined, 'FAST');
     pdf.save(`Certificado_${cert.verificationCode}.pdf`);
   } finally {
     root.unmount();
@@ -261,7 +293,7 @@ export function exportEventsToIcs(events: CalendarEvent[]) {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//DB Academy//Calendar Sync//ES',
+    'PRODID:-//DB Academy R.D//Calendar Sync//ES',
     ...events.flatMap((ev) => {
       const start = formatIcsDate(ev.dueAtIso);
       const end = formatIcsDate(new Date(new Date(ev.dueAtIso).getTime() + 60 * 60 * 1000).toISOString());

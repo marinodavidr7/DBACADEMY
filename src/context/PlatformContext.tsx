@@ -47,6 +47,7 @@ import {
 import { normalizarUrlImagen } from '../utils/imageUtils';
 import { sortCoursesByLevel } from '../utils/courseOrder';
 import { trackEvent } from '../utils/analytics';
+import { captureReferralFromUrl, claimReferralCode, clearPendingReferral, completeReferralPurchase, getPendingReferral } from '../services/referralService';
 import { translations, type TranslationKeys } from '../i18n/translations';
 import type {
   ApiIntegrationKey,
@@ -412,6 +413,7 @@ interface PlatformContextValue {
     options?: {
       couponCode?: string;
       referralWelcome?: boolean;
+      referralDiscountCents?: number;
       testMode?: boolean;
       externalPaymentId?: string;
       externalTransactionRef?: string;
@@ -573,6 +575,8 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return 'es';
   });
 
+  const initialUrlState = useMemo(() => captureReferralFromUrl(), []);
+
   const [activeView, setActiveView] = useState<AppView>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -583,14 +587,15 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         'forums', 'certificates', 'calendar', 'security', 'integrations', 'account', 'legal', 'themes',
       ];
       if (requestedView && validViews.includes(requestedView as AppView)) return requestedView as AppView;
+      if (initialUrlState.courseId) return 'course-detail';
     }
     return 'landing';
   });
   const [zenMode, setZenMode] = useState<boolean>(false);
-  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(() => initialUrlState.courseId);
   const [workspaceRole, setWorkspaceRole] = useState<'student' | 'instructor'>('student');
 
-  const [courses, setCourses] = useState<Course[]>(() => sortCoursesByLevel(SEED_COURSES));
+  const [courses, setCourses] = useState<Course[]>(() => sortCoursesByLevel(SEED_COURSES.filter((c) => c.published)));
   const coursesRef = useRef<Course[]>(courses);
   coursesRef.current = courses;
   const [courseSyncState, setCourseSyncState] = useState<CourseSyncState>({
@@ -1294,11 +1299,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         const loadedIds = new Set(loaded.map((c) => c.id));
         const merged = [
           ...loaded,
-          ...SEED_COURSES.filter((s) => !loadedIds.has(s.id)),
+          ...SEED_COURSES.filter((s) => !loadedIds.has(s.id) && (isAdmin || s.published)),
         ];
         setCourses(sortCoursesByLevel(merged));
       } else {
-        setCourses(sortCoursesByLevel(SEED_COURSES));
+        setCourses(sortCoursesByLevel(SEED_COURSES.filter((c) => isAdmin || c.published)));
       }
     };
 
@@ -2389,6 +2394,28 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [user]
   );
 
+  useEffect(() => {
+    if (!authReady || !user) return;
+    const pending = getPendingReferral();
+    if (!pending) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const idToken = await user.getIdToken();
+        if (cancelled) return;
+        const result = await claimReferralCode(idToken, pending.code, pending.courseId);
+        if (result.ok || result.status === 400 || result.status === 404 || result.status === 409) {
+          clearPendingReferral();
+        }
+      } catch {
+        // Keep pending referral for retry on transient network errors
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, user]);
+
   const enrollWithPayment = useCallback(
     async (
       course: Course,
@@ -2396,6 +2423,7 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       options?: {
         couponCode?: string;
         referralWelcome?: boolean;
+        referralDiscountCents?: number;
         testMode?: boolean;
         externalPaymentId?: string;
         externalTransactionRef?: string;
@@ -2447,7 +2475,9 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             'El curso aún no está publicado en Firestore. Solicita al administrador (Marinodavidr7@gmail.com) que inicie sesión para sincronizar el catálogo.'
           );
         }
-      } else {
+      }
+      let authoritativePublished = Boolean(course.published);
+      if (courseSnap.exists()) {
         const cData = courseSnap.data() as Course;
         resolvedInstructorId = String(cData.instructorId || resolvedInstructorId);
         authoritativePriceCents = Math.max(0, Math.round(Number(cData.priceCents ?? course.priceCents)));
@@ -2455,14 +2485,20 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           cData.currency === 'DOP' || cData.currency === 'USD' || cData.currency === 'EUR' || cData.currency === 'MXN'
             ? cData.currency
             : 'DOP';
+        authoritativePublished = Boolean(cData.published);
       }
 
       const authoritativeCourse: Course = {
         ...course,
+        published: authoritativePublished,
         priceCents: authoritativePriceCents,
         currency: authoritativeCurrency,
         instructorId: resolvedInstructorId,
       };
+
+      if (!authoritativePublished && !isAdmin) {
+        throw new Error('Este curso no está disponible para inscripción.');
+      }
 
       const enrollmentId = `${course.id}_${user.uid}`;
       const enrollmentRef = doc(db, 'enrollments', enrollmentId);
@@ -2474,6 +2510,7 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       let discountCents = 0;
       let finalAmount = authoritativePriceCents;
       let appliedCouponCode = '';
+      let usedReferralWelcome = false;
 
       if (rawCouponCode) {
         const validation = await validateCoupon(rawCouponCode, authoritativeCourse);
@@ -2483,6 +2520,10 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         discountCents = validation.discountCents;
         finalAmount = validation.finalPriceCents;
         appliedCouponCode = validation.coupon.code;
+      } else if (options?.referralWelcome && (options?.referralDiscountCents ?? 0) > 0 && authoritativePriceCents > 0) {
+        discountCents = Math.min(authoritativePriceCents, Math.round(Number(options.referralDiscountCents)));
+        finalAmount = Math.max(0, authoritativePriceCents - discountCents);
+        usedReferralWelcome = discountCents > 0;
       }
 
       const paymentId =
@@ -2501,7 +2542,7 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               : `${gateway.slice(0, 4)}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`.toUpperCase();
 
       const resolvedGateway: PaymentGateway = finalAmount === 0 ? 'free' : gateway;
-      const discountSource: PaymentRecord['discountSource'] = appliedCouponCode ? 'coupon' : 'none';
+      const discountSource: PaymentRecord['discountSource'] = appliedCouponCode ? 'coupon' : usedReferralWelcome ? 'referral_welcome' : 'none';
 
       const paymentPayload: PaymentRecord = {
         id: paymentId,
@@ -2632,7 +2673,8 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           currency: authoritativeCurrency,
           ...(appliedCouponCode ? { couponCode: appliedCouponCode } : {}),
         });
-        if (finalAmount > 0) {
+        if (finalAmount > 0 && !testMode) {
+          void user.getIdToken().then((tok) => completeReferralPurchase(tok, paymentId, course.id)).catch(() => undefined);
           void notifyStudentPaymentReceipt({
             courseTitle: course.title.slice(0, 140),
             studentName: (displayName || enrollmentEmail || 'Estudiante').slice(0, 100),

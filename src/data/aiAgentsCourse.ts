@@ -13,8 +13,8 @@ export const AI_AGENTS_COURSE: Course = {
   currency: 'DOP',
   coverImage: '/assets/images/cover_ai_agents_gold_1795884816631.jpg',
   instructorId: 'platform-faculty',
-  instructorName: 'Equipo DB Academy',
-  published: true,
+  instructorName: 'Equipo DB Academy R.D',
+  published: false,
   technologies: ['Make', 'n8n', 'ChatGPT', 'Gemini', 'Agentes IA', 'Automatización'],
   modulesCount: 5,
   totalLessons: 15,
@@ -486,7 +486,7 @@ export const AI_AGENTS_COURSE: Course = {
         },
         {
           id: 'les-ia-5-3',
-          title: '5.3 Entrega Final Integradora y Certificación DB Academy',
+          title: '5.3 Entrega Final Integradora y Certificación DB Academy R.D',
           durationMinutes: 25,
           type: 'text',
           status: 'published',
@@ -494,7 +494,7 @@ export const AI_AGENTS_COURSE: Course = {
             'Sube tu Ficha Técnica generada junto con la evidencia de tus pruebas y aprueba el examen del Módulo 5 para obtener tu certificado.',
           content:
             '<h3>Culmina tu sistema de agentes sin código</h3>' +
-            '<p>Copia la Ficha Técnica validada en el simulador anterior, adjunta una captura o documento resumen de tu flujo funcionando (ChatGPT/Gemini + Make/n8n) y completa el cuestionario del Módulo 5 para emitir tu certificado verificable de DB Academy.</p>',
+            '<p>Copia la Ficha Técnica validada en el simulador anterior, adjunta una captura o documento resumen de tu flujo funcionando (ChatGPT/Gemini + Make/n8n) y completa el cuestionario del Módulo 5 para emitir tu certificado verificable de DB Academy R.D.</p>',
           assignmentConfig: {
             enabled: true,
             title: 'Proyecto Final Integrador: Sistema de Agentes Sin Código',

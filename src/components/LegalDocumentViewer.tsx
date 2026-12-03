@@ -494,7 +494,7 @@ export const LegalDocumentViewer: React.FC<LegalDocumentViewerProps> = ({ slug, 
           <div className="mb-8">
             <div className="legal-doc-no-print mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--dba-accent-ink)]">
               <Scale className="h-3.5 w-3.5" />
-              DB Academy · Centro Legal · República Dominicana
+              DB Academy R.D · Centro Legal · República Dominicana
             </div>
             <h1 className="legal-doc-screen-title font-display text-3xl font-bold tracking-tight sm:text-4xl">
               {doc?.title ?? 'Documento legal'}
@@ -559,7 +559,7 @@ export const LegalDocumentViewer: React.FC<LegalDocumentViewerProps> = ({ slug, 
               Texto oficial vigente · Consulta la versión registrada antes de realizar un pago.
             </p>
             <button type="button" onClick={onBack} className="font-medium underline underline-offset-4">
-              Volver a DB Academy
+              Volver a DB Academy R.D
             </button>
           </footer>
         </main>

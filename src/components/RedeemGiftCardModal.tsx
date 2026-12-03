@@ -392,7 +392,7 @@ export const RedeemGiftCardModal: React.FC<RedeemGiftCardModalProps> = ({
             </div>
             <div>
               <p className="text-[11px] font-mono uppercase tracking-wider text-amber-300">
-                DB Academy · Canje de Código
+                DB Academy R.D · Canje de Código
               </p>
               <h3 className="text-base sm:text-lg font-bold text-white">
                 Canjear Gift Card

@@ -43,12 +43,12 @@ const STEPS = [
 
 export const PartnersView: React.FC = () => {
   const contactEmail = 'info@dbacademy.io';
-  const mailto = `mailto:${contactEmail}?subject=${encodeURIComponent('Quiero información para instructores/academias — DB Academy')}&body=${encodeURIComponent(
-    'Hola equipo DB Academy,\n\nMe interesa usar DB Academy para instructores/academias.\n\nNombre:\nAcademia/Proyecto:\nTipo de cursos:\nCantidad estimada de estudiantes:\nPaís:\n\nGracias.'
+  const mailto = `mailto:${contactEmail}?subject=${encodeURIComponent('Quiero información para instructores/academias — DB Academy R.D')}&body=${encodeURIComponent(
+    'Hola equipo DB Academy R.D,\n\nMe interesa usar DB Academy R.D para instructores/academias.\n\nNombre:\nAcademia/Proyecto:\nTipo de cursos:\nCantidad estimada de estudiantes:\nPaís:\n\nGracias.'
   )}`;
 
   useEffect(() => {
-    document.title = 'Para instructores y academias — DB Academy';
+    document.title = 'Para instructores y academias — DB Academy R.D';
     trackEvent('partners_view', { source: window.location.pathname });
   }, []);
 
@@ -68,7 +68,7 @@ export const PartnersView: React.FC = () => {
             Enseña y vende tus cursos con una plataforma lista para operar.
           </h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl">
-            DB Academy reúne pagos, contenido, progreso, foros y certificados verificables en un solo lugar. Diseñado para instructores independientes y academias técnicas que quieren enfocarse en enseñar, no en armar herramientas.
+            DB Academy R.D reúne pagos, contenido, progreso, foros y certificados verificables en un solo lugar. Diseñado para instructores independientes y academias técnicas que quieren enfocarse en enseñar, no en armar herramientas.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
             <button
@@ -148,7 +148,7 @@ export const PartnersView: React.FC = () => {
             onClick={onContact}
             className="w-full inline-flex items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 min-h-[44px]"
           >
-            Hablar con DB Academy
+            Hablar con DB Academy R.D
           </button>
         </div>
       </section>

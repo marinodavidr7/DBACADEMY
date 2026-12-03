@@ -55,7 +55,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ label }) => 
                 <div className="flex items-center gap-2.5 min-w-0">
                   <img
                     src="/apple-touch-icon.png"
-                    alt="DB Academy"
+                    alt="DB Academy R.D"
                     width={40}
                     height={40}
                     className="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 shrink-0"
@@ -65,7 +65,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ label }) => 
                       id="ios-install-title"
                       className="text-sm font-bold text-slate-900 dark:text-white truncate"
                     >
-                      Instalar DB Academy en iOS
+                      Instalar DB Academy R.D en iOS
                     </h3>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
                       Úsala a pantalla completa sin barras de Safari

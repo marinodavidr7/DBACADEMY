@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "DB Academy — Formación técnica, en tiempo real.",
-  "short_name": "DB Academy",
-  "description": "DB Academy: Formación técnica, en tiempo real. Cursos interactivos de Excel, Power Query, seguimiento en vivo y certificación verificable.",
+  "name": "DB Academy R.D — Formación técnica, en tiempo real.",
+  "short_name": "DB Academy R.D",
+  "description": "DB Academy R.D: Formación técnica, en tiempo real. Cursos interactivos de Excel, Power Query, seguimiento en vivo y certificación verificable.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -71,6 +71,169 @@ export interface FlashcardData {
   category?: string;
 }
 
+// ── Lesson Activities (configurable, no-code) ──────────────────────────────
+export type LessonActivityType =
+  | 'quiz'            // 2. Quiz a tu ritmo
+  | 'true-false'      // 3. Ronda relámpago V/F
+  | 'cloze'           // 4. Completar la palabra
+  | 'code-fill'       // 5. Completar código
+  | 'drag-drop'       // 6. Arrastrar y soltar
+  | 'flashcards'      // 7. Tarjetas de memoria
+  | 'word-game'       // 8. Crucigrama y sopa de letras
+  | 'memory-match'    // 9. Juego de memoria
+  | 'gamification';   // 12. Retos/puntos (config layer)
+
+export interface ActivityBase {
+  id: string;
+  type: LessonActivityType;
+  title: string;
+  instructions?: string;
+  xp?: number;
+  passingScore?: number; // 0-100
+  attemptsAllowed?: number | 'unlimited';
+  showAnswerAfter?: boolean;
+}
+
+export interface QuizActivityQuestion {
+  id: string;
+  prompt: string;
+  options: { id: string; text: string }[];
+  correctOptionId: string;
+  explanation: string;
+}
+
+export interface QuizActivityConfig {
+  questions: QuizActivityQuestion[];
+  questionsPerAttempt?: number;
+  shuffle?: boolean;
+  timePerQuestionSec?: number | null;
+  pointsPerCorrect?: number;
+  streakBonusEvery?: number;
+  streakBonusPoints?: number;
+  passingScore?: number;
+}
+
+export interface TrueFalseItem {
+  id: string;
+  statement: string;
+  correct: boolean;
+  explanation: string;
+}
+
+export interface TrueFalseActivityConfig {
+  durationSec?: 30 | 60 | 90;
+  items: TrueFalseItem[];
+  pointsPerCorrect?: number;
+  streakBonusEvery?: number;
+  streakBonusPoints?: number;
+  shuffle?: boolean;
+  allowRepeat?: boolean;
+}
+
+export interface ClozeBlank {
+  id: string;
+  answer: string;
+  alternatives?: string[];
+  hint?: string;
+  explanation?: string;
+}
+
+export interface ClozeActivityConfig {
+  text: string; // use {{blankId}} placeholders
+  blanks: ClozeBlank[];
+  mode?: 'write' | 'bank';
+  pointsPerBlank?: number;
+  hintPenalty?: number;
+}
+
+export interface CodeFillBlank {
+  id: string;
+  answer: string;
+  alternatives?: string[];
+  hint?: string;
+}
+
+export interface CodeFillActivityConfig {
+  language: 'sql' | 'python' | 'excel';
+  code: string; // use {{blankId}} placeholders
+  blanks: CodeFillBlank[];
+  // SQL verification
+  dbSql?: string;
+  referenceQuery?: string;
+  expectedResult?: unknown;
+  // Python/Excel verification
+  expectedOutput?: string;
+  hintsPerBlank?: boolean;
+}
+
+export interface DragDropPair { id: string; left: string; right: string; }
+export interface DragDropCategory { id: string; name: string; color?: string; }
+export interface DragDropCard { id: string; text: string; categoryId: string; }
+
+export interface DragDropActivityConfig {
+  variant: 'match' | 'order' | 'classify';
+  pairs?: DragDropPair[]; // match
+  steps?: { id: string; text: string }[]; // order (in correct order)
+  categories?: DragDropCategory[]; // classify
+  cards?: DragDropCard[]; // classify
+}
+
+export interface FlashcardsActivityConfig {
+  cards: { id: string; front: string; back: string }[];
+  shuffle?: boolean;
+  sessionSize?: number;
+  masteredAfter?: number;
+}
+
+export interface WordGameActivityConfig {
+  mode: 'crossword' | 'wordsearch';
+  words: { id: string; word: string; clue: string }[];
+  directions?: ('horizontal' | 'vertical' | 'diagonal')[];
+  timeLimitSec?: number | null;
+  allowLetterHint?: boolean;
+}
+
+export interface MemoryMatchActivityConfig {
+  pairs: { id: string; concept: string; example: string }[];
+  showAttempts?: boolean;
+  showTimer?: boolean;
+  shuffleOnRetry?: boolean;
+}
+
+export interface GamificationLevel { id: string; name: string; minXp: number; icon?: string; }
+export interface GamificationBadge { id: string; name: string; description: string; icon?: string; rule?: string; }
+
+export interface GamificationActivityConfig {
+  levels?: GamificationLevel[];
+  badges?: GamificationBadge[];
+  weeklyChallenge?: { title: string; targetActivities: number; bonusXp: number } | null;
+  leaderboardEnabled?: boolean;
+}
+
+export type LessonActivity =
+  | (ActivityBase & { type: 'quiz'; config: QuizActivityConfig })
+  | (ActivityBase & { type: 'true-false'; config: TrueFalseActivityConfig })
+  | (ActivityBase & { type: 'cloze'; config: ClozeActivityConfig })
+  | (ActivityBase & { type: 'code-fill'; config: CodeFillActivityConfig })
+  | (ActivityBase & { type: 'drag-drop'; config: DragDropActivityConfig })
+  | (ActivityBase & { type: 'flashcards'; config: FlashcardsActivityConfig })
+  | (ActivityBase & { type: 'word-game'; config: WordGameActivityConfig })
+  | (ActivityBase & { type: 'memory-match'; config: MemoryMatchActivityConfig })
+  | (ActivityBase & { type: 'gamification'; config: GamificationActivityConfig });
+
+export interface ActivityAttemptResult {
+  activityId: string;
+  userId: string;
+  courseId: string;
+  lessonId: string;
+  status: 'completed' | 'in-progress' | 'failed';
+  bestScore: number; // 0-100
+  attempts: number;
+  xpEarned: number;
+  completedAt?: string;
+  updatedAt: string;
+}
+
 export interface CourseLesson {
   id: string;
   title: string;
@@ -88,6 +251,7 @@ export interface CourseLesson {
   assignmentConfig?: LessonAssignmentConfig;
   theoryCards?: TheoryCardData[];
   flashcards?: FlashcardData[];
+  activities?: LessonActivity[];
 }
 
 export interface CourseQuizOption {
@@ -161,6 +325,8 @@ export interface UserProfile {
   preferredTheme: ThemeMode;
   e2eeKeyFingerprint?: string;
   activeDevicesCount?: number;
+  referralCode?: string;
+  referredBy?: string;
   createdAt?: unknown;
   updatedAt?: unknown;
 }
@@ -369,6 +535,7 @@ export interface Referral {
   referrerId: string;
   referredId: string;
   orderId?: string;
+  courseId?: string;
   status: ReferralStatus;
   rewardType: RewardType;
   rewardValue: number;

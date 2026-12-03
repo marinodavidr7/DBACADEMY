@@ -324,7 +324,7 @@ export const legalConsentService = {
     return JSON.stringify(
       {
         exportadoEn: new Date().toISOString(),
-        responsable: 'DB Academy, S.R.L. / David Batista — RNC 1-32-84920-1',
+        responsable: 'DB Academy R.D, S.R.L. / David Batista — RNC 1-32-84920-1',
         referencia: 'Derecho de acceso, Ley 172-13 y Art. 44 de la Constitución',
         documentosVigentes: CURRENT_DOC_VERSIONS,
         consentimientos: this.getAllConsents(),

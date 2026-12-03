@@ -25,6 +25,7 @@ import { trackEvent } from '../utils/analytics';
 import { legalConsentService } from '../services/legalConsentService';
 import { legalDocumentPath } from '../services/legalDocuments';
 import { PayPalButtonsBox } from './PayPalButtonsBox';
+import { fetchWelcomeEligibility, REFERRAL_UPDATED_EVENT } from '../services/referralService';
 
 interface CheckoutModalProps {
   course: Course;
@@ -74,14 +75,52 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [appliedCoupon, setAppliedCoupon] = useState<CouponValidationResult | null>(null);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [codePanelOpen, setCodePanelOpen] = useState(() => Boolean(initialGiftCardCode.trim()));
+  const [referralWelcomePct, setReferralWelcomePct] = useState<number>(0);
 
   const formatMoney = (cents: number) => formatCurrency(cents, course.currency);
+
+  useEffect(() => {
+    if (!user || course.priceCents <= 0 || receipt) {
+      setReferralWelcomePct(0);
+      return;
+    }
+    let cancelled = false;
+    const loadEligibility = async () => {
+      try {
+        const tok = await user.getIdToken();
+        const res = await fetchWelcomeEligibility(tok);
+        if (!cancelled) {
+          setReferralWelcomePct(res.eligible ? res.welcomeDiscountPercent : 0);
+        }
+      } catch {
+        if (!cancelled) setReferralWelcomePct(0);
+      }
+    };
+    void loadEligibility();
+    const onUpdated = () => void loadEligibility();
+    window.addEventListener(REFERRAL_UPDATED_EVENT, onUpdated);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(REFERRAL_UPDATED_EVENT, onUpdated);
+    };
+  }, [user, course.priceCents, receipt]);
 
   const originalPrice = course.priceCents;
   const giftCardDiscount = appliedGiftCard?.valid ? appliedGiftCard.coveredCents : 0;
   const couponDiscount =
     !appliedGiftCard?.valid && appliedCoupon?.valid ? appliedCoupon.discountCents : 0;
-  const discountCents = giftCardDiscount > 0 ? giftCardDiscount : couponDiscount;
+  const welcomeDiscountCents =
+    !appliedGiftCard?.valid && referralWelcomePct > 0 && originalPrice > 0
+      ? Math.min(originalPrice, Math.round((originalPrice * referralWelcomePct) / 100))
+      : 0;
+  const usingReferralWelcome =
+    giftCardDiscount === 0 && welcomeDiscountCents > 0 && welcomeDiscountCents > couponDiscount;
+  const discountCents =
+    giftCardDiscount > 0
+      ? giftCardDiscount
+      : usingReferralWelcome
+        ? welcomeDiscountCents
+        : couponDiscount;
   const finalPrice = Math.max(0, originalPrice - discountCents);
 
   // Auto-validación en tiempo real cuando el usuario termina de escribir un código completo
@@ -244,7 +283,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             orderId,
             courseId: course.id,
             couponCode: appliedCoupon?.valid ? appliedCoupon.coupon?.code : undefined,
-            referralWelcome: Boolean((user as unknown as { referredBy?: string }).referredBy),
+            referralWelcome: usingReferralWelcome,
           }),
         });
         const verifyJson = await verifyResp.json().catch(() => ({}));
@@ -270,7 +309,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         recordedPayment = res.payment;
       } else {
         recordedPayment = await enrollWithPayment(course, 'paypal', {
-          couponCode: appliedCoupon?.valid ? appliedCoupon.coupon?.code : undefined,
+          couponCode: !usingReferralWelcome && appliedCoupon?.valid ? appliedCoupon.coupon?.code : undefined,
+          referralWelcome: usingReferralWelcome,
+          referralDiscountCents: usingReferralWelcome ? welcomeDiscountCents : undefined,
           externalPaymentId: 'pp_' + orderId,
           externalTransactionRef: verifiedCaptureId || orderId,
         });
@@ -321,8 +362,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         payment = res.payment;
       } else {
         payment = await enrollWithPayment(course, gateway, {
-          couponCode: appliedCoupon?.valid ? appliedCoupon.coupon?.code : undefined,
-          referralWelcome: true,
+          couponCode: !usingReferralWelcome && appliedCoupon?.valid ? appliedCoupon.coupon?.code : undefined,
+          referralWelcome: usingReferralWelcome,
+          referralDiscountCents: usingReferralWelcome ? welcomeDiscountCents : undefined,
         });
       }
       recordCheckoutConsent();
@@ -380,7 +422,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   <span className="min-w-0 break-words [overflow-wrap:anywhere]">
                     {appliedGiftCard?.valid
                       ? `Gift Card (${appliedGiftCard.card?.code})`
-                      : t('discount')}
+                      : usingReferralWelcome
+                        ? `Descuento por invitación (${referralWelcomePct}%)`
+                        : t('discount')}
                   </span>
                   <span className="shrink-0 tabular-nums">-{formatMoney(discountCents)}</span>
                 </div>

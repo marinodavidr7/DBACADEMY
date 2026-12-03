@@ -125,7 +125,7 @@ export const BadgeModal: React.FC<BadgeModalProps> = ({ badge, onClose }) => {
               </span>
             </h2>
             <p className="text-xs text-slate-400">
-              Emitida oficialmente por DB Academy con respaldo criptográfico SHA-256
+              Emitida oficialmente por DB Academy R.D con respaldo criptográfico SHA-256
             </p>
           </div>
         </div>

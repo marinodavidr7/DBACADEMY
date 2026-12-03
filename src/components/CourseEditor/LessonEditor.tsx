@@ -26,6 +26,7 @@ import { Field } from './Field';
 import { MarkdownEditor } from './MarkdownEditor';
 import { hasMeaningfulContent } from '../../utils/richText';
 import { MaterialsPanel } from './MaterialsPanel';
+import { LessonActivitiesEditor } from './LessonActivitiesEditor';
 
 interface LessonEditorProps {
   lesson: CourseLesson;
@@ -483,6 +484,12 @@ export const LessonEditor: React.FC<LessonEditorProps> = memo(({
         canEdit={canEdit}
         onChange={handleMaterialsChange}
         labels={labels.materials}
+      />
+
+      <LessonActivitiesEditor
+        activities={lesson.activities || []}
+        onChange={(activities) => onChange({ activities })}
+        disabled={!canEdit}
       />
 
       {/* Assignment config */}

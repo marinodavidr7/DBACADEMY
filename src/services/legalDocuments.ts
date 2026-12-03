@@ -1,5 +1,5 @@
 /**
- * Registro único de documentos legales de DB Academy.
+ * Registro único de documentos legales de DB Academy R.D.
  * Se usa tanto en el servidor (MIME UTF-8 de los .md) como en la app (visor web),
  * para que slugs, archivos y metadatos nunca se desincronicen.
  */

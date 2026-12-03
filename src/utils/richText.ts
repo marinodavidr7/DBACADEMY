@@ -87,6 +87,7 @@ function ensureHooks() {
         node.removeAttribute('src');
       }
       node.setAttribute('loading', 'lazy');
+      node.setAttribute('decoding', 'async');
       node.setAttribute('referrerpolicy', 'no-referrer');
     }
     if (node.tagName === 'IFRAME') {

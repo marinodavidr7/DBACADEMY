@@ -28,7 +28,7 @@ const WelcomeThreadContent: React.FC = () => {
           <span>Sobre este foro</span>
         </div>
         <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-          ¡Te damos la bienvenida al <strong className="font-semibold text-slate-900 dark:text-slate-100">Curso de Excel de DB Academy</strong>! Este foro es el primer punto de encuentro con la comunidad del curso. Aquí podrás presentarte, compartir tu experiencia utilizando hojas de cálculo y contar qué te motivó a fortalecer tus conocimientos en Excel.
+          ¡Te damos la bienvenida al <strong className="font-semibold text-slate-900 dark:text-slate-100">Curso de Excel de DB Academy R.D</strong>! Este foro es el primer punto de encuentro con la comunidad del curso. Aquí podrás presentarte, compartir tu experiencia utilizando hojas de cálculo y contar qué te motivó a fortalecer tus conocimientos en Excel.
         </p>
         <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
           No importa si utilizas Excel con frecuencia o si estás dando tus primeros pasos. Lo importante es reconocer desde qué nivel comienzas, qué tareas realizas actualmente y qué esperas lograr al aprender a organizar, calcular, analizar y presentar información de manera más eficiente.

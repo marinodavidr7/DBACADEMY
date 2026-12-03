@@ -1,4 +1,4 @@
-# Acuerdo de Encargado de Tratamiento y Confidencialidad (DPA) — DB Academy
+# Acuerdo de Encargado de Tratamiento y Confidencialidad (DPA) — DB Academy R.D
 
 > **MARCO REGULATORIO APLICABLE:** Ley No. 172-13 sobre la Protección Integral de Datos Personales (normas sobre responsabilidad, seguridad, derechos de los titulares y transferencias internacionales), Constitución de la República Dominicana (art. 44) y Ley No. 126-02 (valor probatorio de los soportes electrónicos).
 > **Versión oficial:** `v1.0-2026` · **Última actualización:** 25 de noviembre de 2026.
@@ -6,12 +6,12 @@
 
 ---
 
-**RESPONSABLE DEL TRATAMIENTO (el «Cliente»):** Institución, empresa o persona natural titular de los datos de estudiantes, instructores o usuarios finales cargados en la plataforma, según se identifique en el contrato de servicio que suscribe con DB Academy.
+**RESPONSABLE DEL TRATAMIENTO (el «Cliente»):** Institución, empresa o persona natural titular de los datos de estudiantes, instructores o usuarios finales cargados en la plataforma, según se identifique en el contrato de servicio que suscribe con DB Academy R.D.
 
-**ENCARGADO DEL TRATAMIENTO (el «Proveedor»):** **DB Academy, S.R.L. / David Batista**, RNC **1-32-84920-1**, con domicilio en Av. 27 de Febrero No. 492, Santo Domingo, Distrito Nacional, República Dominicana. Correo para asuntos de protección de datos: `privacidad@dbacademy.edu.do`.
+**ENCARGADO DEL TRATAMIENTO (el «Proveedor»):** **DB Academy R.D, S.R.L. / David Batista**, RNC **1-32-84920-1**, con domicilio en Av. 27 de Febrero No. 492, Santo Domingo, Distrito Nacional, República Dominicana. Correo para asuntos de protección de datos: `privacidad@dbacademy.edu.do`.
 
 ## 1. Objeto
-El Proveedor trata datos personales por cuenta y bajo las instrucciones documentadas del Cliente con el único fin de prestar el Servicio DB Academy / Cátedra LMS (cursos, inscripciones, evaluaciones, certificados, foros, tareas, pagos y soporte), sin determinar fines propios distintos de los contratados.
+El Proveedor trata datos personales por cuenta y bajo las instrucciones documentadas del Cliente con el único fin de prestar el Servicio DB Academy R.D / Cátedra LMS (cursos, inscripciones, evaluaciones, certificados, foros, tareas, pagos y soporte), sin determinar fines propios distintos de los contratados.
 
 ## 2. Instrucciones y límites
 1. El Proveedor tratará los datos **solo** según las instrucciones documentadas del Cliente, en la medida necesaria para prestar el Servicio y cumplir obligaciones legales.
@@ -61,4 +61,4 @@ La aceptación se registra electrónicamente en la bitácora de consentimientos 
 ---
 **Por el Cliente:** ____________________________ · RNC/Cédula: ____________________ · Fecha: __________
 
-**Por DB Academy:** __________________________ · RNC: 1-32-84920-1 · Fecha: __________
+**Por DB Academy R.D:** __________________________ · RNC: 1-32-84920-1 · Fecha: __________

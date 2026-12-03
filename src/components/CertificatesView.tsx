@@ -57,9 +57,9 @@ export const CertificatesView: React.FC = () => {
       courseId: selectedSampleCourse?.id || '',
       courseTitle: selectedSampleCourse?.title || 'Nuestro curso de Excel',
       studentId: user?.uid || 'admin_preview',
-      studentName: sampleStudentName.trim() || user?.displayName || 'Estudiante DB Academy',
+      studentName: sampleStudentName.trim() || user?.displayName || 'Estudiante DB Academy R.D',
       instructorId: selectedSampleCourse?.instructorId || 'admin',
-      instructorName: selectedSampleCourse?.instructorName || 'Equipo DB Academy',
+      instructorName: selectedSampleCourse?.instructorName || 'Equipo DB Academy R.D',
       completionPercent: 100,
       hashSignature: '8f4e2a9c1b7d3065f12a4c890de341fa7b92c6018e54ab3190cd7712e4f8a109',
       issuedAt: new Date().toISOString(),
@@ -253,7 +253,7 @@ export const CertificatesView: React.FC = () => {
                   Acredita tus competencias técnicas directamente en LinkedIn
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
-                  Cada insignia incluye integración oficial <strong>1-Click Add-to-Profile</strong> que completa automáticamente el formulario de certificaciones de LinkedIn con tu nombre, DB Academy como emisor, ID oficial y enlace de validación criptográfica SHA-256.
+                  Cada insignia incluye integración oficial <strong>1-Click Add-to-Profile</strong> que completa automáticamente el formulario de certificaciones de LinkedIn con tu nombre, DB Academy R.D como emisor, ID oficial y enlace de validación criptográfica SHA-256.
                 </p>
               </div>
             </div>
@@ -321,7 +321,7 @@ export const CertificatesView: React.FC = () => {
                     <span>Vista Previa Oficial de Certificados (Administrador)</span>
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Visualiza en directo el diseño final del diploma con el logo oficial de DB Academy y prueba su exportación en PDF.
+                    Visualiza en directo el diseño final del diploma con el logo oficial de DB Academy R.D y prueba su exportación en PDF.
                   </p>
                 </div>
 
@@ -394,7 +394,7 @@ export const CertificatesView: React.FC = () => {
                   <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
                     {isAdmin
                       ? 'Cuando un alumno complete el 100% de un programa aparecerá aquí automáticamente para su inspección y descarga.'
-                      : 'Completa el 100% de las lecciones del curso para emitir automáticamente tu diploma oficial en PDF con el logo de DB Academy y sello de firma digital.'}
+                      : 'Completa el 100% de las lecciones del curso para emitir automáticamente tu diploma oficial en PDF con el logo de DB Academy R.D y sello de firma digital.'}
                   </p>
                 </div>
               );
@@ -484,7 +484,7 @@ export const CertificatesView: React.FC = () => {
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <QrCode className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                <span>Verificador Oficial por QR y Código DB Academy</span>
+                <span>Verificador Oficial por QR y Código DB Academy R.D</span>
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Al escanear el código QR del certificado o ingresar su ID / código de verificación, consultamos directamente los registros oficiales para confirmar su autenticidad.
@@ -513,7 +513,7 @@ export const CertificatesView: React.FC = () => {
           {verifying && (
             <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6 flex items-center justify-center gap-3 text-xs text-slate-500 dark:text-slate-400">
               <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
-              <span>Consultando registro oficial en DB Academy...</span>
+              <span>Consultando registro oficial en DB Academy R.D...</span>
             </div>
           )}
 
@@ -600,7 +600,7 @@ export const CertificatesView: React.FC = () => {
 
           {!verifying && lookupStatus === 'not_found' && (
             <div className="rounded-2xl border border-red-200 dark:border-red-900/50 bg-red-50/60 dark:bg-red-950/20 p-5 text-center text-xs text-red-700 dark:text-red-300">
-              Certificado no válido: no se encontró ninguna credencial oficial registrada en DB Academy con el código proporcionado.
+              Certificado no válido: no se encontró ninguna credencial oficial registrada en DB Academy R.D con el código proporcionado.
             </div>
           )}
         </div>

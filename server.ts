@@ -647,7 +647,7 @@ export function createApp(): express.Express {
   const museOpenApiSpec = (baseUrl: string) => ({
     openapi: '3.1.0',
     info: {
-      title: 'DB Academy Muse Read API',
+      title: 'DB Academy R.D Muse Read API',
       version: '1.0.0',
       description: 'Read-only REST API for Muse (Meta personal agent). Authentication via X-API-Key header. v1 provides read-only access to courses, modules, lessons, search, and public student profiles/progress/certifications.',
     },
@@ -821,7 +821,7 @@ export function createApp(): express.Express {
     const baseUrl = `${req.protocol}://${req.get('host')}`;
     const specUrl = `${baseUrl}/api/v1/openapi.json`;
     res.type('html').send(`<!doctype html>
-<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>DB Academy API Docs</title>
+<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>DB Academy R.D API Docs</title>
 <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" /></head>
 <body><div id="swagger-ui"></div>
 <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
@@ -865,7 +865,7 @@ export function createApp(): express.Express {
         return;
       }
 
-      const courseTitle = String(course.title || 'Curso DB Academy').slice(0, 140);
+      const courseTitle = String(course.title || 'Curso DB Academy R.D').slice(0, 140);
       const instructorId = String(course.instructorId || '');
       const originalAmountCents = Math.max(0, Math.round(Number(course.priceCents ?? 0)));
       const rawCurr = String(course.currency || 'DOP');
@@ -987,9 +987,9 @@ export function createApp(): express.Express {
             custom_price: chargedCents,
             product_options: {
               name: courseTitle,
-              description: `Acceso completo en DB Academy · ${currency} ${(finalAmountCents / 100).toFixed(2)}`,
+              description: `Acceso completo en DB Academy R.D · ${currency} ${(finalAmountCents / 100).toFixed(2)}`,
               redirect_url: redirectUrl,
-              receipt_button_text: 'Volver al curso en DB Academy',
+              receipt_button_text: 'Volver al curso en DB Academy R.D',
               receipt_link_url: redirectUrl,
             },
             checkout_options: {
@@ -1434,8 +1434,8 @@ export function createApp(): express.Express {
         return;
       }
 
-      const courseTitle = String(course.title || 'Curso DB Academy').slice(0, 140);
-      const courseSubtitle = String(course.subtitle || 'Formación técnico profesional en DB Academy').slice(0, 240);
+      const courseTitle = String(course.title || 'Curso DB Academy R.D').slice(0, 140);
+      const courseSubtitle = String(course.subtitle || 'Formación técnico profesional en DB Academy R.D').slice(0, 240);
       const instructorId = String(course.instructorId || '');
       const originalAmountCents = Math.max(0, Math.round(Number(course.priceCents ?? 0)));
 
@@ -1830,6 +1830,149 @@ export function createApp(): express.Express {
     };
   };
 
+  const DEFAULT_REFERRAL_SETTINGS: ReferralSettings = {
+    id: 'referrals',
+    welcomeDiscountPercent: 10,
+    referrerRewardPercent: 10,
+    referrerRewardMinCents: 0,
+    retentionDays: 30,
+    maxRewardsPerReferrerPerMonth: 10,
+    active: false,
+    updatedAt: new Date().toISOString(),
+  };
+
+  async function readSettingsJson<T>(key: string): Promise<T | null> {
+    if (isSupabaseAdminConfigured()) {
+      const { data, error } = await getSupabaseServiceClient()
+        .from('settings')
+        .select('value')
+        .eq('key', key)
+        .maybeSingle();
+      if (!error && data && data.value != null) return data.value as T;
+      return null;
+    }
+    const snap = await serverDb.collection('settings').doc(key).get();
+    return snap.exists() ? (snap.data() as T) : null;
+  }
+
+  async function writeSettingsJson(key: string, value: Record<string, unknown>): Promise<void> {
+    if (isSupabaseAdminConfigured()) {
+      const { error } = await getSupabaseServiceClient()
+        .from('settings')
+        .upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+      if (error) throw new Error(error.message);
+      return;
+    }
+    await serverDb.collection('settings').doc(key).set(value);
+  }
+
+  async function getReferralSettingsServer(db: typeof serverDb): Promise<ReferralSettings> {
+    try {
+      const docSnap = await db.collection('referral_settings').doc('referrals').get();
+      if (docSnap.exists()) {
+        return { ...DEFAULT_REFERRAL_SETTINGS, ...(docSnap.data() as Partial<ReferralSettings>), id: 'referrals' };
+      }
+      const listSnap = await db.collection('referral_settings').limit(1).get();
+      if (!listSnap.empty) {
+        const first = listSnap.docs[0];
+        return { ...DEFAULT_REFERRAL_SETTINGS, ...(first.data() as Partial<ReferralSettings>), id: first.id };
+      }
+    } catch {
+      // fallback below
+    }
+    return DEFAULT_REFERRAL_SETTINGS;
+  }
+
+  interface UserReferralMeta {
+    referralCode?: string;
+    referredBy?: string;
+    referredCourseId?: string;
+    referredAt?: string;
+  }
+
+  async function getUserReferralMeta(db: typeof serverDb, uid: string): Promise<UserReferralMeta> {
+    const userSnap = await db.collection('users').doc(uid).get();
+    const userData = userSnap.exists() ? (userSnap.data() as UserReferralMeta) : {};
+    const fallback = await readSettingsJson<UserReferralMeta>(`referral_meta:${uid}`).catch(() => null);
+    return {
+      referralCode: userData.referralCode || fallback?.referralCode,
+      referredBy: userData.referredBy || fallback?.referredBy,
+      referredCourseId: userData.referredCourseId || fallback?.referredCourseId,
+      referredAt: userData.referredAt || fallback?.referredAt,
+    };
+  }
+
+  function generateReferralCodeCandidate(): string {
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = 'DBA-';
+    for (let i = 0; i < 6; i++) {
+      out += alphabet[crypto.randomInt(0, alphabet.length)];
+    }
+    return out;
+  }
+
+  async function resolveReferrerByCode(db: typeof serverDb, rawCode: string): Promise<string | null> {
+    const code = String(rawCode || '').trim().toUpperCase();
+    if (!/^[A-Z0-9_-]{4,32}$/.test(code)) return null;
+    const mapped = await readSettingsJson<{ uid?: string }>(`referral_code:${code}`).catch(() => null);
+    if (mapped?.uid) return String(mapped.uid);
+    try {
+      const snap = await db.collection('users').where('referralCode', '==', code).limit(1).get();
+      if (!snap.empty) return snap.docs[0].id;
+    } catch {
+      // column may not exist yet in Postgres before migration 0009
+    }
+    return null;
+  }
+
+  async function ensureUserReferralCode(db: typeof serverDb, uid: string): Promise<string> {
+    const existing = await getUserReferralMeta(db, uid);
+    if (existing.referralCode) {
+      await writeSettingsJson(`referral_code:${existing.referralCode}`, { uid }).catch(() => undefined);
+      return existing.referralCode;
+    }
+    let code = '';
+    for (let i = 0; i < 8; i++) {
+      const candidate = generateReferralCodeCandidate();
+      const taken = await resolveReferrerByCode(db, candidate);
+      if (!taken) {
+        code = candidate;
+        break;
+      }
+    }
+    if (!code) code = `DBA-${uid.replace(/[^a-zA-Z0-9]/g, '').slice(0, 6).toUpperCase()}`;
+    const nextMeta: UserReferralMeta = { ...existing, referralCode: code };
+    await writeSettingsJson(`referral_meta:${uid}`, nextMeta as Record<string, unknown>);
+    await writeSettingsJson(`referral_code:${code}`, { uid });
+    await db.collection('users').doc(uid).update({ referralCode: code }).catch(() => undefined);
+    return code;
+  }
+
+  async function setUserReferredBy(
+    db: typeof serverDb,
+    uid: string,
+    referrerUid: string,
+    courseId?: string
+  ): Promise<void> {
+    const existing = await getUserReferralMeta(db, uid);
+    const nextMeta: UserReferralMeta = {
+      ...existing,
+      referredBy: referrerUid,
+      ...(courseId ? { referredCourseId: courseId } : {}),
+      referredAt: new Date().toISOString(),
+    };
+    await writeSettingsJson(`referral_meta:${uid}`, nextMeta as Record<string, unknown>);
+    await db.collection('users').doc(uid).update({ referredBy: referrerUid }).catch(() => undefined);
+  }
+
+  async function hasUserPaidBefore(db: typeof serverDb, uid: string): Promise<boolean> {
+    const snap = await db.collection('payments')
+      .where('studentId', '==', uid)
+      .where('status', '==', 'succeeded')
+      .get();
+    return snap.docs.some((d: any) => Number(d.data()?.amountCents ?? 0) > 0);
+  }
+
   app.post('/api/v1/payments/paypal/verify', async (req, res) => {
     const auth = await requireAuth(req, res);
     if (!auth) return;
@@ -1855,14 +1998,12 @@ export function createApp(): express.Express {
       let appliedCouponCode: string | undefined;
       let welcomeDiscountCents = 0;
       if (referralWelcome === true && originalAmountCents > 0) {
-        const settingsSnap = await db.collection('settings').doc('referrals').get();
-        const settings = settingsSnap.exists() ? (settingsSnap.data() as ReferralSettings) : null;
-        if (settings?.active) {
-          const userSnap = await db.collection('users').doc(auth.uid).get();
-          const userData = userSnap.exists() ? (userSnap.data() as { referredBy?: string }) : {};
-          if (userData.referredBy && userData.referredBy !== auth.uid) {
-            const prevPayments = await db.collection('payments').where('studentId', '==', auth.uid).where('status', '==', 'succeeded').limit(1).get();
-            if (prevPayments.empty) {
+        const settings = await getReferralSettingsServer(db);
+        if (settings.active) {
+          const meta = await getUserReferralMeta(db, auth.uid);
+          if (meta.referredBy && meta.referredBy !== auth.uid) {
+            const paidBefore = await hasUserPaidBefore(db, auth.uid);
+            if (!paidBefore) {
               const pct = Math.min(100, Math.max(0, Number(settings.welcomeDiscountPercent ?? 10)));
               welcomeDiscountCents = Math.min(originalAmountCents, Math.round((originalAmountCents * pct) / 100));
             }
@@ -2123,19 +2264,13 @@ export function createApp(): express.Express {
       // Descuento bienvenida por referido (primera compra pagada, referido válido)
       let welcomeDiscountCents = 0;
       if (referralWelcome === true && originalAmountCents > 0) {
-        const settingsSnap = await db.collection('settings').doc('referrals').get();
-        const settings = settingsSnap.exists() ? (settingsSnap.data() as ReferralSettings) : null;
-        if (settings?.active) {
-          const userSnap = await db.collection('users').doc(auth.uid).get();
-          const userData = userSnap.exists() ? (userSnap.data() as { referredBy?: string }) : {};
-          if (userData.referredBy && userData.referredBy !== auth.uid) {
+        const settings = await getReferralSettingsServer(db);
+        if (settings.active) {
+          const meta = await getUserReferralMeta(db, auth.uid);
+          if (meta.referredBy && meta.referredBy !== auth.uid) {
             // Solo primera compra pagada
-            const prevPayments = await db.collection('payments')
-              .where('studentId', '==', auth.uid)
-              .where('status', '==', 'succeeded')
-              .limit(1)
-              .get();
-            if (prevPayments.empty) {
+            const paidBefore = await hasUserPaidBefore(db, auth.uid);
+            if (!paidBefore) {
               const pct = Math.min(100, Math.max(0, Number(settings.welcomeDiscountPercent ?? 10)));
               welcomeDiscountCents = Math.min(originalAmountCents, Math.round((originalAmountCents * pct) / 100));
             }
@@ -2481,7 +2616,7 @@ export function createApp(): express.Express {
   // El cliente no puede leer gift_cards con la key anónima (sólo service_role
   // tiene política). Estas rutas usan el cliente de servicio del servidor.
   const ADMIN_PROXY_TABLES = new Set([
-    'gift_cards', 'gift_card_redemptions', 'enrollments', 'payments', 'certificates', 'users_private',
+    'gift_cards', 'gift_card_redemptions', 'enrollments', 'payments', 'certificates', 'users_private', 'referrals', 'referral_settings',
   ]);
   const isAdminProxyTable = (table: string): boolean => ADMIN_PROXY_TABLES.has(table);
 
@@ -2863,23 +2998,8 @@ export function createApp(): express.Express {
     if (!await requireAdmin(req, res)) return;
     try {
       const db = serverDb;
-      const snap = await db.collection('settings').doc('referrals').get();
-      if (!snap.exists()) {
-        // Valores por defecto
-        const defaults: ReferralSettings = {
-          id: 'default',
-          welcomeDiscountPercent: 10,
-          referrerRewardPercent: 10,
-          retentionDays: 7,
-          maxRewardsPerReferrerPerMonth: 10,
-          active: true,
-          updatedAt: new Date().toISOString(),
-        };
-        await db.collection('settings').doc('referrals').set(defaults);
-        res.json({ settings: defaults });
-        return;
-      }
-      res.json({ settings: snap.data() as ReferralSettings });
+      const settings = await getReferralSettingsServer(db);
+      res.json({ settings });
     } catch (err) {
       console.error('Get referral settings error:', err);
       res.status(500).json({ error: err instanceof Error ? err.message : 'Error obteniendo configuración de referidos.' });
@@ -2891,21 +3011,21 @@ export function createApp(): express.Express {
     if (!await requireAdmin(req, res)) return;
     try {
       const db = serverDb;
-      const { welcomeDiscountPercent, referrerRewardPercent, retentionDays, maxRewardsPerReferrerPerMonth, active } = req.body ?? {};
-
-      const settingsRef = db.collection('settings').doc('referrals');
-      const updates: Partial<ReferralSettings> = {
+      const current = await getReferralSettingsServer(db);
+      const { welcomeDiscountPercent, referrerRewardPercent, referrerRewardMinCents, retentionDays, maxRewardsPerReferrerPerMonth, active } = req.body ?? {};
+      const next: ReferralSettings = {
+        ...current,
+        id: 'referrals',
+        ...(typeof welcomeDiscountPercent === 'number' ? { welcomeDiscountPercent: Math.max(0, Math.min(100, welcomeDiscountPercent)) } : {}),
+        ...(typeof referrerRewardPercent === 'number' ? { referrerRewardPercent: Math.max(0, Math.min(100, referrerRewardPercent)) } : {}),
+        ...(typeof referrerRewardMinCents === 'number' ? { referrerRewardMinCents: Math.max(0, Math.round(referrerRewardMinCents)) } : {}),
+        ...(typeof retentionDays === 'number' ? { retentionDays: Math.max(0, Math.round(retentionDays)) } : {}),
+        ...(typeof maxRewardsPerReferrerPerMonth === 'number' ? { maxRewardsPerReferrerPerMonth: Math.max(0, Math.round(maxRewardsPerReferrerPerMonth)) } : {}),
+        ...(typeof active === 'boolean' ? { active } : {}),
         updatedAt: new Date().toISOString(),
       };
-      if (typeof welcomeDiscountPercent === 'number') updates.welcomeDiscountPercent = welcomeDiscountPercent;
-      if (typeof referrerRewardPercent === 'number') updates.referrerRewardPercent = referrerRewardPercent;
-      if (typeof retentionDays === 'number') updates.retentionDays = retentionDays;
-      if (typeof maxRewardsPerReferrerPerMonth === 'number') updates.maxRewardsPerReferrerPerMonth = maxRewardsPerReferrerPerMonth;
-      if (typeof active === 'boolean') updates.active = active;
-
-      await settingsRef.update(updates as any);
-      const updatedSnap = await settingsRef.get();
-      res.json({ settings: updatedSnap.data() as ReferralSettings });
+      await db.collection('referral_settings').doc('referrals').set(next);
+      res.json({ settings: next });
     } catch (err) {
       console.error('Update referral settings error:', err);
       res.status(500).json({ error: err instanceof Error ? err.message : 'Error actualizando configuración de referidos.' });
@@ -2926,35 +3046,39 @@ export function createApp(): express.Express {
     }
   });
 
-  // GET /api/referrals/my — Obtener mis datos de referido (estudiante autenticado)
+  // GET /api/referrals/my — Obtener código/enlace y estadísticas del estudiante autenticado
   app.get('/api/referrals/my', async (req, res) => {
     const auth = await requireAuth(req, res);
     if (!auth) return;
     try {
       const db = serverDb;
       const userId = auth.uid;
-
-      const userSnap = await db.collection('users').doc(userId).get();
-      const userData = userSnap.exists() ? (userSnap.data() as { referralCode?: string; referredBy?: string }) : {};
-      const referralCode = userData.referralCode;
-
-      // Mis referidos como referidor
-      const referralsSnap = await db.collection('referrals')
-        .where('referrerId', '==', userId)
-        .orderBy('createdAt', 'desc')
-        .get();
+      const [referralCode, meta, settings, referralsSnap] = await Promise.all([
+        ensureUserReferralCode(db, userId),
+        getUserReferralMeta(db, userId),
+        getReferralSettingsServer(db),
+        db.collection('referrals').where('referrerId', '==', userId).orderBy('createdAt', 'desc').get(),
+      ]);
       const myReferrals = referralsSnap.docs.map((d: any) => ({ id: d.id, ...d.data() }) as Referral);
 
       const totalRewards = myReferrals
         .filter((r: Referral) => r.status === 'rewarded')
-        .reduce((acc: number, r: Referral) => acc + r.rewardValue, 0);
+        .reduce((acc: number, r: Referral) => acc + Number(r.rewardValue || 0), 0);
       const pendingRewards = myReferrals
-        .filter((r: Referral) => r.status === 'qualified')
-        .reduce((acc: number, r: Referral) => acc + r.rewardValue, 0);
+        .filter((r: Referral) => r.status === 'pending' || r.status === 'qualified')
+        .reduce((acc: number, r: Referral) => acc + Number(r.rewardValue || 0), 0);
 
       res.json({
         referralCode,
-        referredBy: userData.referredBy,
+        referredBy: meta.referredBy,
+        program: {
+          active: settings.active,
+          welcomeDiscountPercent: settings.welcomeDiscountPercent,
+          referrerRewardPercent: settings.referrerRewardPercent,
+          referrerRewardMinCents: settings.referrerRewardMinCents ?? 0,
+          retentionDays: settings.retentionDays,
+          maxRewardsPerReferrerPerMonth: settings.maxRewardsPerReferrerPerMonth,
+        },
         myReferrals,
         totalRewardsCents: totalRewards,
         pendingRewardsCents: pendingRewards,
@@ -2965,12 +3089,193 @@ export function createApp(): express.Express {
     }
   });
 
+  // POST /api/referrals/claim — Asociar código ?ref= al estudiante autenticado
+  app.post('/api/referrals/claim', async (req, res) => {
+    const auth = await requireAuth(req, res);
+    if (!auth) return;
+    try {
+      const db = serverDb;
+      const { code, courseId } = req.body ?? {};
+      const normalized = String(code || '').trim().toUpperCase();
+      if (!/^[A-Z0-9_-]{4,32}$/.test(normalized)) {
+        res.status(400).json({ error: 'Código de referido inválido.' });
+        return;
+      }
+
+      const referrerUid = await resolveReferrerByCode(db, normalized);
+      if (!referrerUid) {
+        res.status(404).json({ error: 'Código de referido no encontrado.' });
+        return;
+      }
+      if (referrerUid === auth.uid) {
+        res.status(400).json({ error: 'No puedes usar tu propio enlace de referido.' });
+        return;
+      }
+
+      const meta = await getUserReferralMeta(db, auth.uid);
+      const settings = await getReferralSettingsServer(db);
+      if (meta.referredBy) {
+        if (meta.referredBy === referrerUid) {
+          res.json({
+            ok: true,
+            alreadyClaimed: true,
+            referredBy: meta.referredBy,
+            programActive: settings.active,
+            welcomeDiscountPercent: settings.welcomeDiscountPercent,
+          });
+          return;
+        }
+        res.status(409).json({ error: 'Tu cuenta ya tiene un referidor asignado.' });
+        return;
+      }
+
+      if (await hasUserPaidBefore(db, auth.uid)) {
+        res.status(400).json({ error: 'El enlace de referido solo aplica antes de tu primera compra.' });
+        return;
+      }
+
+      const safeCourseId = typeof courseId === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(courseId) ? courseId : undefined;
+      await setUserReferredBy(db, auth.uid, referrerUid, safeCourseId);
+      res.json({
+        ok: true,
+        referredBy: referrerUid,
+        programActive: settings.active,
+        welcomeDiscountPercent: settings.welcomeDiscountPercent,
+      });
+    } catch (err) {
+      console.error('Claim referral error:', err);
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Error aplicando el código de referido.' });
+    }
+  });
+
+  // GET /api/referrals/welcome-eligibility — Verifica si el estudiante aplica a descuento de bienvenida
+  app.get('/api/referrals/welcome-eligibility', async (req, res) => {
+    const auth = await requireAuth(req, res);
+    if (!auth) return;
+    try {
+      const db = serverDb;
+      const [settings, meta, paidBefore] = await Promise.all([
+        getReferralSettingsServer(db),
+        getUserReferralMeta(db, auth.uid),
+        hasUserPaidBefore(db, auth.uid),
+      ]);
+      const eligible = Boolean(
+        settings.active &&
+        meta.referredBy &&
+        meta.referredBy !== auth.uid &&
+        !paidBefore &&
+        Number(settings.welcomeDiscountPercent ?? 0) > 0
+      );
+      res.json({
+        eligible,
+        programActive: settings.active,
+        welcomeDiscountPercent: eligible ? Number(settings.welcomeDiscountPercent) : 0,
+        referredBy: meta.referredBy,
+      });
+    } catch (err) {
+      console.error('Referral welcome eligibility error:', err);
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Error verificando elegibilidad de referido.' });
+    }
+  });
+
+  // POST /api/referrals/complete — Registra referido verificado tras compra pagada del alumno
+  app.post('/api/referrals/complete', async (req, res) => {
+    const auth = await requireAuth(req, res);
+    if (!auth) return;
+    try {
+      const db = serverDb;
+      const { orderId, courseId } = req.body ?? {};
+      const safeOrderId = typeof orderId === 'string' ? orderId.trim() : '';
+      const safeCourseId = typeof courseId === 'string' ? courseId.trim() : '';
+      if (!safeOrderId || !safeCourseId) {
+        res.status(400).json({ error: 'Faltan orderId o courseId.' });
+        return;
+      }
+
+      const [settings, meta, paymentSnap] = await Promise.all([
+        getReferralSettingsServer(db),
+        getUserReferralMeta(db, auth.uid),
+        db.collection('payments').doc(safeOrderId).get(),
+      ]);
+
+      if (!settings.active) {
+        res.json({ recorded: false, reason: 'program_inactive' });
+        return;
+      }
+      if (!meta.referredBy || meta.referredBy === auth.uid) {
+        res.json({ recorded: false, reason: 'no_referrer' });
+        return;
+      }
+      if (!paymentSnap.exists()) {
+        res.status(404).json({ error: 'Pago no encontrado.' });
+        return;
+      }
+      const payment = paymentSnap.data() as { studentId?: string; courseId?: string; amountCents?: number; status?: string };
+      if (payment.studentId !== auth.uid || payment.courseId !== safeCourseId || payment.status !== 'succeeded') {
+        res.status(403).json({ error: 'Pago no válido para registrar referido.' });
+        return;
+      }
+      const paidCents = Math.max(0, Math.round(Number(payment.amountCents ?? 0)));
+      if (paidCents <= 0) {
+        res.json({ recorded: false, reason: 'free_order' });
+        return;
+      }
+
+      const existing = await db.collection('referrals')
+        .where('referredId', '==', auth.uid)
+        .limit(1)
+        .get();
+      if (!existing.empty) {
+        res.json({ recorded: false, reason: 'already_recorded' });
+        return;
+      }
+
+      // Respetar límite mensual por referidor
+      const maxPerMonth = Number(settings.maxRewardsPerReferrerPerMonth ?? 0);
+      if (maxPerMonth > 0) {
+        const monthPrefix = new Date().toISOString().slice(0, 7);
+        const refSnap = await db.collection('referrals').where('referrerId', '==', meta.referredBy).get();
+        const monthlyCount = refSnap.docs.filter((d: any) => {
+          const row = d.data() as Referral;
+          return row.status !== 'rejected' && row.status !== 'refunded' && String(row.createdAt || '').startsWith(monthPrefix);
+        }).length;
+        if (monthlyCount >= maxPerMonth) {
+          res.json({ recorded: false, reason: 'monthly_limit_reached' });
+          return;
+        }
+      }
+
+      const pct = Math.max(0, Math.min(100, Number(settings.referrerRewardPercent ?? 0)));
+      const minCents = Math.max(0, Math.round(Number(settings.referrerRewardMinCents ?? 0)));
+      const computedCents = Math.round((paidCents * pct) / 100);
+      const rewardValue = Math.max(minCents, computedCents);
+
+      const now = new Date().toISOString();
+      const referral: Referral = {
+        id: `ref_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+        referrerId: meta.referredBy,
+        referredId: auth.uid,
+        orderId: safeOrderId,
+        courseId: safeCourseId,
+        status: 'pending',
+        rewardType: 'referrer_credit',
+        rewardValue,
+        createdAt: now,
+      };
+      await db.collection('referrals').doc(referral.id).set(referral);
+      res.status(201).json({ recorded: true, referral });
+    } catch (err) {
+      console.error('Complete referral error:', err);
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Error registrando referido.' });
+    }
+  });
+
   // POST /api/referrals/record — Registrar un referido tras pago confirmado (servidor interno)
   app.post('/api/referrals/record', async (req, res) => {
     if (!await requireAdmin(req, res)) return;
     try {
       const db = serverDb;
-      const { referrerId, referredId, orderId, rewardValue } = req.body ?? {};
+      const { referrerId, referredId, orderId, courseId, rewardValue } = req.body ?? {};
 
       if (!referrerId || !referredId || !orderId || typeof rewardValue !== 'number') {
         res.status(400).json({ error: 'Faltan campos requeridos.' });
@@ -2998,6 +3303,7 @@ export function createApp(): express.Express {
         referrerId,
         referredId,
         orderId,
+        ...(typeof courseId === 'string' && courseId ? { courseId } : {}),
         status: 'pending',
         rewardType: 'referrer_credit',
         rewardValue,
@@ -3017,11 +3323,7 @@ export function createApp(): express.Express {
     if (!await requireAdmin(req, res)) return;
     try {
       const db = serverDb;
-      const settingsSnap = await db.collection('settings').doc('referrals').get();
-      const settings = settingsSnap.exists() ? (settingsSnap.data() as ReferralSettings) : {
-        retentionDays: 7,
-        active: true,
-      };
+      const settings = await getReferralSettingsServer(db);
 
       if (!settings.active) {
         res.json({ processed: 0 });
@@ -3222,7 +3524,7 @@ export function createApp(): express.Express {
 
     const { title, category, level } = req.body ?? {};
     const safeTitle = String(title || 'Nuevo Curso Técnico').trim().slice(0, 64);
-    const safeCategory = String(category || 'DB Academy').trim().slice(0, 32);
+    const safeCategory = String(category || 'DB Academy R.D').trim().slice(0, 32);
     const safeLevel = String(level || 'intermediate').trim();
 
     const escapeXml = (str: string) =>
@@ -3355,7 +3657,7 @@ export function createApp(): express.Express {
 
     if (status.provider === 'resend') {
       const apiKey = process.env.RESEND_API_KEY!.trim();
-      const from = process.env.RESEND_FROM_EMAIL?.trim() || 'DB Academy <onboarding@resend.dev>';
+      const from = process.env.RESEND_FROM_EMAIL?.trim() || 'DB Academy R.D <onboarding@resend.dev>';
       const resp = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
@@ -3381,7 +3683,7 @@ export function createApp(): express.Express {
     const smtpPass = process.env.SMTP_PASS!.trim();
     const smtpHost = (process.env.SMTP_HOST || 'smtp.gmail.com').trim();
     const smtpPort = Number(process.env.SMTP_PORT || 465);
-    const smtpFrom = process.env.SMTP_FROM?.trim() || `DB Academy <${smtpUser}>`;
+    const smtpFrom = process.env.SMTP_FROM?.trim() || `DB Academy R.D <${smtpUser}>`;
 
     const transporter = nodemailer.createTransport({
       host: smtpHost,
@@ -3835,6 +4137,10 @@ ${safeCode ? `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-rad
     }
   });
 
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'Ruta API no encontrada' });
+  });
+
   return app;
 }
 
@@ -3960,7 +4266,7 @@ async function startServer() {
   });
 
   server.listen(PORT, '0.0.0.0', () => {
-    console.log(`DB Academy LMS server listening on http://0.0.0.0:${PORT}`);
+    console.log(`DB Academy R.D LMS server listening on http://0.0.0.0:${PORT}`);
   });
 }
 

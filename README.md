@@ -1,4 +1,4 @@
-# DB Academy
+# DB Academy R.D
 
 Plataforma web de formación técnica/profesional (LMS) con catálogo de cursos, aprendizaje en tiempo real, pagos por PayPal, gift cards, certificados verificables y notas cifradas E2E.
 

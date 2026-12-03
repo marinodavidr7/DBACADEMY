@@ -21,9 +21,9 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'DB Academy — Formación técnica, en tiempo real.',
-          short_name: 'DB Academy',
-          description: 'DB Academy: Formación técnica, en tiempo real. Cursos interactivos de Excel, Power Query, seguimiento en vivo y certificación verificable.',
+          name: 'DB Academy R.D — Formación técnica, en tiempo real.',
+          short_name: 'DB Academy R.D',
+          description: 'DB Academy R.D: Formación técnica, en tiempo real. Cursos interactivos de Excel, Power Query, seguimiento en vivo y certificación verificable.',
           theme_color: '#090A0F',
           background_color: '#090A0F',
           display: 'standalone',

@@ -54,7 +54,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         {surface === 'light' && (
           <img
             src={lightSrc}
-            alt="DB Academy"
+            alt="DB Academy R.D"
             width={imgWidth}
             height={imgHeight}
             referrerPolicy="no-referrer"
@@ -64,7 +64,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         {surface === 'dark' && (
           <img
             src={darkSrc}
-            alt="DB Academy"
+            alt="DB Academy R.D"
             width={imgWidth}
             height={imgHeight}
             referrerPolicy="no-referrer"
@@ -75,7 +75,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           <>
             <img
               src={lightSrc}
-              alt="DB Academy"
+              alt="DB Academy R.D"
               width={imgWidth}
               height={imgHeight}
               referrerPolicy="no-referrer"
@@ -83,7 +83,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
             />
             <img
               src={darkSrc}
-              alt="DB Academy"
+              alt="DB Academy R.D"
               width={imgWidth}
               height={imgHeight}
               referrerPolicy="no-referrer"
@@ -99,7 +99,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
             size === 'xs' || size === 'sm' ? 'text-sm' : 'text-base'
           } ${wordmarkClassName}`.trim()}
         >
-          DB Academy
+          DB Academy R.D
         </span>
       )}
     </span>

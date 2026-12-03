@@ -9,7 +9,7 @@ export const LANGUAGE_LABELS: Record<Language, string> = {
 
 export const translations = {
   es: {
-    brand: 'DB Academy',
+    brand: 'DB Academy R.D',
     tagline: 'Formación técnica, en tiempo real.',
     navHome: 'Inicio',
     navCatalog: 'Catálogo',
@@ -310,7 +310,7 @@ export const translations = {
 
   },
   en: {
-    brand: 'DB Academy',
+    brand: 'DB Academy R.D',
     tagline: 'Technical training, in real time.',
     navHome: 'Home',
     navCatalog: 'Catalog',
@@ -611,7 +611,7 @@ export const translations = {
 
   },
   fr: {
-    brand: 'DB Academy',
+    brand: 'DB Academy R.D',
     tagline: 'Formation technique, en temps réel.',
     navHome: 'Accueil',
     navCatalog: 'Catalogue',
@@ -912,7 +912,7 @@ export const translations = {
 
   },
   pt: {
-    brand: 'DB Academy',
+    brand: 'DB Academy R.D',
     tagline: 'Formação técnica, em tempo real.',
     navHome: 'Início',
     navCatalog: 'Catálogo',

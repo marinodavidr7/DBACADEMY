@@ -81,7 +81,7 @@ export const LandingEditorPanel: React.FC<LandingEditorPanelProps> = ({ onPrevie
   const handleReset = async () => {
     if (
       window.confirm(
-        '¿Estás seguro de que deseas restablecer TODOS los textos y visibilidad de secciones del landing a los valores oficiales de DB Academy?'
+        '¿Estás seguro de que deseas restablecer TODOS los textos y visibilidad de secciones del landing a los valores oficiales de DB Academy R.D?'
       )
     ) {
       setSaveError(null);
@@ -102,7 +102,7 @@ export const LandingEditorPanel: React.FC<LandingEditorPanelProps> = ({ onPrevie
       id: `ev-${Date.now()}`,
       title: 'Nuevo Taller Práctico en Vivo',
       date: 'Próximamente',
-      speaker: 'Equipo Docente DB Academy',
+      speaker: 'Equipo Docente DB Academy R.D',
       mode: 'En vivo / Interactivo',
       badge: 'Acceso Libre',
       buttonText: 'Reservar cupo gratis',
@@ -163,7 +163,7 @@ export const LandingEditorPanel: React.FC<LandingEditorPanelProps> = ({ onPrevie
     },
     {
       key: 'showSectionAbout' as const,
-      label: 'Sección "Acerca de DB Academy" & Metodología',
+      label: 'Sección "Acerca de DB Academy R.D" & Metodología',
       desc: 'Bloque editorial que explica el modelo de formación y los 4 pilares.',
       tab: 'about' as const,
     },
@@ -444,7 +444,7 @@ export const LandingEditorPanel: React.FC<LandingEditorPanelProps> = ({ onPrevie
                   className="w-4 h-4 text-red-600 rounded"
                 />
                 <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                  Mostrar gorrito de Papá Noel en el logo de DB Academy
+                  Mostrar gorrito de Papá Noel en el logo de DB Academy R.D
                 </span>
               </label>
             </div>
@@ -802,7 +802,7 @@ export const LandingEditorPanel: React.FC<LandingEditorPanelProps> = ({ onPrevie
           <div className="flex items-center justify-between border-b border-[var(--dba-border)] pb-3">
             <div>
               <h2 className="text-sm font-bold text-[var(--dba-text-primary)]">
-                Sección "Acerca de DB Academy" y los 4 Pilares de Metodología
+                Sección "Acerca de DB Academy R.D" y los 4 Pilares de Metodología
               </h2>
               <p className="text-xs text-[var(--dba-text-secondary)]">
                 Gestiona el contenido institucional y su visibilidad en el landing.
@@ -1429,7 +1429,7 @@ export const LandingEditorPanel: React.FC<LandingEditorPanelProps> = ({ onPrevie
           <div className="flex items-center justify-between border-b border-[var(--dba-border)] pb-3">
             <div>
               <h2 className="text-sm font-bold text-[var(--dba-text-primary)]">
-                Herramientas y Tecnologías que Dominarás en DB Academy
+                Herramientas y Tecnologías que Dominarás en DB Academy R.D
               </h2>
               <p className="text-xs text-[var(--dba-text-secondary)]">
                 Controla la franja de logos y badges de habilidades técnicas.

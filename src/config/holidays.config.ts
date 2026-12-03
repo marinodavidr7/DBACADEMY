@@ -1,5 +1,5 @@
 /**
- * Calendario cívico y temas estacionales — DB Academy (República Dominicana).
+ * Calendario cívico y temas estacionales — DB Academy R.D (República Dominicana).
  * resolveSeasonalTheme() es pura para poder probarla con fechas simuladas (QA).
  */
 
@@ -92,7 +92,7 @@ export const CHRISTMAS_THEME: SeasonalTheme = {
   label: 'Temporada Navideña',
   themeClass: 'theme-navidad',
   accent: '#B91C1C',
-  greeting: '🎄 ¡Temporada Navideña en DB Academy! Impulsa tu futuro profesional con becas y beneficios especiales.',
+  greeting: '🎄 ¡Temporada Navideña en DB Academy R.D! Impulsa tu futuro profesional con becas y beneficios especiales.',
   isChristmas: true,
   isFullMonth: true,
 };

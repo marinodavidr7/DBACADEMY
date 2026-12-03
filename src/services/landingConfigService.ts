@@ -155,7 +155,7 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
   // Modo Navidad
   // Diciembre se activa automáticamente desde holidays.config.ts; el admin puede forzar ON/OFF.
   christmasMode: false,
-  christmasGreeting: '🎄 ¡Temporada Navideña en DB Academy! Impulsa tu futuro profesional con becas y beneficios especiales.',
+  christmasGreeting: '🎄 ¡Temporada Navideña en DB Academy R.D! Impulsa tu futuro profesional con becas y beneficios especiales.',
   showSnow: true,
   showSantaHat: true,
 
@@ -177,7 +177,7 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
   navCtaLearningText: 'Mi Aprendizaje',
 
   // Hero
-  heroBadge: 'Formación técnica orientada al empleo y crecimiento · DB Academy',
+  heroBadge: 'Formación técnica orientada al empleo y crecimiento · DB Academy R.D',
   heroTitle: 'Mejora tus habilidades, impulsa tu futuro',
   heroSubtitle: 'Desarrolla las habilidades técnicas y digitales que están moviendo el mercado laboral y abriendo puertas para tu crecimiento profesional o para crear y escalar proyectos propios.',
   heroCtaPrimary: 'Explorar Rutas y Cursos',
@@ -201,9 +201,9 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
   ],
 
   // Acerca de
-  aboutBadge: 'Acerca de DB Academy',
+  aboutBadge: 'Acerca de DB Academy R.D',
   aboutTitle: 'Educación Transformadora con Práctica Real',
-  aboutDescription: 'DB Academy es una plataforma técnica especializada diseñada para el fortalecimiento de habilidades digitales, analítica de datos y herramientas de alta productividad orientadas al empleo formal y al emprendimiento.',
+  aboutDescription: 'DB Academy R.D es una plataforma técnica especializada diseñada para el fortalecimiento de habilidades digitales, analítica de datos y herramientas de alta productividad orientadas al empleo formal y al emprendimiento.',
   aboutHighlightText: 'Con una metodología flexible y un entorno digital diseñado para el aprendizaje práctico, combinamos contenidos asincrónicos, simuladores interactivos 3D, laboratorios guiados y acompañamiento pedagógico.',
   aboutPillars: [
     {
@@ -267,7 +267,7 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
   registerSuccessDesc: 'Hemos generado tu acceso preliminar. Inicia sesión para entrar directamente al campus.',
 
   // Tecnologías
-  technologiesTitle: 'Herramientas y Tecnologías que Dominarás en DB Academy',
+  technologiesTitle: 'Herramientas y Tecnologías que Dominarás en DB Academy R.D',
   technologiesList: [
     'Microsoft Excel & 3D',
     'Python & Pandas',
@@ -288,7 +288,7 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
     },
     {
       q: '¿Los certificados tienen validez y verificación?',
-      a: 'Sí. Todos los certificados emitidos por DB Academy cuentan con un código único de verificación criptográfica (SHA-256) y código QR verificable en línea por reclutadores y empresas.',
+      a: 'Sí. Todos los certificados emitidos por DB Academy R.D cuentan con un código único de verificación criptográfica (SHA-256) y código QR verificable en línea por reclutadores y empresas.',
     },
     {
       q: '¿Qué requisitos técnicos necesito?',
@@ -301,7 +301,7 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
   ],
 
   // Footer
-  footerDescription: 'DB Academy es una institución técnica multidisciplinaria comprometida con el desarrollo de competencias prácticas en tecnología, análisis de datos y herramientas de alta productividad.',
+  footerDescription: 'DB Academy R.D es una institución técnica multidisciplinaria comprometida con el desarrollo de competencias prácticas en tecnología, análisis de datos y herramientas de alta productividad.',
   footerLocation: 'República Dominicana · Campus Digital',
   contactEmail: 'contacto@dbacademy.do',
   supportEmail: 'soporte@dbacademy.do',
@@ -309,7 +309,7 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
   contactAddress: 'Santo Domingo, Distrito Nacional, República Dominicana',
   footerCommunityTitle: 'Comunidad Digital',
   footerCommunityDesc: 'Participa en nuestros foros y eventos mensuales para conectar con profesores y estudiantes.',
-  footerCopyright: '© 2026 DB Academy. Todos los derechos reservados.',
+  footerCopyright: '© 2026 DB Academy R.D. Todos los derechos reservados.',
   footerTermsLabel: 'Términos y Condiciones',
   footerPrivacyLabel: 'Políticas de Privacidad',
 };

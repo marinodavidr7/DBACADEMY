@@ -1,14 +1,14 @@
-# Política de Privacidad y Protección de Datos Personales — DB Academy
+# Política de Privacidad y Protección de Datos Personales — DB Academy R.D
 
 > **MARCO REGULATORIO APLICABLE:**  
 > Formulado de conformidad con el **Artículo 44 de la Constitución de la República Dominicana** (Derecho a la Intimidad, Honor Personal y Acción de Hábeas Data) y la **Ley No. 172-13** sobre la Protección Integral de los Datos Personales asentados en archivos, registros públicos o privados.  
 > **Versión oficial:** `v1.2-2026` · **Última actualización:** 25 de noviembre de 2026.  
-> *Ámbito de aplicación:* Tratamiento de datos personales en la plataforma web, campus virtual y canales de DB Academy.
+> *Ámbito de aplicación:* Tratamiento de datos personales en la plataforma web, campus virtual y canales de DB Academy R.D.
 
 ---
 
 ## 1. Responsable del Fichero y Tratamiento
-* **Razón Social:** DB Academy, S.R.L. / David Batista
+* **Razón Social:** DB Academy R.D, S.R.L. / David Batista
 * **RNC:** 1-32-84920-1
 * **Domicilio:** Av. 27 de Febrero No. 492, Distrito Nacional, Santo Domingo, República Dominicana.
 * **Canal Oficial de Privacidad y DPO:** `privacidad@dbacademy.edu.do`
@@ -17,7 +17,7 @@
 ---
 
 ## 2. Principios Rectores del Tratamiento (Artículos 3 al 8, Ley 172-13)
-DB Academy procesa sus datos personales bajo los principios irrenunciables de:
+DB Academy R.D procesa sus datos personales bajo los principios irrenunciables de:
 1. **Licitud:** Los datos se recaban solo con consentimiento expreso o al amparo de una relación contractual.
 2. **Calidad y Veracidad:** Los datos deben ser ciertos, exactos y pertinentes.
 3. **Finalidad Determinada:** No se usarán para finalidades incompatibles con las pactadas.
@@ -35,7 +35,7 @@ DB Academy procesa sus datos personales bajo los principios irrenunciables de:
 | **Notas Privadas E2EE** | Apuntes personales del estudiante en el simulador o reproductor. | Uso exclusivo del alumno (cifrado cliente a cliente). | Consentimiento y autodeterminación informativa |
 | **Datos Técnicos y Telemáticos** | Dirección IP, User-Agent, logs de autenticación, hash de consentimiento, identificador de dispositivo. | Seguridad de la plataforma (Ley 53-07), trazabilidad de consentimientos (Ley 126-02). | Interés legítimo y seguridad técnica |
 
-*Nota sobre datos sensibles:* DB Academy **no** recopila ni trata datos relativos a filiación política, credo religioso, origen racial o étnico, convicciones filosóficas ni datos biométricos sensibles.
+*Nota sobre datos sensibles:* DB Academy R.D **no** recopila ni trata datos relativos a filiación política, credo religioso, origen racial o étnico, convicciones filosóficas ni datos biométricos sensibles.
 
 ---
 
@@ -52,7 +52,7 @@ Sus datos serán tratados para:
 ---
 
 ## 5. Destinatarios, Encargados del Tratamiento y Transferencias Internacionales
-Para la debida prestación de los servicios digitales, DB Academy contrata proveedores de infraestructura tecnológica de primer orden ("Encargados del Tratamiento") que pueden procesar datos fuera del territorio de la República Dominicana:
+Para la debida prestación de los servicios digitales, DB Academy R.D contrata proveedores de infraestructura tecnológica de primer orden ("Encargados del Tratamiento") que pueden procesar datos fuera del territorio de la República Dominicana:
 * **Google Cloud Platform / Firebase (EE.UU.):** Alojamiento en la nube, bases de datos y autenticación cifrada. Certificación ISO/IEC 27001 y cláusulas tipo de protección de datos.
 * **Lemon Squeezy / Stripe / PayPal / Mercado Pago (EE.UU., Europa y Latinoamérica):** Procesamiento seguro de pagos, cumplimiento PCI-DSS y, según la pasarela, rol de Merchant of Record.
 * **Vercel Inc. (EE.UU.):** Infraestructura de entrega y CDN optimizado.
@@ -72,13 +72,13 @@ Como titular de los datos personales, usted posee los siguientes derechos recono
 ### Procedimiento para el Ejercicio de los Derechos ARCO:
 1. **Canal directo:** Puede ejercer sus derechos mediante el **Centro Legal y Portal ARCO** dentro de la plataforma o enviando un correo a `privacidad@dbacademy.edu.do`.
 2. **Requisitos:** Indicar nombre completo, número de Cédula o Pasaporte, correo vinculado y descripción del derecho a ejercer.
-3. **Plazo de respuesta legal:** DB Academy responderá de forma gratuita y formal en un plazo no mayor a **diez (10) días laborables**, conforme a las mejores prácticas y estándares del hábeas data en República Dominicana.
+3. **Plazo de respuesta legal:** DB Academy R.D responderá de forma gratuita y formal en un plazo no mayor a **diez (10) días laborables**, conforme a las mejores prácticas y estándares del hábeas data en República Dominicana.
 4. **Instancias Públicas:** En caso de desacuerdo o falta de atención oportuna, el titular podrá interponer la Acción Constitucional de Hábeas Data ante los tribunales correspondientes o acudir ante **Pro Consumidor**.
 
 ---
 
 ## 7. Medidas de Seguridad y Custodia Técnica (Ley 53-07)
-DB Academy implementa salvaguardas técnicas, administrativas y organizativas rigurosas:
+DB Academy R.D implementa salvaguardas técnicas, administrativas y organizativas rigurosas:
 * Cifrado SSL/TLS de 256 bits para todas las comunicaciones telemáticas.
 * Hashing robusto con algoritmos modernos para contraseñas de acceso.
 * Reglas estrictas de control de acceso a bases de datos con principio de mínimo privilegio.
@@ -98,12 +98,12 @@ El uso de cookies, `localStorage`, caché PWA y recursos de terceros se rige por
 ---
 
 ## 10. Incidentes de seguridad y notificación de brechas
-En caso de incidente que pueda comprometer la confidencialidad, integridad o disponibilidad de los datos personales, DB Academy activará su procedimiento interno de respuesta: contención, diagnóstico, erradicación, recuperación y documentación de lo ocurrido. El responsable designado (`seguridad@dbacademy.edu.do`) valorará el riesgo para los titulares y, cuando exista probabilidad de daño significativo, efectuará la comunicación correspondiente a los afectados y a las autoridades competentes en los plazos que exija la normativa aplicable, indicando la naturaleza del incidente, los datos involucrados, las medidas adoptadas y las recomendaciones para el titular. En operaciones B2B, el Proveedor notificará al Cliente conforme al apartado 9 del Acuerdo de Encargado de Tratamiento.
+En caso de incidente que pueda comprometer la confidencialidad, integridad o disponibilidad de los datos personales, DB Academy R.D activará su procedimiento interno de respuesta: contención, diagnóstico, erradicación, recuperación y documentación de lo ocurrido. El responsable designado (`seguridad@dbacademy.edu.do`) valorará el riesgo para los titulares y, cuando exista probabilidad de daño significativo, efectuará la comunicación correspondiente a los afectados y a las autoridades competentes en los plazos que exija la normativa aplicable, indicando la naturaleza del incidente, los datos involucrados, las medidas adoptadas y las recomendaciones para el titular. En operaciones B2B, el Proveedor notificará al Cliente conforme al apartado 9 del Acuerdo de Encargado de Tratamiento.
 
 ---
 
 ## 11. Menores de edad
-El Servicio se dirige a personas mayores de dieciocho (18) años, emancipadas o con autorización expresa de padres o tutores. DB Academy no recopila conscientemente datos de niños ni de adolescentes sin esa autorización. Si se detecta un registro o contenido correspondiente a un menor sin la debida autorización, se bloqueará y eliminará de oficio, sin perjuicio de la verificación de identidad que se solicite al titular de la patria potestad o tutela.
+El Servicio se dirige a personas mayores de dieciocho (18) años, emancipadas o con autorización expresa de padres o tutores. DB Academy R.D no recopila conscientemente datos de niños ni de adolescentes sin esa autorización. Si se detecta un registro o contenido correspondiente a un menor sin la debida autorización, se bloqueará y eliminará de oficio, sin perjuicio de la verificación de identidad que se solicite al titular de la patria potestad o tutela.
 
 ---
 
@@ -113,9 +113,9 @@ Las actualizaciones se publicarán en esta misma ruta con indicación de la vers
 ---
 
 ## 13. Reclamaciones, autoridades y contacto
-El titular puede ejercer sus derechos ARCO sin costo mediante el Portal ARCO del Centro Legal o escribiendo a `privacidad@dbacademy.edu.do`. DB Academy dará respuesta dentro de los diez (10) días laborables indicados en la sección 6. Si considera que su solicitud no fue atendida correctamente, puede acudir al Instituto Nacional de Protección de los Derechos del Consumidor (**Pro Consumidor**) o interponer la Acción Constitucional de Hábeas Data ante el tribunal competente de la República Dominicana (Art. 44 de la Constitución).
+El titular puede ejercer sus derechos ARCO sin costo mediante el Portal ARCO del Centro Legal o escribiendo a `privacidad@dbacademy.edu.do`. DB Academy R.D dará respuesta dentro de los diez (10) días laborables indicados en la sección 6. Si considera que su solicitud no fue atendida correctamente, puede acudir al Instituto Nacional de Protección de los Derechos del Consumidor (**Pro Consumidor**) o interponer la Acción Constitucional de Hábeas Data ante el tribunal competente de la República Dominicana (Art. 44 de la Constitución).
 
-**Datos de contacto del responsable:** DB Academy, S.R.L. / David Batista · RNC 1-32-84920-1 · Av. 27 de Febrero No. 492, Santo Domingo, Distrito Nacional, República Dominicana · `privacidad@dbacademy.edu.do` · `soporte@dbacademy.edu.do` · Tel. +1 (809) 555-0199.
+**Datos de contacto del responsable:** DB Academy R.D, S.R.L. / David Batista · RNC 1-32-84920-1 · Av. 27 de Febrero No. 492, Santo Domingo, Distrito Nacional, República Dominicana · `privacidad@dbacademy.edu.do` · `soporte@dbacademy.edu.do` · Tel. +1 (809) 555-0199.
 
 ---
 

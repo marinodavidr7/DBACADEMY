@@ -16,7 +16,7 @@ export const EXCEL_BASICO_COURSE: Course = {
   currency: 'DOP',
   coverImage: '/assets/images/course_excel_basico_1795186770853.webp',
   instructorId: 'platform-faculty',
-  instructorName: 'Equipo DB Academy',
+  instructorName: 'Equipo DB Academy R.D',
   published: true,
   technologies: ['Excel'],
   modulesCount: 5,
@@ -1151,7 +1151,7 @@ export const EXCEL_INTERMEDIO_COURSE: Course = {
   currency: 'DOP',
   coverImage: '',
   instructorId: 'platform-faculty',
-  instructorName: 'Equipo DB Academy',
+  instructorName: 'Equipo DB Academy R.D',
   published: false,
   technologies: ['Excel', 'Funciones Lógicas', 'Búsqueda', 'Tablas Dinámicas', 'Gráficos', 'Power Query'],
   tags: ['requires-simulator'],
@@ -1993,21 +1993,162 @@ export const EXCEL_INTERMEDIO_COURSE: Course = {
 
 export const EXCEL_AVANZADO_COURSE: Course = {
   id: 'excel-avanzado-01',
-  title: 'Excel Experto (eliminado)',
-  subtitle: '',
-  description: '',
+  title: 'Excel Experto: Automatización con Macros, Power Query y Dashboards',
+  subtitle: 'Automatiza flujos de trabajo repetitivos con Power Query, modelado de datos DAX, Macros VBA y visualización ejecutiva.',
+  description:
+    'Lleva tus habilidades al nivel experto. Conecta y transforma fuentes heterogéneas con Power Query, crea modelos relacionales con Power Pivot, automatiza tareas complejas con Macros y construye dashboards interactivos de alto impacto para toma de decisiones.',
   category: 'Productividad',
   level: 'advanced',
   priceCents: 0,
-  currency: 'DOP',
-  coverImage: '',
+  currency: 'USD',
+  coverImage: '/assets/images/hero_db_academy_tech_1795271913703.webp',
   instructorId: 'platform-faculty',
   instructorName: 'Equipo DB Academy',
   published: false,
-  technologies: [],
-  modulesCount: 0,
-  totalLessons: 0,
-  modules: [],
+  technologies: ['Excel', 'Power Query', 'Lenguaje M', 'DAX', 'Power Pivot', 'Macros VBA', 'Dashboards'],
+  modulesCount: 3,
+  totalLessons: 12,
+  prerequisites: ['excel-intermedio-01'],
+  modules: [
+    {
+      id: 'mod-avanzado-1',
+      title: 'MÓDULO 1 — POWER QUERY: AUTOMATIZACIÓN ETL',
+      durationMinutes: 65,
+      quizQuestion: '¿Cuál es la función principal de la herramienta "Anular dinamización de columnas" (Unpivot) en Power Query?',
+      quizOptions: [
+        'Transformar datos distribuidos horizontalmente en columnas en una estructura vertical de filas normalizadas para análisis',
+        'Eliminar todas las columnas de la tabla',
+        'Cambiar los nombres de las hojas del libro',
+      ],
+      quizCorrectIndex: 0,
+      lessons: [
+        {
+          id: 'les-avanz-1-1',
+          title: '1.1 Introducción al Motor ETL: Extraer, Transformar y Cargar',
+          durationMinutes: 15,
+          summary: 'Descubre cómo automatizar la limpieza de archivos mensuales sin copiar y pegar nunca más.',
+          content:
+            'Power Query graba cada paso de limpieza (eliminar encabezados basura, reemplazar nulos, ajustar tipos de datos) en una receta reproducible. Al mes siguiente, basta con pulsar "Actualizar todo" para procesar el nuevo archivo en segundos.',
+        },
+        {
+          id: 'les-avanz-1-2',
+          title: '1.2 Unpivot (Anular Dinamización) y Limpieza de Datos',
+          durationMinutes: 15,
+          summary: 'Convierte reportes cruzados (meses en columnas) en datos tabulares listos para bases de datos relacionales.',
+          content:
+            'La anulación de dinamización transforma tablas donde los meses están en columnas horizontales (Ene, Feb, Mar...) en dos columnas ordenadas: "Atributo" y "Valor", permitiendo segmentar y calcular sin fórmulas engorrosas.',
+        },
+        {
+          id: 'les-avanz-1-3',
+          title: '1.3 Combinar y Anexar Consultas (Merge & Append)',
+          durationMinutes: 20,
+          summary: 'Une tablas por coincidencia de claves (equivalente a JOIN SQL) o apila múltiples archivos de una carpeta.',
+          content:
+            'Aprende los tipos de combinación: Unión interna (Inner Join), Unión externa izquierda (Left Outer Join) y Anexar para consolidar 12 archivos mensuales de una carpeta automáticamente en una única tabla maestra.',
+        },
+        {
+          id: 'les-avanz-1-4',
+          title: '1.4 Fundamentos del Lenguaje M y Fórmulas Personalizadas',
+          durationMinutes: 15,
+          summary: 'Comprende el código que Power Query genera en segundo plano para personalizar transformaciones.',
+          content:
+            'Inspecciona el Editor Avanzado para leer la estructura let... in del lenguaje M. Aprende a crear columnas personalizadas con condicionales if... then... else y manejar fechas con Date.EndOfMonth().',
+        },
+      ],
+    },
+    {
+      id: 'mod-avanzado-2',
+      title: 'MÓDULO 2 — MODELADO RELACIONAL Y DAX (POWER PIVOT)',
+      durationMinutes: 65,
+      quizQuestion: '¿Por qué se prefieren las Medidas Explícitas en DAX sobre las Columnas Calculadas?',
+      quizOptions: [
+        'Se calculan dinámicamente en memoria según el contexto de filtro y no consumen espacio de almacenamiento en el archivo',
+        'Solo pueden devolver números enteros',
+        'Porque las columnas calculadas no admiten sumas',
+      ],
+      quizCorrectIndex: 0,
+      lessons: [
+        {
+          id: 'les-avanz-2-1',
+          title: '2.1 Modelado en Estrella: Tablas de Hechos vs Tablas de Dimensiones',
+          durationMinutes: 15,
+          summary: 'Estructura relaciones de 1 a Varios (1:N) conectando clientes, productos y calendario con las ventas.',
+          content:
+            'Comprende la diferencia entre tablas transaccionales (Hechos/Fact Tables) y tablas maestras (Dimensiones). Crea relaciones activas en la vista de diagrama de Power Pivot sin necesidad de hacer BUSCARX masivos.',
+        },
+        {
+          id: 'les-avanz-2-2',
+          title: '2.2 Medidas DAX: =CALCULATE(), =DIVIDE() y Contexto de Filtro',
+          durationMinutes: 20,
+          summary: 'Domina la función reina de DAX para modificar el contexto de evaluación en reportes financieros.',
+          content:
+            'La función =CALCULATE(expresión; filtro1; filtro2) evalúa un cálculo bajo un nuevo conjunto de condiciones (ej. Ventas solo de la región Norte). Aprende a usar =DIVIDE() para evitar errores de división entre cero de forma limpia.',
+        },
+        {
+          id: 'les-avanz-2-3',
+          title: '2.3 Inteligencia de Tiempo (Time Intelligence) en DAX',
+          durationMinutes: 15,
+          summary: 'Calcula acumulados año a la fecha (YTD) y comparativas año contra año (YoY).',
+          content:
+            'Aprende a crear una tabla de calendario estándar y aplicar funciones temporales como =TOTALYTD(), =SAMEPERIODLASTYEAR() y =DATEADD() para comparar el rendimiento actual frente al mismo período del año anterior.',
+        },
+        {
+          id: 'les-avanz-2-4',
+          title: '2.4 Optimización del Modelo y Jerarquías de Análisis',
+          durationMinutes: 15,
+          summary: 'Reduce el tamaño del libro de 100MB a 10MB y habilita navegación Drill-Down.',
+          content:
+            'Aplica buenas prácticas de almacenamiento columnar en el motor VertiPaq: ocultar columnas de clave para el usuario final, formatear tipos de datos y construir jerarquías como Año > Trimestre > Mes para análisis jerárquico.',
+        },
+      ],
+    },
+    {
+      id: 'mod-avanzado-3',
+      title: 'MÓDULO 3 — AUTOMATIZACIÓN CON MACROS VBA Y DASHBOARDS',
+      durationMinutes: 60,
+      quizQuestion: '¿Qué extensión de archivo es obligatoria en Excel para guardar libros que contengan código de Macros VBA?',
+      quizOptions: [
+        '.xlsm (Libro de Excel habilitado para macros)',
+        '.xlsx (Libro estándar)',
+        '.csv (Valores separados por comas)',
+      ],
+      quizCorrectIndex: 0,
+      lessons: [
+        {
+          id: 'les-avanz-3-1',
+          title: '3.1 Grabadora de Macros y el Entorno de Desarrollo VBA',
+          durationMinutes: 15,
+          summary: 'Inicia en el mundo de la programación automatizando tareas repetitivas de formato y ordenación.',
+          content:
+            'Abre la pestaña Desarrollador / Programador (Alt + F11). Aprende a grabar acciones, examinar el código generado, limpiar selecciones innecesarias (ActiveCell.Select) y asignar macros a botones de formulario.',
+        },
+        {
+          id: 'les-avanz-3-2',
+          title: '3.2 Estructura de Procedimientos: Variables, Bucles y Condiciones',
+          durationMinutes: 15,
+          summary: 'Escribe código profesional con estructuras For Each... Next y bloques If... Then.',
+          content:
+            'Domina la declaración de variables (Dim r As Range, Dim i As Long), recorre rangos dinámicamente y valida condiciones para automatizar la generación de reportes masivos por cliente en un instante.',
+        },
+        {
+          id: 'les-avanz-3-3',
+          title: '3.3 Arquitectura Visual de Dashboards Ejecutivos',
+          durationMinutes: 15,
+          summary: 'Diseña interfaces visuales limpias, tarjetas de KPI y gráficos dinámicos interactivos.',
+          content:
+            'Aprende a eliminar líneas de cuadrícula, usar paletas de colores sobrias de nivel corporativo, alinear tarjetas de indicadores clave y conectar botones interactivos para una experiencia ejecutiva de alta gama.',
+        },
+        {
+          id: 'les-avanz-3-4',
+          title: '3.4 Exportación Automatizada de Reportes a PDF y Cierre',
+          durationMinutes: 15,
+          summary: 'Exporta vistas clave a PDF con nombre dinámico por fecha con un solo clic.',
+          content:
+            'Escribe una macro que guarde automáticamente las hojas de reporte en formato PDF en una carpeta específica con fecha actual y abra el cliente de correo para distribución corporativa.',
+        },
+      ],
+    },
+  ],
 };
 
 export const REMOVED_SEED_COURSE_IDS: readonly string[] = [
@@ -2015,11 +2156,11 @@ export const REMOVED_SEED_COURSE_IDS: readonly string[] = [
   'data-science-applied-02',
   'ux-design-systems-03',
   'cybersecurity-e2ee-04',
-  'excel-avanzado-01',
-];
+ ];
 
 export const SEED_COURSES: Course[] = [
   EXCEL_BASICO_COURSE,
   EXCEL_INTERMEDIO_COURSE,
+  EXCEL_AVANZADO_COURSE,
   AI_AGENTS_COURSE,
 ];
