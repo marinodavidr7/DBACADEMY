@@ -10,3 +10,6 @@ coverage/
 .vercel
 secrets/
 .aistudio/
+
+# Firebase config (use VITE_FIREBASE_* env vars)
+firebase-applet-config.json

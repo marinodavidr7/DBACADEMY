@@ -87,25 +87,19 @@ const FIREBASE_CERT_URL =
   'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
 
 function loadFirebaseConfig(): { projectId: string; firestoreDatabaseId: string; apiKey: string } {
-  try {
-    const raw = fs.readFileSync(path.resolve(__dirname, 'firebase-applet-config.json'), 'utf8');
-    const parsed = JSON.parse(raw) as {
-      projectId?: string;
-      firestoreDatabaseId?: string;
-      apiKey?: string;
-    };
-    return {
-      projectId: parsed.projectId || process.env.FIREBASE_PROJECT_ID || 'river-pipe-m6tvw',
-      firestoreDatabaseId: parsed.firestoreDatabaseId || '(default)',
-      apiKey: parsed.apiKey || '',
-    };
-  } catch {
-    return {
-      projectId: process.env.FIREBASE_PROJECT_ID || 'river-pipe-m6tvw',
-      firestoreDatabaseId: '(default)',
-      apiKey: '',
-    };
-  }
+  const projectId =
+    process.env.FIREBASE_PROJECT_ID ||
+    process.env.VITE_FIREBASE_PROJECT_ID ||
+    'river-pipe-m6tvw';
+  const firestoreDatabaseId =
+    process.env.FIREBASE_FIRESTORE_DATABASE_ID ||
+    process.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID ||
+    '(default)';
+  const apiKey =
+    process.env.FIREBASE_API_KEY ||
+    process.env.VITE_FIREBASE_API_KEY ||
+    '';
+  return { projectId, firestoreDatabaseId, apiKey };
 }
 
 const FIREBASE_APP_CONFIG = loadFirebaseConfig();
@@ -633,15 +627,7 @@ export function createApp(): express.Express {
 
   // REST API v1 for third-party integrations, payment gateways, cloud storage & webhooks
   app.get('/api/v1/health', (_req, res) => {
-    res.json({
-      status: 'ok',
-      service: 'dbacademy-lms-api',
-      version: '1.0.0',
-      connectedSockets: clients.size,
-      // Booleano: permite a QA verificar la inyección de ENV sin exponer secretos.
-      supabaseAdminConfigured,
-      timestamp: new Date().toISOString(),
-    });
+    res.json({ status: 'ok' });
   });
 
   const museOpenApiSpec = (baseUrl: string) => ({
@@ -2627,7 +2613,7 @@ export function createApp(): express.Express {
     const ownerField = table === 'users_private' ? 'uid' : 'studentId';
     let authUser: { uid: string; email: string | null; emailVerified: boolean } | null = null;
     if (selfService) {
-      try { authUser = await verifyFirebaseTokenAny(req.headers.authorization); } catch { res.status(401).json({ error: 'Invalid token' }); return; }
+      try { authUser = await verifyFirebaseTokenAny(req.headers.authorization); } catch { res.status(401).json({ error: 'Token de autenticación requerido.' }); return; }
     } else {
       if (!await requireAdmin(req, res)) return;
     }
@@ -2651,7 +2637,7 @@ export function createApp(): express.Express {
     const ownerField = table === 'users_private' ? 'uid' : 'studentId';
     let authUser: { uid: string; email: string | null; emailVerified: boolean } | null = null;
     if (selfService) {
-      try { authUser = await verifyFirebaseTokenAny(req.headers.authorization); } catch { res.status(401).json({ error: 'Invalid token' }); return; }
+      try { authUser = await verifyFirebaseTokenAny(req.headers.authorization); } catch { res.status(401).json({ error: 'Token de autenticación requerido.' }); return; }
     } else {
       if (!await requireAdmin(req, res)) return;
     }
@@ -2676,7 +2662,7 @@ export function createApp(): express.Express {
     const ownerField = table === 'users_private' ? 'uid' : 'studentId';
     let authUser: { uid: string; email: string | null; emailVerified: boolean } | null = null;
     if (selfService) {
-      try { authUser = await verifyFirebaseTokenAny(req.headers.authorization); } catch (e) { res.status(401).json({ error: 'Invalid token' }); return; }
+      try { authUser = await verifyFirebaseTokenAny(req.headers.authorization); } catch (e) { res.status(401).json({ error: 'Token de autenticación requerido.' }); return; }
     } else {
       if (!await requireAdmin(req, res)) return;
     }
@@ -2709,7 +2695,7 @@ export function createApp(): express.Express {
     const ownerField = table === 'users_private' ? 'uid' : 'studentId';
     let authUser: { uid: string; email: string | null; emailVerified: boolean } | null = null;
     if (selfService) {
-      try { authUser = await verifyFirebaseTokenAny(req.headers.authorization); } catch (e) { res.status(401).json({ error: 'Invalid token' }); return; }
+      try { authUser = await verifyFirebaseTokenAny(req.headers.authorization); } catch (e) { res.status(401).json({ error: 'Token de autenticación requerido.' }); return; }
     } else {
       if (!await requireAdmin(req, res)) return;
     }

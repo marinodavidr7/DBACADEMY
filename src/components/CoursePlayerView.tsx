@@ -3090,10 +3090,12 @@ export const CoursePlayerView: React.FC = () => {
                       }}
                     />
                   ) : (
-                    <div className="rounded-xl border border-amber-200 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800 p-4 text-sm text-amber-900 dark:text-amber-100">
-                      <p className="font-semibold">Playground SQL pendiente de configuración</p>
-                      <p className="mt-1 text-amber-800 dark:text-amber-200">
-                        Este módulo aún no tiene base de datos, esquema ni ejercicios SQL configurados. OSCAR debe suministrar el seed SQL, las tablas, las consultas de práctica y los resultados esperados.
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 dark:bg-slate-900/40 dark:border-slate-700 p-4 text-sm text-slate-700 dark:text-slate-200">
+                      <p className="font-semibold">Este módulo no tiene prácticas SQL interactivas</p>
+                      <p className="mt-1 text-slate-600 dark:text-slate-300">
+                        {['smod-1', 'smod-2'].includes(currentLesson?.module?.id || '')
+                          ? 'En los módulos 1 y 2 el curso se enfoca en conceptos, instalación y modelado. Todavía no se escriben consultas SQL; el playground se activa a partir del módulo 3.'
+                          : 'Este módulo aún no tiene ejercicios SQL configurados para el curso en vivo.'}
                       </p>
                     </div>
                   )}

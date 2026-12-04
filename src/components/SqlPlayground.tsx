@@ -40,6 +40,8 @@ export interface SqlPlaygroundConfig {
   seedSql: string;
   tables: SqlTableSchema[];
   exercises: SqlExercise[];
+  /** Optional short note shown in the playground (dialect, environment hints). */
+  note?: string;
 }
 
 interface Props {
@@ -215,19 +217,52 @@ export const SqlPlayground: React.FC<Props> = ({ config, lessonId, onExercisePas
     if (!dbRef.current || !exercise || !SQLRef.current) return;
     const sql = editor.trim();
     if (!sql) { setRunError('Escribe una consulta SQL antes de ejecutar.'); return; }
-    if (!exercise.writable && isMutatingSql(sql)) {
+    if (!exercise.writable && !exercise.expectError && isMutatingSql(sql)) {
       setRunError('Este ejercicio es de solo lectura. Usa consultas SELECT. Para practicar INSERT/UPDATE/DELETE/CREATE, usa un ejercicio marcado como escritura.');
       return;
     }
     setRunError(null); setDiffs([]);
     const t0 = performance.now();
     try {
-      if (exercise.writable) {
-        // Writable: each attempt starts from a clean seeded DB.
+      if (exercise.writable || exercise.expectError) {
+        // Writable/expectError: each attempt starts from a clean seeded DB.
         if (dbRef.current) try { dbRef.current.close(); } catch {}
         const freshDb = new SQLRef.current.Database();
         freshDb.run(config.seedSql);
         dbRef.current = freshDb;
+      }
+
+      if (exercise.expectError) {
+        let threw = false;
+        let errMsg = '';
+        try {
+          dbRef.current.run(sql);
+          // Some statements may not throw via run; try exec for completeness.
+          dbRef.current.exec(sql);
+        } catch (err: any) {
+          threw = true;
+          errMsg = String(err?.message || err);
+        }
+        setElapsedMs(Math.round(performance.now() - t0));
+        setActual(null);
+        setExpected(null);
+        setAttempts((a) => a + 1);
+        const expectedFragment = exercise.expectedErrorIncludes || '';
+        const ok = threw && (!expectedFragment || errMsg.toLowerCase().includes(expectedFragment.toLowerCase()));
+        if (ok) {
+          setRunError(null);
+          setStatus((s) => ({ ...s, [exercise.id]: s[exercise.id] === 'seen_solution' ? 'seen_solution' : 'completed' }));
+          onExercisePass?.(exercise.id);
+        } else if (threw) {
+          setRunError(`La consulta falló, pero no por el motivo esperado. Error recibido: ${errMsg}`);
+          setDiffs([expectedFragment ? `Se esperaba un error que contenga "${expectedFragment}".` : 'Se esperaba un error de restricción.']);
+          setStatus((s) => ({ ...s, [exercise.id]: s[exercise.id] === 'completed' ? 'completed' : 'attempted' }));
+        } else {
+          setRunError(null);
+          setDiffs([expectedFragment ? `Se esperaba que la consulta fallara con un error que contenga "${expectedFragment}", pero se ejecutó sin error.` : 'Se esperaba que la consulta fallara, pero se ejecutó sin error.']);
+          setStatus((s) => ({ ...s, [exercise.id]: s[exercise.id] === 'completed' ? 'completed' : 'attempted' }));
+        }
+        return;
       }
 
       const res = execToResult(dbRef.current, sql);
@@ -282,7 +317,9 @@ export const SqlPlayground: React.FC<Props> = ({ config, lessonId, onExercisePas
   }, [editor, exercise, onExercisePass, config.seedSql, config.tables]);
 
   const completedCount = config.exercises.filter((e) => status[e.id] === 'completed').length;
-  const isCorrect = actual && expected && diffs.length === 0 && exercise?.expectedSql;
+  const isCorrect =
+    (exercise?.expectError && attempts > 0 && diffs.length === 0 && !runError && status[exercise?.id] === 'completed') ||
+    (!!actual && !!expected && diffs.length === 0 && !!exercise?.expectedSql);
 
   if (sqlError) return <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{sqlError}</div>;
   if (!sqlReady) return <div className="flex items-center gap-2 p-6 text-sm text-slate-500"><Loader2 className="w-4 h-4 animate-spin" /> Cargando motor SQL...</div>;
@@ -294,6 +331,7 @@ export const SqlPlayground: React.FC<Props> = ({ config, lessonId, onExercisePas
         <div>
           <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">{config.caseTitle}</div>
           <div className="text-xs text-slate-500">Progreso del módulo: {completedCount}/{config.exercises.length} completados</div>
+          {config.note && <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{config.note}</div>}
         </div>
         <button type="button" onClick={resetDb} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-1.5 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-700"><RotateCcw className="w-3.5 h-3.5" /> Restablecer base de datos</button>
       </div>
@@ -378,7 +416,7 @@ export const SqlPlayground: React.FC<Props> = ({ config, lessonId, onExercisePas
             {hintLevel > 0 && exercise.hints && <div className="rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 p-3 text-xs space-y-1">{exercise.hints.slice(0, hintLevel).map((h, i) => <div key={i}><span className="font-semibold">Pista {i+1}:</span> {h}</div>)}</div>}
             {showSolution && exercise.solutionSql && <pre className="rounded-lg bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800 p-3 text-xs overflow-auto"><code>{exercise.solutionSql}</code></pre>}
             {runError && <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-700"><div className="font-semibold flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5" /> Error al ejecutar</div><div className="mt-1 whitespace-pre-wrap">{runError}</div></div>}
-            {isCorrect && <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800"><div className="font-semibold flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> Resultado correcto</div><div className="mt-1">Todas las filas y columnas coinciden con el resultado esperado. Intento {attempts}. Avance: {completedCount}/{config.exercises.length}.</div></div>}
+            {isCorrect && <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800"><div className="font-semibold flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> Resultado correcto</div><div className="mt-1">{exercise?.expectError ? `La consulta falló con el error esperado.` : 'Todas las filas y columnas coinciden con el resultado esperado.'} Intento {attempts}. Avance: {completedCount}/{config.exercises.length}.</div></div>}
             {!isCorrect && diffs.length > 0 && <div className="rounded-lg bg-orange-50 border border-orange-200 p-3 text-xs text-orange-800"><div className="font-semibold">Resultado incorrecto (intento {attempts})</div><ul className="list-disc pl-4 mt-1 space-y-0.5">{diffs.map((d,i)=><li key={i}>{d}</li>)}</ul></div>}
             {elapsedMs !== null && <div className="text-[11px] text-slate-500">Tiempo de ejecución: {elapsedMs} ms{actual ? ` · ${actual.values.length} filas` : ''}</div>}
           </div>

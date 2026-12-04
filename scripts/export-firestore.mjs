@@ -21,10 +21,15 @@ if (!fs.existsSync(SA_PATH)) {
 }
 
 const serviceAccount = JSON.parse(fs.readFileSync(SA_PATH, 'utf8'));
-const firebaseConfig = JSON.parse(
-  fs.readFileSync(path.join(ROOT, 'firebase-applet-config.json'), 'utf8')
-);
-const projectId = serviceAccount.project_id || firebaseConfig.projectId;
+const projectId =
+  serviceAccount.project_id ||
+  process.env.FIREBASE_PROJECT_ID ||
+  process.env.VITE_FIREBASE_PROJECT_ID ||
+  '';
+const firestoreDatabaseId =
+  process.env.FIREBASE_FIRESTORE_DATABASE_ID ||
+  process.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID ||
+  '(default)';
 
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
@@ -35,7 +40,7 @@ admin.initializeApp({
 const { Firestore } = await import('@google-cloud/firestore');
 const db = new Firestore({
   projectId,
-  databaseId: firebaseConfig.firestoreDatabaseId || '(default)',
+  databaseId: firestoreDatabaseId,
   credentials: {
     client_email: serviceAccount.client_email,
     private_key: serviceAccount.private_key,

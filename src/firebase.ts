@@ -9,7 +9,30 @@ import {
   type FirestoreSettings,
 } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
-import firebaseConfig from '../firebase-applet-config.json';
+const firebaseConfig = {
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || '',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
+  firestoreDatabaseId: import.meta.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || '(default)',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || '',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || '',
+  oAuthClientId: import.meta.env.VITE_FIREBASE_OAUTH_CLIENT_ID || '',
+  recaptchaSiteKey: import.meta.env.VITE_FIREBASE_RECAPTCHA_SITE_KEY || '',
+};
+
+if (import.meta.env.DEV) {
+  const missing = Object.entries({
+    VITE_FIREBASE_PROJECT_ID: firebaseConfig.projectId,
+    VITE_FIREBASE_APP_ID: firebaseConfig.appId,
+    VITE_FIREBASE_API_KEY: firebaseConfig.apiKey,
+    VITE_FIREBASE_AUTH_DOMAIN: firebaseConfig.authDomain,
+  }).filter(([, v]) => !v).map(([k]) => k);
+  if (missing.length > 0) {
+    console.warn(`[firebase] Faltan variables de entorno: ${missing.join(', ')}`);
+  }
+}
 
 const app = initializeApp(firebaseConfig);
 
@@ -80,7 +103,7 @@ export async function assertPlatformAdminWrite(
   const currentUser = auth.currentUser ?? sessionUser ?? null;
   if (!currentUser) {
     throw new Error(
-      `Acceso denegado (${actionLabel}): inicia sesión con la cuenta administradora Marinodavidr7@gmail.com.`
+      `Acceso denegado (${actionLabel}): se requiere una cuenta administradora autorizada.`
     );
   }
   if (sessionUser && currentUser.uid !== sessionUser.uid) {
@@ -90,7 +113,7 @@ export async function assertPlatformAdminWrite(
   }
   if (!isAuthorizedAdminEmail(currentUser.email)) {
     throw new Error(
-      `Permiso denegado (${actionLabel}): solo el correo Marinodavidr7@gmail.com tiene permisos de escritura, edición o eliminación.`
+      `Permiso denegado (${actionLabel}): se requiere una cuenta administradora autorizada.`
     );
   }
 
@@ -102,7 +125,7 @@ export async function assertPlatformAdminWrite(
 
   if (!isAuthorizedAdminEmail(claimEmail)) {
     throw new Error(
-      `Validación de token denegada (${actionLabel}): solo Marinodavidr7@gmail.com puede modificar o eliminar contenido.`
+      `Validación de token denegada (${actionLabel}): se requiere una cuenta administradora autorizada.`
     );
   }
 
