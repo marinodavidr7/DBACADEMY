@@ -301,6 +301,8 @@ export interface Course {
   prerequisites?: string[];
   technologies?: string[];
   tags?: string[];
+  whatsappChannelUrl?: string;
+  surveyUrl?: string;
   createdAt?: unknown;
   updatedAt?: unknown;
 }
@@ -334,6 +336,7 @@ export interface UserProfile {
 export interface UserPrivateInfo {
   uid: string;
   email: string;
+  phone?: string;
   pushEnabled: boolean;
   notifyDeadlines: boolean;
   notifyForumReplies: boolean;

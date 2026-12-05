@@ -41,6 +41,9 @@ import {
   User,
   Video,
   ZoomIn,
+  Gift,
+  MessageCircle,
+  Share2,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { usePlatform } from '../context/PlatformContext';
@@ -67,6 +70,7 @@ import type { FormulaMode, SimulatorExternalPreset } from './ExcelSimulator3D';
 import { CourseProgressBar } from './ui/CourseProgressBar';
 import { AssignmentSubmitPanel } from './AssignmentSubmitPanel';
 import { GradesPanel } from './GradesPanel';
+import { StudentReferralsCard } from './StudentReferralsCard';
 import { FormattedTheoryContent } from './FormattedTheoryContent';
 import { TheoryCard } from './TheoryCard';
 import { FlashcardDeck } from './InteractiveFlashcard';
@@ -438,6 +442,8 @@ export const CoursePlayerView: React.FC = () => {
 
   const shouldReduceMotion = useReducedMotion();
   const [viewAsStudent, setViewAsStudent] = useState(false);
+  const [openCourseMenuId, setOpenCourseMenuId] = useState<string | null>(null);
+  const [referralOpenCourseId, setReferralOpenCourseId] = useState<string | null>(null);
   const [showDashboard, setShowDashboard] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem('dbacademy_learning_dashboard');
@@ -1146,36 +1152,144 @@ export const CoursePlayerView: React.FC = () => {
           {enrolledCourses.map((course) => {
             const enr = enrollments.find((e) => e.courseId === course.id);
             const progress = Math.max(0, Math.min(100, Math.round(enr?.progressPercent || 0)));
+            const cert = certificates.find((c) => c.courseId === course.id);
+            const isCertified = Boolean(cert);
+            const isMenuOpen = openCourseMenuId === course.id;
+            const isReferralOpen = referralOpenCourseId === course.id;
+            const levelLabel = course.level === 'beginner' ? 'Básico' : course.level === 'intermediate' ? 'Intermedio' : 'Avanzado';
+            const courseCode = (course.id || '').split('-').slice(0, 2).join('-').toUpperCase().slice(0, 14);
+            const whatsappUrl =
+              (course as any).whatsappChannelUrl ||
+              (course as any).whatsappUrl ||
+              'https://whatsapp.com/channel/0029VbEe4472UPBA5WQqiZ2t';
+            const surveyUrl = (course as any).surveyUrl || (course as any).encuestaUrl || '';
+
             return (
-              <button
-                key={course.id}
-                type="button"
-                onClick={() => setSelectedCourseId(course.id)}
-                className="text-left rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] overflow-hidden hover:border-blue-400 dark:hover:border-blue-500 transition-colors"
-              >
-                <div className="aspect-video bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <article key={course.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] overflow-hidden flex flex-col">
+                <div className="relative aspect-video bg-slate-100 dark:bg-slate-800 overflow-hidden">
                   {course.coverImage ? (
                     <img src={course.coverImage} alt={course.title} className="w-full h-full object-cover" loading="lazy" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-slate-400"><BookOpen className="w-8 h-8" /></div>
                   )}
+                  <span className="absolute top-2 left-2 rounded bg-slate-900/80 text-white text-[10px] font-bold px-2 py-1 uppercase tracking-wide max-w-[140px] truncate">{courseCode}</span>
+                  <span className="absolute top-2 right-2 rounded bg-emerald-600 text-white text-[10px] font-bold px-2 py-1">Activo</span>
+                  <span className="absolute bottom-2 right-2 rounded bg-slate-900/80 text-white text-[10px] font-bold px-2 py-1">{progress}% completado</span>
                 </div>
-                <div className="p-4 space-y-2">
-                  <p className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wide">{course.category}</p>
-                  <h3 className="font-semibold text-slate-900 dark:text-slate-100 line-clamp-2">{course.title}</h3>
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                      <span>Progreso</span>
-                      <span className="font-mono">{progress}%</span>
+
+                <div className="p-4 flex flex-col gap-3 flex-1">
+                  <div>
+                    <h3 className="font-semibold text-slate-900 dark:text-slate-100 line-clamp-2">{course.title}</h3>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {course.category && <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">{course.category}</span>}
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">{levelLabel}</span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                      <div className="h-full bg-blue-600 dark:bg-blue-500" style={{ width: `${progress}%` }} />
+                    {(course.subtitle || course.description) && (
+                      <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 line-clamp-2">{course.subtitle || course.description}</p>
+                    )}
+                  </div>
+
+                  <div className="mt-auto space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCourseId(course.id)}
+                      className="w-full rounded-lg bg-[#0B2545] hover:bg-[#12355f] text-white text-sm font-semibold py-2.5 px-3 transition-colors min-h-[44px]"
+                    >
+                      Ver Curso
+                    </button>
+
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() => { setOpenCourseMenuId(isMenuOpen ? null : course.id); if (isMenuOpen) setReferralOpenCourseId(null); }}
+                        className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm font-semibold py-2.5 px-3 transition-colors min-h-[44px] inline-flex items-center justify-center gap-2"
+                        aria-expanded={isMenuOpen}
+                      >
+                        <span>Más opciones</span>
+                        <ChevronDown className={`w-4 h-4 transition-transform ${isMenuOpen ? 'rotate-180' : ''}`} />
+                      </button>
+
+                      {isMenuOpen && (
+                        <div className="mt-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 space-y-1">
+                          {isCertified && (
+                            <div className="px-2 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                              <Award className="w-3.5 h-3.5" />
+                              <span>Ya estás certificado en este curso.</span>
+                            </div>
+                          )}
+
+                          {whatsappUrl ? (
+                            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-2 py-2 rounded-md text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800">
+                              <MessageCircle className="w-4 h-4 text-emerald-600" />
+                              <span>Canal de WhatsApp</span>
+                            </a>
+                          ) : (
+                            <button type="button" disabled className="w-full flex items-center gap-2 px-2 py-2 rounded-md text-sm text-slate-400 dark:text-slate-500 cursor-not-allowed">
+                              <MessageCircle className="w-4 h-4" />
+                              <span>Canal de WhatsApp</span>
+                              <span className="ml-auto text-[10px]">No configurado</span>
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => setReferralOpenCourseId(isReferralOpen ? null : course.id)}
+                            className="w-full flex items-center gap-2 px-2 py-2 rounded-md text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                          >
+                            <Share2 className="w-4 h-4 text-[var(--dba-accent-ink)]" />
+                            <span>Referir</span>
+                            <ChevronDown className={`w-4 h-4 ml-auto transition-transform ${isReferralOpen ? 'rotate-180' : ''}`} />
+                          </button>
+                          {isReferralOpen && (
+                            <div className="px-1 py-1">
+                              <StudentReferralsCard variant="course" course={course} />
+                            </div>
+                          )}
+
+                          {surveyUrl ? (
+                            <a href={surveyUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-2 py-2 rounded-md text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800">
+                              <FileText className="w-4 h-4 text-blue-600" />
+                              <span>Encuesta</span>
+                            </a>
+                          ) : (
+                            <button type="button" disabled className="w-full flex items-center gap-2 px-2 py-2 rounded-md text-sm text-slate-400 dark:text-slate-500 cursor-not-allowed">
+                              <FileText className="w-4 h-4" />
+                              <span>Encuesta</span>
+                              <span className="ml-auto text-[10px]">No configurada</span>
+                            </button>
+                          )}
+
+                          {isCertified && cert ? (
+                            <button
+                              type="button"
+                              onClick={() => void exportCertificatePdf(cert)}
+                              className="w-full flex items-center gap-2 px-2 py-2 rounded-md text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                            >
+                              <Download className="w-4 h-4 text-amber-600" />
+                              <span>Descargar Certificado</span>
+                            </button>
+                          ) : null}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
-              </button>
+              </article>
             );
           })}
+        </div>
+
+        <div id="invita-y-gana" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-4 sm:p-6">
+          <div className="mb-4 flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-700 dark:text-emerald-300">
+              <Gift className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Invita y gana</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Comparte tu enlace personal, da seguimiento a tus referidos y gana recompensas.</p>
+            </div>
+          </div>
+          <StudentReferralsCard variant="full" />
         </div>
       </div>
     );
@@ -1397,6 +1511,25 @@ export const CoursePlayerView: React.FC = () => {
                 >
                   <BarChart3 className="w-3.5 h-3.5" />
                   <span>{showDashboard ? 'Ocultar gráficos' : 'Ver gráficos'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!showDashboard) {
+                      setShowDashboard(true);
+                      try { localStorage.setItem('dbacademy_learning_dashboard', 'true'); } catch { /* ignore */ }
+                    }
+                    window.requestAnimationFrame(() => {
+                      window.setTimeout(() => {
+                        document.getElementById('invita-y-gana')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }, 120);
+                    });
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 transition-colors whitespace-nowrap shrink-0 min-h-[36px]"
+                >
+                  <Gift className="w-3.5 h-3.5" />
+                  <span>Invita y gana</span>
                 </button>
 
                 <button

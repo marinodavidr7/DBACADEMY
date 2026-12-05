@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, Copy, Gift, Link2, Loader2, Share2, Sparkles, Users } from 'lucide-react';
+import { Check, Copy, Gift, Link2, Loader2, MessageCircle, Share2, Sparkles, Users } from 'lucide-react';
 import { usePlatform } from '../context/PlatformContext';
 import type { Course, ReferralStatus } from '../types';
 import { formatCurrency } from '../utils/currency';
@@ -122,25 +122,34 @@ export const StudentReferralsCard: React.FC<StudentReferralsCardProps> = ({
     }
   };
 
-  const handleShare = async () => {
-    if (!shareLink) return;
+  const buildShareText = () => {
     const courseTitle = activeTargetCourse?.title || 'DB Academy R.D';
     const discountNote =
       data?.program.active && data.program.welcomeDiscountPercent > 0
         ? ` Usa mi invitación para obtener ${data.program.welcomeDiscountPercent}% de descuento en tu primera compra:`
         : '';
-    const text = `Te recomiendo "${courseTitle}" en DB Academy R.D.${discountNote}`;
+    return `Te recomiendo "${courseTitle}" en DB Academy R.D.${discountNote}`;
+  };
 
+  const handleWhatsAppShare = () => {
+    if (!shareLink) return;
+    const text = buildShareText();
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(`${text} ${shareLink}`)}`;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleShare = async () => {
+    if (!shareLink) return;
+    const text = buildShareText();
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
-        await navigator.share({ title: courseTitle, text, url: shareLink });
+        await navigator.share({ title: activeTargetCourse?.title || 'DB Academy R.D', text, url: shareLink });
         return;
       } catch {
         // User cancelled or unsupported — fall back to WhatsApp share
       }
     }
-    const waUrl = `https://wa.me/?text=${encodeURIComponent(`${text} ${shareLink}`)}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    handleWhatsAppShare();
   };
 
   const handleClaimManual = async (e: React.FormEvent) => {
@@ -246,12 +255,13 @@ export const StudentReferralsCard: React.FC<StudentReferralsCardProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => void handleShare()}
-                className="inline-flex items-center justify-center rounded-lg border border-[var(--dba-border-strong)] bg-[var(--dba-bg-canvas)] hover:bg-stone-100 dark:hover:bg-zinc-800 px-2.5 py-2 text-xs font-semibold text-[var(--dba-text-primary)] transition-colors shrink-0 min-h-[36px]"
-                title="Compartir enlace"
-                aria-label="Compartir enlace de referido"
+                onClick={handleWhatsAppShare}
+                className="inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition-colors shrink-0 min-h-[36px]"
+                title="Compartir por WhatsApp"
+                aria-label="Compartir por WhatsApp"
               >
-                <Share2 className="w-3.5 h-3.5" />
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">WhatsApp</span>
               </button>
             </div>
           </div>
@@ -379,11 +389,11 @@ export const StudentReferralsCard: React.FC<StudentReferralsCardProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => void handleShare()}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 min-h-[42px]"
+                  onClick={handleWhatsAppShare}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 px-3.5 py-2.5 text-xs sm:text-sm font-semibold min-h-[42px]"
                 >
-                  <Share2 className="w-4 h-4" />
-                  <span>Compartir</span>
+                  <MessageCircle className="w-4 h-4" />
+                  <span>WhatsApp</span>
                 </button>
               </div>
             </div>

@@ -243,6 +243,9 @@ const AppShell: React.FC = () => {
       setActiveView(view);
       if (view === 'instructor') setWorkspaceRole('instructor');
       else if (view === 'learning') setWorkspaceRole('student');
+      if (view === 'learning') {
+        setSelectedCourseId(null);
+      }
       setMobileMenuOpen(false);
     };
 

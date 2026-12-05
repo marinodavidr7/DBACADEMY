@@ -11,7 +11,8 @@ interface BrandLogoProps {
 }
 
 /** Logo navideño oficial (el archivo ya incluye el gorro). */
-const CHRISTMAS_SRC = '/logos/navidad/logo.png';
+const CHRISTMAS_LIGHT_SRC = '/logos/navidad/logo-claro.png'; // D obsidiana: legible en fondo claro
+const CHRISTMAS_DARK_SRC = '/logos/navidad/logo.png'; // D blanca: legible en fondo oscuro
 
 const FULL_LIGHT_SRC = '/assets/aistudio/logo-db-academy-light.png';
 const FULL_DARK_SRC = '/assets/aistudio/logo-db-academy-dark.png';
@@ -36,8 +37,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const seasonalTheme = useSeasonalTheme();
   const christmasActive = christmasMode ?? seasonalTheme.isChristmas;
   const useFullEmblem = !showWordmark && size === 'lg';
-  const lightSrc = christmasActive ? CHRISTMAS_SRC : useFullEmblem ? FULL_LIGHT_SRC : MARK_LIGHT_SRC;
-  const darkSrc = christmasActive ? CHRISTMAS_SRC : useFullEmblem ? FULL_DARK_SRC : MARK_DARK_SRC;
+  const lightSrc = christmasActive ? CHRISTMAS_LIGHT_SRC : useFullEmblem ? FULL_LIGHT_SRC : MARK_LIGHT_SRC;
+  const darkSrc = christmasActive ? CHRISTMAS_DARK_SRC : useFullEmblem ? FULL_DARK_SRC : MARK_DARK_SRC;
   const aspectClass = christmasActive
     ? 'aspect-square'
     : useFullEmblem

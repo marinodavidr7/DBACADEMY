@@ -68,18 +68,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
 
-  // Stepper interactivo para "¡Regístrate!"
-  const [regStep, setRegStep] = useState<1 | 2 | 3>(1);
-  const [regData, setRegData] = useState({
-    firstName: '',
-    lastName: '',
-    cedula: '',
-    email: '',
-    phone: '',
-    track: 'tech',
-    city: 'Santo Domingo',
-  });
-  const [regSuccess, setRegSuccess] = useState(false);
   const [giftStoreOpen, setGiftStoreOpen] = useState(false);
   const [giftCart, setGiftCart] = useState<CartItem[]>([]);
   const [giftCartOpen, setGiftCartOpen] = useState(false);
@@ -141,28 +129,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     { href: '#rutas', label: config.navTracksLabel, visible: config.showSectionTracks },
     { href: '#cursos', label: config.navCoursesLabel, visible: config.showSectionCourses },
     { href: '#eventos', label: config.navEventsLabel, visible: config.showSectionEvents && config.events.length > 0 },
-    { href: '#registro', label: config.navRegisterLabel, visible: config.showSectionRegister },
     { href: '#faq', label: config.navFaqLabel, visible: config.showSectionFaq },
   ].filter((link) => link.visible);
-
-  const handleRegisterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (regStep === 1) {
-      if (!regData.firstName.trim() || !regData.lastName.trim()) {
-        alert('Por favor introduce tu nombre y apellidos.');
-        return;
-      }
-      setRegStep(2);
-    } else if (regStep === 2) {
-      if (!regData.email.trim()) {
-        alert('Por favor introduce tu correo electrónico.');
-        return;
-      }
-      setRegStep(3);
-    } else {
-      setRegSuccess(true);
-    }
-  };
 
   return (
     <div id="top" className="min-h-[100dvh] overflow-x-clip [overflow-x:clip] bg-[var(--dba-bg-canvas)] text-[var(--dba-text-primary)] relative">
@@ -412,7 +380,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none" />
 
-                    {/* Insignia en vivo */}
+                    {/* Insignia de campus */}
                     <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/75 backdrop-blur-md px-3 py-1 text-xs font-semibold text-emerald-400 border border-emerald-500/30">
                       <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                       <span>{config.campusBadge}</span>
@@ -754,296 +722,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       </div>
                     </div>
 
-                    <a
-                      href="#registro"
+                    <button
+                      type="button"
+                      onClick={() => void onSignIn()}
                       className="inline-flex items-center justify-center gap-2 w-full rounded-lg border border-[var(--dba-border-strong)] bg-[var(--dba-bg-surface)] hover:bg-[var(--dba-accent)] hover:text-[var(--dba-accent-foreground)] px-4 py-2.5 text-xs font-bold transition-colors"
                     >
                       <span>{ev.buttonText || 'Reservar cupo gratis'}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
-                    </a>
+                    </button>
                   </div>
                 ))}
-              </div>
-            </Container>
-          </section>
-        )}
-
-        {/* SECCIÓN "¡REGÍSTRATE!" — Stepper Interactivo */}
-        {config.showSectionRegister && (
-          <section id="registro" className="py-16 sm:py-20 bg-[var(--dba-bg-canvas)] border-b border-[var(--dba-border)]">
-            <Container>
-              <div className="max-w-2xl mx-auto text-center space-y-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-[var(--dba-accent-ink)] font-mono">
-                  {config.registerBadge}
-                </span>
-                <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[var(--dba-text-primary)]">
-                  {config.registerTitle}
-                </h2>
-                <p className="text-sm text-[var(--dba-text-secondary)]">
-                  {config.registerSubtitle}
-                </p>
-              </div>
-
-              {/* Stepper Card */}
-              <div className="mt-10 max-w-xl mx-auto rounded-2xl border border-[var(--dba-border)] bg-[var(--dba-bg-surface)] p-6 sm:p-8 shadow-md">
-                {regSuccess ? (
-                  <div className="text-center py-6 space-y-4 animate-in fade-in">
-                    <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center">
-                      <CheckCircle2 className="w-10 h-10" />
-                    </div>
-                    <h3 className="text-2xl font-bold font-display text-[var(--dba-text-primary)]">
-                      {config.registerSuccessTitle}
-                    </h3>
-                    <p className="text-sm text-[var(--dba-text-secondary)] max-w-md mx-auto">
-                      {config.registerSuccessDesc} (Estudiante: <strong>{regData.firstName} {regData.lastName}</strong>).
-                    </p>
-                    <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => void onSignIn()}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--dba-accent)] text-[var(--dba-accent-foreground)] px-6 py-3 text-sm font-bold shadow hover:bg-[var(--dba-accent-hover)] transition-all"
-                      >
-                        <span>Entrar al Campus Ahora</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setRegSuccess(false);
-                          setRegStep(1);
-                        }}
-                        className="text-xs text-[var(--dba-text-secondary)] underline hover:text-[var(--dba-text-primary)]"
-                      >
-                        Hacer otro registro
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <form onSubmit={handleRegisterSubmit} className="space-y-6">
-                    {/* Stepper Header Pills */}
-                    <div className="flex items-center justify-between border-b border-[var(--dba-border)] pb-4">
-                      {[
-                        { step: 1, label: 'Datos Personales' },
-                        { step: 2, label: 'Contacto & Ruta' },
-                        { step: 3, label: 'Confirmación' },
-                      ].map((s) => (
-                        <div
-                          key={s.step}
-                          className={`flex items-center gap-2 text-xs font-semibold ${
-                            regStep === s.step
-                              ? 'text-[var(--dba-accent-ink)]'
-                              : regStep > s.step
-                              ? 'text-emerald-600 dark:text-emerald-400'
-                              : 'text-slate-400'
-                          }`}
-                        >
-                          <span
-                            className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                              regStep === s.step
-                                ? 'bg-[var(--dba-accent)] text-[var(--dba-accent-foreground)]'
-                                : regStep > s.step
-                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                                : 'bg-slate-200 dark:bg-zinc-800 text-slate-500'
-                            }`}
-                          >
-                            {regStep > s.step ? '✓' : s.step}
-                          </span>
-                          <span className="hidden sm:inline">{s.label}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Paso 1: Datos Personales */}
-                    {regStep === 1 && (
-                      <div className="space-y-4 animate-in fade-in">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div>
-                            <label className="block text-xs font-semibold text-[var(--dba-text-secondary)] mb-1">
-                              Nombres *
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              placeholder="Ej. Juan Carlos"
-                              value={regData.firstName}
-                              onChange={(e) => setRegData({ ...regData, firstName: e.target.value })}
-                              className="w-full rounded-lg border border-[var(--dba-border)] bg-[var(--dba-bg-canvas)] px-3.5 py-2.5 text-xs text-[var(--dba-text-primary)]"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs font-semibold text-[var(--dba-text-secondary)] mb-1">
-                              Apellidos *
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              placeholder="Ej. Pérez Gómez"
-                              value={regData.lastName}
-                              onChange={(e) => setRegData({ ...regData, lastName: e.target.value })}
-                              className="w-full rounded-lg border border-[var(--dba-border)] bg-[var(--dba-bg-canvas)] px-3.5 py-2.5 text-xs text-[var(--dba-text-primary)]"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div>
-                            <label className="block text-xs font-semibold text-[var(--dba-text-secondary)] mb-1">
-                              Cédula / Documento (RD)
-                            </label>
-                            <input
-                              type="text"
-                              placeholder="001-0000000-0"
-                              value={regData.cedula}
-                              onChange={(e) => setRegData({ ...regData, cedula: e.target.value })}
-                              className="w-full rounded-lg border border-[var(--dba-border)] bg-[var(--dba-bg-canvas)] px-3.5 py-2.5 text-xs font-mono text-[var(--dba-text-primary)]"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs font-semibold text-[var(--dba-text-secondary)] mb-1">
-                              Ciudad / Municipio en RD
-                            </label>
-                            <select
-                              value={regData.city}
-                              onChange={(e) => setRegData({ ...regData, city: e.target.value })}
-                              className="w-full rounded-lg border border-[var(--dba-border)] bg-[var(--dba-bg-canvas)] px-3.5 py-2.5 text-xs text-[var(--dba-text-primary)]"
-                            >
-                              <option value="Santo Domingo">Santo Domingo (D.N.)</option>
-                              <option value="Santo Domingo Este">Santo Domingo Este</option>
-                              <option value="Santo Domingo Oeste">Santo Domingo Oeste</option>
-                              <option value="Santiago">Santiago de los Caballeros</option>
-                              <option value="San Cristóbal">San Cristóbal</option>
-                              <option value="La Vega">La Vega</option>
-                              <option value="Puerto Plata">Puerto Plata</option>
-                              <option value="Otra provincia">Otra provincia</option>
-                            </select>
-                          </div>
-                        </div>
-
-                        <div>
-                          <button
-                            type="submit"
-                            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--dba-accent)] hover:bg-[var(--dba-accent-hover)] px-5 py-3 text-sm font-bold text-[var(--dba-accent-foreground)] transition-all shadow-sm"
-                          >
-                            <span>Siguiente: Contacto & Ruta</span>
-                            <ArrowRight className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Paso 2: Información de Contacto y Ruta */}
-                    {regStep === 2 && (
-                      <div className="space-y-4 animate-in fade-in">
-                        <div>
-                          <label className="block text-xs font-semibold text-[var(--dba-text-secondary)] mb-1">
-                            Correo Electrónico *
-                          </label>
-                          <input
-                            type="email"
-                            required
-                            placeholder="tu.correo@ejemplo.com"
-                            value={regData.email}
-                            onChange={(e) => setRegData({ ...regData, email: e.target.value })}
-                            className="w-full rounded-lg border border-[var(--dba-border)] bg-[var(--dba-bg-canvas)] px-3.5 py-2.5 text-xs text-[var(--dba-text-primary)]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold text-[var(--dba-text-secondary)] mb-1">
-                            Teléfono / WhatsApp
-                          </label>
-                          <input
-                            type="tel"
-                            placeholder="+1 (809) 000-0000"
-                            value={regData.phone}
-                            onChange={(e) => setRegData({ ...regData, phone: e.target.value })}
-                            className="w-full rounded-lg border border-[var(--dba-border)] bg-[var(--dba-bg-canvas)] px-3.5 py-2.5 text-xs text-[var(--dba-text-primary)]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold text-[var(--dba-text-secondary)] mb-1">
-                            ¿Qué Ruta de Aprendizaje te interesa?
-                          </label>
-                          <select
-                            value={regData.track}
-                            onChange={(e) => setRegData({ ...regData, track: e.target.value })}
-                            className="w-full rounded-lg border border-[var(--dba-border)] bg-[var(--dba-bg-canvas)] px-3.5 py-2.5 text-xs text-[var(--dba-text-primary)]"
-                          >
-                            <option value="tech">Ruta 1: Sector Tech & Analítica de Datos (Empleabilidad)</option>
-                            <option value="business">Ruta 2: Emprendimiento, Negocios & Productividad</option>
-                            <option value="excel">Especialización en Excel Profesional y Simulador 3D</option>
-                          </select>
-                        </div>
-
-                        <div className="flex items-center gap-3 pt-2">
-                          <button
-                            type="button"
-                            onClick={() => setRegStep(1)}
-                            className="w-1/3 rounded-xl border border-[var(--dba-border-strong)] py-3 text-xs font-semibold text-[var(--dba-text-secondary)] hover:bg-stone-200/50 dark:hover:bg-zinc-800"
-                          >
-                            Volver
-                          </button>
-                          <button
-                            type="submit"
-                            className="w-2/3 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--dba-accent)] hover:bg-[var(--dba-accent-hover)] py-3 text-sm font-bold text-[var(--dba-accent-foreground)] shadow-sm"
-                          >
-                            <span>Siguiente: Revisión</span>
-                            <ArrowRight className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Paso 3: Confirmación y Envío */}
-                    {regStep === 3 && (
-                      <div className="space-y-4 animate-in fade-in">
-                        <div className="rounded-xl border border-[var(--dba-border)] bg-[var(--dba-bg-canvas)] p-4 space-y-2 text-xs">
-                          <p className="font-bold text-sm text-[var(--dba-text-primary)] mb-2">
-                            Resumen de Registro
-                          </p>
-                          <div className="flex justify-between py-1 border-b border-[var(--dba-border)]">
-                            <span className="text-[var(--dba-text-secondary)]">Estudiante:</span>
-                            <span className="font-semibold">{regData.firstName} {regData.lastName}</span>
-                          </div>
-                          <div className="flex justify-between py-1 border-b border-[var(--dba-border)]">
-                            <span className="text-[var(--dba-text-secondary)]">Correo:</span>
-                            <span className="font-semibold">{regData.email}</span>
-                          </div>
-                          <div className="flex justify-between py-1 border-b border-[var(--dba-border)]">
-                            <span className="text-[var(--dba-text-secondary)]">Ubicación:</span>
-                            <span className="font-semibold">{regData.city}, RD</span>
-                          </div>
-                          <div className="flex justify-between py-1">
-                            <span className="text-[var(--dba-text-secondary)]">Ruta:</span>
-                            <span className="font-semibold uppercase text-[var(--dba-accent-ink)]">{regData.track}</span>
-                          </div>
-                        </div>
-
-                        <p className="text-[11px] text-[var(--dba-text-secondary)] leading-relaxed">
-                          Al registrarte confirmas tu interés en ingresar a la comunidad de aprendizaje de DB Academy R.D y aceptas nuestras políticas de uso y tratamiento de datos.
-                        </p>
-
-                        <div className="flex items-center gap-3 pt-2">
-                          <button
-                            type="button"
-                            onClick={() => setRegStep(2)}
-                            className="w-1/3 rounded-xl border border-[var(--dba-border-strong)] py-3 text-xs font-semibold text-[var(--dba-text-secondary)] hover:bg-stone-200/50 dark:hover:bg-zinc-800"
-                          >
-                            Modificar
-                          </button>
-                          <button
-                            type="submit"
-                            className="w-2/3 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--dba-accent)] hover:bg-[var(--dba-accent-hover)] py-3 text-sm font-bold text-[var(--dba-accent-foreground)] shadow-md active:scale-95"
-                          >
-                            <span>Confirmar y Enviar</span>
-                            <CheckCircle2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </form>
-                )}
               </div>
             </Container>
           </section>

@@ -400,6 +400,7 @@ interface PlatformContextValue {
   updateUserProfile: (patch: {
     displayName: string;
     photoURL?: string;
+    phone?: string;
     preferredLanguage?: Language;
     preferredTheme?: ThemeMode;
   }) => Promise<void>;
@@ -1911,6 +1912,7 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     async (patch: {
       displayName: string;
       photoURL?: string;
+      phone?: string;
       preferredLanguage?: Language;
       preferredTheme?: ThemeMode;
     }) => {
@@ -1933,6 +1935,15 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
       const targetLanguage = patch.preferredLanguage ?? profile?.preferredLanguage ?? language;
       const targetTheme = patch.preferredTheme ?? profile?.preferredTheme ?? theme;
+
+      let normalizedPhone: string | undefined;
+      if (patch.phone !== undefined) {
+        const rawPhone = patch.phone.trim().slice(0, 30);
+        if (rawPhone && !/^[0-9+()\-\s]{7,30}$/.test(rawPhone)) {
+          throw new Error('El número de teléfono no es válido. Usa solo dígitos, espacios, +, - o paréntesis.');
+        }
+        normalizedPhone = rawPhone;
+      }
 
       try {
         await firebaseUpdateProfile(auth.currentUser, {
@@ -1974,6 +1985,17 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }
       } catch (err) {
         handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`);
+      }
+
+      if (normalizedPhone !== undefined) {
+        try {
+          const privateRef = doc(db, 'users', user.uid, 'private', 'info');
+          await setDoc(privateRef, { phone: normalizedPhone, updatedAt: serverTimestamp() }, { merge: true });
+          setPrivateInfo((prev) => (prev ? { ...prev, phone: normalizedPhone } : prev));
+        } catch (err) {
+          console.warn('No se pudo guardar el teléfono en users_private:', err);
+          throw new Error('No se pudo guardar el teléfono. Verifica que el campo "phone" exista en users_private (SQL pendiente).');
+        }
       }
 
       setProfile((prev) =>

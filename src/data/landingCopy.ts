@@ -68,7 +68,7 @@ export const LANDING_COPY = {
       },
       {
         title: 'Fechas bajo control',
-        body: 'Calendario de entregas, exámenes y sesiones en vivo con recordatorios y alertas push.',
+        body: 'Calendario de entregas y exámenes con recordatorios y alertas push.',
       },
       {
         title: 'Notas realmente privadas',

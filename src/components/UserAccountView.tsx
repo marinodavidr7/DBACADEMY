@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Loader2, Mail, Save, User } from 'lucide-react';
+import { CheckCircle2, Loader2, Mail, Phone, Save, User } from 'lucide-react';
 import { usePlatform } from '../context/PlatformContext';
 import { AuthGateNotice } from './AuthGateNotice';
 import { StudentReferralsCard } from './StudentReferralsCard';
 
 export const UserAccountView: React.FC = () => {
-  const { user, profile, authenticatedEmail, updateUserProfile, t } = usePlatform();
+  const { user, profile, privateInfo, authenticatedEmail, updateUserProfile } = usePlatform();
   const [displayName, setDisplayName] = useState('');
+  const [phone, setPhone] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -14,6 +15,10 @@ export const UserAccountView: React.FC = () => {
   useEffect(() => {
     setDisplayName(profile?.displayName || user?.displayName || '');
   }, [profile?.displayName, user?.displayName]);
+
+  useEffect(() => {
+    setPhone(privateInfo?.phone || '');
+  }, [privateInfo?.phone]);
 
   if (!user) return <AuthGateNotice />;
 
@@ -25,7 +30,7 @@ export const UserAccountView: React.FC = () => {
     setError('');
     setSuccess('');
     try {
-      await updateUserProfile({ displayName });
+      await updateUserProfile({ displayName, phone });
       setSuccess('Perfil actualizado correctamente.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo actualizar el perfil.');
@@ -52,7 +57,7 @@ export const UserAccountView: React.FC = () => {
         <div className="space-y-2">
           <label className="text-sm font-medium text-slate-700 dark:text-slate-200 flex items-center gap-2">
             <User className="w-4 h-4" />
-            Nombre de visualización
+            Nombre completo
           </label>
           <input
             type="text"
@@ -62,8 +67,26 @@ export const UserAccountView: React.FC = () => {
             maxLength={100}
             required
             className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm text-slate-900 dark:text-slate-100"
-            placeholder="Tu nombre"
+            placeholder="Tu nombre completo"
           />
+        </div>
+
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-slate-700 dark:text-slate-200 flex items-center gap-2">
+            <Phone className="w-4 h-4" />
+            Número de teléfono
+          </label>
+          <input
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            maxLength={30}
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm text-slate-900 dark:text-slate-100"
+            placeholder="Ej.: +1 809 555 1234"
+          />
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Opcional. Usa dígitos, espacios, +, - o paréntesis.
+          </p>
         </div>
 
         <div className="space-y-2">

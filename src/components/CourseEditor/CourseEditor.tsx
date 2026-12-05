@@ -85,6 +85,8 @@ export interface CourseInput {
   totalLessons: number;
   modules: CourseModule[];
   tags?: string[];
+  whatsappChannelUrl?: string;
+  surveyUrl?: string;
 }
 
 export interface CourseEditorLabels {
@@ -397,6 +399,8 @@ function courseToInput(course: Course): CourseInput {
     totalLessons: course.totalLessons ?? course.modules.reduce((acc, m) => acc + m.lessons.length, 0),
     modules: cloneModules(course.modules),
     tags: Array.isArray(course.tags) ? [...course.tags] : [],
+    whatsappChannelUrl: course.whatsappChannelUrl ?? '',
+    surveyUrl: course.surveyUrl ?? '',
   };
 }
 
@@ -428,6 +432,8 @@ function buildCourseFromInput(input: CourseInput, base: Course | null): Course {
     ...(base?.technologies ? { technologies: base.technologies } : {}),
     ...(base?.prerequisites ? { prerequisites: base.prerequisites } : {}),
     tags: cleanTags,
+    whatsappChannelUrl: input.whatsappChannelUrl?.trim() || '',
+    surveyUrl: input.surveyUrl?.trim() || '',
     createdAt: base?.createdAt,
     updatedAt: base?.updatedAt,
   };
@@ -444,6 +450,8 @@ interface CourseDetailsSectionProps {
   coverImage: string;
   instructorName: string;
   tags: string[];
+  whatsappChannelUrl: string;
+  surveyUrl: string;
   uploadingCover: boolean;
   generatingCover: boolean;
   courseDetailsLabel: string;
@@ -467,6 +475,8 @@ const CourseDetailsSection: React.FC<CourseDetailsSectionProps> = memo(({
   coverImage,
   instructorName,
   tags,
+  whatsappChannelUrl,
+  surveyUrl,
   uploadingCover,
   generatingCover,
   courseDetailsLabel,
@@ -622,6 +632,33 @@ const CourseDetailsSection: React.FC<CourseDetailsSectionProps> = memo(({
               <span>Simulador de operadores de comparación (Excel)</span>
             </label>
           </div>
+        </div>
+
+        <div className="md:col-span-2 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-900/50 px-3.5 py-3 space-y-3">
+          <div>
+            <p className="text-xs font-semibold text-slate-800 dark:text-slate-100">Enlaces del curso (Mi Aprendizaje)</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">Configura el canal de WhatsApp y la encuesta que verán los estudiantes en “Más opciones”.</p>
+          </div>
+          <label className="block">
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-200">Canal de WhatsApp (URL)</span>
+            <input
+              type="url"
+              placeholder="https://chat.whatsapp.com/... o https://wa.me/..."
+              value={whatsappChannelUrl}
+              onChange={(event) => onUpdateField({ whatsappChannelUrl: event.target.value })}
+              className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-200">Encuesta de satisfacción (URL)</span>
+            <input
+              type="url"
+              placeholder="https://forms.gle/... o URL de encuesta"
+              value={surveyUrl}
+              onChange={(event) => onUpdateField({ surveyUrl: event.target.value })}
+              className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
+            />
+          </label>
         </div>
       </div>
 
@@ -1590,6 +1627,8 @@ export const CourseEditor: React.FC<CourseEditorProps> = ({
             coverImage={input.coverImage}
             instructorName={input.instructorName}
             tags={input.tags ?? []}
+            whatsappChannelUrl={input.whatsappChannelUrl ?? ''}
+            surveyUrl={input.surveyUrl ?? ''}
             uploadingCover={uploadingCover}
             generatingCover={generatingCover}
             courseDetailsLabel={labels.actions.courseDetails}

@@ -1,12 +1,22 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Award,
   BarChart3,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   Clock,
+  Download,
+  ExternalLink,
+  FileText,
+  Gift,
   Layers,
+  MessageCircle,
   RotateCcw,
+  Share2,
 } from 'lucide-react';
+import { StudentReferralsCard } from './StudentReferralsCard';
+import { exportCertificatePdf } from '../utils/export';
 import {
   Bar,
   BarChart,
@@ -216,6 +226,8 @@ export const LearningProgressDashboard: React.FC<LearningProgressDashboardProps>
   const [statusFilter, setStatusFilter] = useState<'all' | 'in_progress' | 'completed'>('all');
   const [timeScope, setTimeScope] = useState<'courses' | 'modules'>('courses');
   const [moduleScope, setModuleScope] = useState<'all' | 'active'>('all');
+  const [openMenuCourseId, setOpenMenuCourseId] = useState<string | null>(null);
+  const [referralOpenCourseId, setReferralOpenCourseId] = useState<string | null>(null);
 
   const isDark = theme === 'dark';
 
@@ -828,77 +840,151 @@ export const LearningProgressDashboard: React.FC<LearningProgressDashboardProps>
             </div>
           </div>
 
-          {/* Compact Course Breakdown Table */}
-          <div className="border-t border-slate-200 dark:border-slate-800 overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0B1426]/40 text-slate-500 dark:text-slate-400">
-                  <th className="py-2.5 px-4 font-semibold">Curso</th>
-                  <th className="py-2.5 px-3 font-semibold">Avance</th>
-                  <th className="py-2.5 px-3 font-semibold text-right">Módulos</th>
-                  <th className="py-2.5 px-3 font-semibold text-right">Tiempo invertido</th>
-                  <th className="py-2.5 px-4 font-semibold text-right">Estado</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
-                {filteredCourses.map((row) => (
-                  <tr
-                    key={row.courseId}
-                    onClick={() => onSelectCourse(row.courseId)}
-                    className={`cursor-pointer transition-colors ${
-                      row.isActive
-                        ? 'bg-amber-50/70 dark:bg-amber-500/10'
-                        : 'hover:bg-stone-50 dark:hover:bg-zinc-800/40'
-                    }`}
-                  >
-                    <td className="py-2.5 px-4 font-medium text-[var(--dba-text-primary)] max-w-[260px]">
-                      <span className="block truncate">{row.title}</span>
-                    </td>
-                    <td className="py-2.5 px-3 min-w-[140px]">
-                      <div className="flex items-center gap-2.5">
-                        <div className="flex-1 h-1.5 rounded-full bg-stone-200 dark:bg-zinc-800 overflow-hidden">
-                          <div
-                            className={`h-full rounded-full ${
-                              row.progressPercent >= 100
-                                ? 'bg-emerald-600 dark:bg-emerald-500'
-                                : 'bg-[var(--dba-accent)]'
-                            }`}
-                            style={{ width: `${row.progressPercent}%` }}
-                          />
-                        </div>
-                        <span className="font-mono tabular-nums font-semibold text-[var(--dba-text-primary)] w-9 text-right">
-                          {row.progressPercent}%
-                        </span>
-                      </div>
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[var(--dba-text-secondary)]">
-                      {row.completedModules}/{row.totalModules}
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[var(--dba-text-secondary)]">
-                      {formatDuration(row.studyMinutes)}
-                    </td>
-                    <td className="py-2.5 px-4 text-right whitespace-nowrap">
-                      {row.status === 'completed' ? (
-                        <span className="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-400">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>Completado</span>
-                        </span>
-                      ) : row.status === 'in_progress' ? (
-                        <span className="inline-flex items-center gap-1 font-medium text-[var(--dba-accent-ink)]">
-                          <Clock className="w-3.5 h-3.5" />
-                          <span>En progreso</span>
-                        </span>
+          {/* Course Cards */}
+          <div className="border-t border-slate-200 dark:border-slate-800 p-4 sm:p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {filteredCourses.map((row) => {
+                const courseObj = courses.find((c) => c.id === row.courseId);
+                if (!courseObj) return null;
+                const cert = certificates.find((c) => c.courseId === row.courseId);
+                const isCertified = Boolean(cert);
+                const isMenuOpen = openMenuCourseId === row.courseId;
+                const isReferralOpen = referralOpenCourseId === row.courseId;
+                const levelLabel = courseObj.level === 'beginner' ? 'Básico' : courseObj.level === 'intermediate' ? 'Intermedio' : 'Avanzado';
+                const courseCode = (courseObj.id || '').split('-').slice(0, 2).join('-').toUpperCase().slice(0, 14);
+                const whatsappUrl =
+                  (courseObj as any).whatsappChannelUrl ||
+                  (courseObj as any).whatsappUrl ||
+                  'https://whatsapp.com/channel/0029VbEe4472UPBA5WQqiZ2t';
+                const surveyUrl = (courseObj as any).surveyUrl || (courseObj as any).encuestaUrl || '';
+
+                return (
+                  <article key={row.courseId} className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A] overflow-hidden flex flex-col">
+                    <div className="relative aspect-[16/9] bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      {courseObj.coverImage ? (
+                        <img src={courseObj.coverImage} alt={courseObj.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                       ) : (
-                        <span className="inline-flex items-center gap-1 font-medium text-slate-500 dark:text-slate-400">
-                          <BookOpen className="w-3.5 h-3.5" />
-                          <span>Sin iniciar</span>
-                        </span>
+                        <div className="w-full h-full flex items-center justify-center text-slate-400"><BookOpen className="w-10 h-10" /></div>
                       )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      <span className="absolute top-2 left-2 rounded bg-slate-900/80 text-white text-[10px] font-bold px-2 py-1 uppercase tracking-wide max-w-[140px] truncate">{courseCode}</span>
+                      <span className="absolute top-2 right-2 rounded bg-emerald-600 text-white text-[10px] font-bold px-2 py-1">Activo</span>
+                      <span className="absolute bottom-2 right-2 rounded bg-slate-900/80 text-white text-[10px] font-bold px-2 py-1">{row.progressPercent}% completado</span>
+                    </div>
+
+                    <div className="p-4 flex flex-col gap-3 flex-1">
+                      <div>
+                        <h4 className="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">{courseObj.title}</h4>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {courseObj.category && <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">{courseObj.category}</span>}
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">{levelLabel}</span>
+                        </div>
+                        {(courseObj.subtitle || courseObj.description) && (
+                          <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 line-clamp-2">{courseObj.subtitle || courseObj.description}</p>
+                        )}
+                      </div>
+
+                      <div className="mt-auto space-y-2">
+                        <button
+                          type="button"
+                          onClick={() => onSelectCourse(row.courseId)}
+                          className="w-full rounded-lg bg-[#0B2545] hover:bg-[#12355f] text-white text-sm font-semibold py-2.5 px-3 transition-colors min-h-[44px]"
+                        >
+                          Ver Curso
+                        </button>
+
+                        <div className="relative">
+                          <button
+                            type="button"
+                            onClick={() => { setOpenMenuCourseId(isMenuOpen ? null : row.courseId); if (isMenuOpen) setReferralOpenCourseId(null); }}
+                            className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm font-semibold py-2.5 px-3 transition-colors min-h-[44px] inline-flex items-center justify-center gap-2"
+                            aria-expanded={isMenuOpen}
+                          >
+                            <span>Más opciones</span>
+                            <ChevronDown className={`w-4 h-4 transition-transform ${isMenuOpen ? 'rotate-180' : ''}`} />
+                          </button>
+
+                          {isMenuOpen && (
+                            <div className="mt-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 space-y-1">
+                              {isCertified && (
+                                <div className="px-2 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                                  <Award className="w-3.5 h-3.5" />
+                                  <span>Ya estás certificado en este curso.</span>
+                                </div>
+                              )}
+
+                              {whatsappUrl ? (
+                                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-2 py-2 rounded-md text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800">
+                                  <MessageCircle className="w-4 h-4 text-emerald-600" />
+                                  <span>Canal de WhatsApp</span>
+                                </a>
+                              ) : (
+                                <button type="button" disabled className="w-full flex items-center gap-2 px-2 py-2 rounded-md text-sm text-slate-400 dark:text-slate-500 cursor-not-allowed">
+                                  <MessageCircle className="w-4 h-4" />
+                                  <span>Canal de WhatsApp</span>
+                                  <span className="ml-auto text-[10px]">No configurado</span>
+                                </button>
+                              )}
+
+                              <button
+                                type="button"
+                                onClick={() => setReferralOpenCourseId(isReferralOpen ? null : row.courseId)}
+                                className="w-full flex items-center gap-2 px-2 py-2 rounded-md text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                              >
+                                <Share2 className="w-4 h-4 text-[var(--dba-accent-ink)]" />
+                                <span>Referir</span>
+                                <ChevronDown className={`w-4 h-4 ml-auto transition-transform ${isReferralOpen ? 'rotate-180' : ''}`} />
+                              </button>
+                              {isReferralOpen && (
+                                <div className="px-1 py-1">
+                                  <StudentReferralsCard variant="course" course={courseObj} />
+                                </div>
+                              )}
+
+                              {surveyUrl ? (
+                                <a href={surveyUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-2 py-2 rounded-md text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800">
+                                  <FileText className="w-4 h-4 text-blue-600" />
+                                  <span>Encuesta</span>
+                                </a>
+                              ) : (
+                                <button type="button" disabled className="w-full flex items-center gap-2 px-2 py-2 rounded-md text-sm text-slate-400 dark:text-slate-500 cursor-not-allowed">
+                                  <FileText className="w-4 h-4" />
+                                  <span>Encuesta</span>
+                                  <span className="ml-auto text-[10px]">No configurada</span>
+                                </button>
+                              )}
+
+                              {isCertified && cert ? (
+                                <button
+                                  type="button"
+                                  onClick={() => void exportCertificatePdf(cert)}
+                                  className="w-full flex items-center gap-2 px-2 py-2 rounded-md text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                                >
+                                  <Download className="w-4 h-4 text-amber-600" />
+                                  <span>Descargar Certificado</span>
+                                </button>
+                              ) : null}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+
+          <div id="invita-y-gana" className="border-t border-slate-200 dark:border-slate-800 p-4 sm:p-6">
+            <div className="mb-4 flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-700 dark:text-emerald-300">
+                <Gift className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-[var(--dba-text-primary)]">Invita y gana</h3>
+                <p className="text-xs text-[var(--dba-text-secondary)]">Comparte tu enlace personal, da seguimiento a tus referidos y gana recompensas.</p>
+              </div>
+            </div>
+            <StudentReferralsCard variant="full" />
           </div>
         </>
       )}

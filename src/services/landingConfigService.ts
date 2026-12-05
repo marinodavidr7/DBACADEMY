@@ -216,7 +216,7 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
     },
     {
       title: 'Acompañamiento Experto',
-      desc: 'Foros de discusión técnicos, revisión de entregas y sesiones de mentoría en vivo para resolver dudas.',
+      desc: 'Foros de discusión técnicos, revisión de entregas y acompañamiento para resolver dudas a tu ritmo.',
     },
     {
       title: 'Certificación con QR',
@@ -284,7 +284,7 @@ export const DEFAULT_LANDING_CONFIG: LandingConfig = {
   faqList: [
     {
       q: '¿Cómo funciona la modalidad de los cursos?',
-      a: 'Nuestros programas combinan lecciones prácticas asincrónicas con laboratorios guiados y simuladores interactivos 3D. Puedes avanzar en tus propios horarios y complementar con foros y sesiones en vivo.',
+      a: 'Nuestros programas son 100% grabados y a tu ritmo: combinan lecciones prácticas asincrónicas con laboratorios guiados y simuladores interactivos 3D. Puedes avanzar en tus propios horarios, sin horarios fijos.',
     },
     {
       q: '¿Los certificados tienen validez y verificación?',
@@ -319,9 +319,37 @@ const EVENT_NAME = 'dba_landing_config_updated';
 const API_URL = '/api/landing-config';
 const POLL_INTERVAL_MS = 5000;
 
+function sanitizeFaqList(items: LandingFaqItem[]): LandingFaqItem[] {
+  const cleaned = items
+    .map((item) => {
+      const q = (item.q || '').trim();
+      const a = (item.a || '')
+        .replace(/\s*y\s+sesiones\s+en\s+vivo\.?/gi, '.')
+        .replace(/\s*,?\s*sesiones\s+en\s+vivo\s*/gi, ' ')
+        .replace(/\s*clases\s+en\s+vivo\s*/gi, ' ')
+        .replace(/\s*en\s+vivo\s*/gi, (match, offset, str) => {
+          // keep "tiempo real" contexts; remove only live-class phrasing remnants
+          const before = str.slice(Math.max(0, offset - 30), offset).toLowerCase();
+          if (before.includes('mentoría') || before.includes('sesion') || before.includes('clase') || before.includes('webinar')) return ' ';
+          return match;
+        })
+        .replace(/\s{2,}/g, ' ')
+        .replace(/\s+\./g, '.')
+        .trim();
+      return { ...item, q, a };
+    })
+    .filter((item) => {
+      const q = item.q.toLowerCase();
+      const onlyLiveClass = (q.includes('clase en vivo') || q.includes('clases en vivo') || q.includes('sesiones en vivo')) &&
+        !q.includes('grab') && !q.includes('ritmo') && !q.includes('modalidad');
+      return !onlyLiveClass;
+    });
+  return cleaned.length > 0 ? cleaned : DEFAULT_LANDING_CONFIG.faqList;
+}
+
 function normalizeConfig(parsed?: Partial<LandingConfig> | null): LandingConfig {
   if (!parsed || typeof parsed !== 'object') return DEFAULT_LANDING_CONFIG;
-  return {
+  const merged = {
     ...DEFAULT_LANDING_CONFIG,
     ...parsed,
     stats: parsed.stats || DEFAULT_LANDING_CONFIG.stats,
@@ -332,6 +360,7 @@ function normalizeConfig(parsed?: Partial<LandingConfig> | null): LandingConfig 
     technologiesList: parsed.technologiesList || DEFAULT_LANDING_CONFIG.technologiesList,
     heroTrustChips: parsed.heroTrustChips || DEFAULT_LANDING_CONFIG.heroTrustChips,
   };
+  return { ...merged, faqList: sanitizeFaqList(merged.faqList) };
 }
 
 function readCachedConfig(): LandingConfig {
